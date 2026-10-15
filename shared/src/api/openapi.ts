@@ -2,12 +2,10 @@ import { z } from 'zod';
 import { apiRegistry } from './registry.js';
 import { ERROR_CODES, type ErrorCode } from './errors.js';
 import { ENDPOINTS, csrfRequired, type Endpoint } from './endpoints.js';
+import { CSRF_HEADER, SESSION_COOKIE } from './constants.js';
 
 type Json = Record<string, unknown>;
 
-export const SESSION_COOKIE = 'gl_session';
-export const CSRF_COOKIE = 'gl_csrf';
-export const CSRF_HEADER = 'X-CSRF-Token';
 
 export const opId = (e: Endpoint): string => e.id.replace(/\./g, '_');
 export const oasPath = (p: string): string => p.replace(/:([A-Za-z0-9_]+)/g, '{$1}');
