@@ -1,4 +1,4 @@
-import { Schema, type SchemaOptions } from 'mongoose';
+import mongoose, { Schema, type SchemaOptions } from 'mongoose';
 import validator from 'validator';
 import { PATTERNS } from '@gl/shared';
 import { isValidDateString } from '@gl/shared';
@@ -53,10 +53,19 @@ export const dateStringField = (required = true) => ({
 
 export const timeField = { type: String, required: true, match: PATTERNS.time };
 
-/** Partial-index filter for "not soft-deleted". deletedAt defaults to an explicit null so `$type: 'null'` matches. */
-export const NOT_DELETED = { deletedAt: { $type: 'null' } } as const;
+/** Partial-index filter for "not soft-deleted". deletedAt defaults to an explicit null so `$type: 'null'` matches. Index definitions only. */
+export const NOT_DELETED_INDEX = { deletedAt: { $type: 'null' } } as const;
+/** Query filter for "not soft-deleted" (matches explicit null and a missing field). Mongoose cannot cast `$type` against a Date path. */
+export const NOT_DELETED = { deletedAt: null } as const;
 export const deletedAtField = { type: Date, default: null };
 
 export const httpUrl = (v: string): boolean => v === '' || validator.isURL(v, { protocols: ['http', 'https'], require_protocol: true });
 
 export const objectIdRef = (ref: string, required = false) => ({ type: Schema.Types.ObjectId, ref, required });
+
+/**
+ * With `sanitizeFilter: true` Mongoose rewrites every operator in a filter into a literal `$eq`, which neutralises injected
+ * `{ $ne: ... }` objects. Server-authored operators must therefore opt in: `{ count: op({ $lt: capacity }) }`.
+ * Never pass anything derived from a request through `op()`.
+ */
+export const op = <T extends Record<string, unknown>>(operators: T): T => mongoose.trusted(operators) as T;

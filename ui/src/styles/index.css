@@ -1,0 +1,33 @@
+@import '@fontsource-variable/fraunces/index.css';
+@import '@fontsource-variable/inter/index.css';
+@import './tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+  body { @apply bg-background font-sans text-base text-text antialiased; font-feature-settings: 'cv11', 'ss01'; }
+  h1, h2, h3, h4 { @apply font-display font-semibold tracking-tight text-text; }
+  h1 { @apply text-4xl; } h2 { @apply text-3xl; } h3 { @apply text-xl; }
+  a { @apply text-primary underline-offset-4; }
+  a:hover { @apply underline; }
+  /* ONE focus style for every interactive element */
+  :focus-visible { outline: 3px solid rgb(var(--color-focus)); outline-offset: 2px; border-radius: 4px; }
+  :focus:not(:focus-visible) { outline: none; }
+  ::selection { background: rgb(var(--color-primary) / 0.25); }
+  [hidden] { display: none !important; }
+}
+
+@layer components {
+  .container-page { @apply mx-auto w-full max-w-page px-4 sm:px-6 lg:px-8; }
+  .skeleton { @apply relative overflow-hidden rounded bg-surface; }
+  .skeleton::after { content: ''; @apply absolute inset-0 -translate-x-full animate-shimmer; background: linear-gradient(90deg, transparent, rgb(var(--color-surface-raised) / 0.7), transparent); }
+  .sr-only-focusable:not(:focus):not(:focus-within) { @apply sr-only; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+  .skeleton::after { display: none; }
+}

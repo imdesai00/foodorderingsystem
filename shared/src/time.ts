@@ -61,3 +61,26 @@ export function wallMinutes(date: string, minutes: number): number {
   const [y, m, d] = date.split('-').map(Number) as [number, number, number];
   return Date.UTC(y, m - 1, d) / 60_000 + minutes;
 }
+
+/**
+ * The UTC instant at which wall-clock `date` + `minutes` occurs in `tz`. Two fixed-point passes handle every offset,
+ * including DST days; a nonexistent local time (spring-forward gap) resolves to the instant just after the gap.
+ */
+export function zonedInstant(date: string, minutes: number, tz: string): Date {
+  const [y, m, d] = date.split('-').map(Number) as [number, number, number];
+  const target = Date.UTC(y, m - 1, d, 0, minutes);
+  let guess = target;
+  for (let i = 0; i < 3; i++) {
+    const p = zonedParts(new Date(guess), tz);
+    const [py, pm, pd] = p.date.split('-').map(Number) as [number, number, number];
+    const shown = Date.UTC(py, pm - 1, pd, 0, p.minutes);
+    guess += target - shown;
+  }
+  return new Date(guess);
+}
+
+/** Calendar date `n` days after `date` (n may be negative). */
+export function addDays(date: string, n: number): string {
+  const [y, m, d] = date.split('-').map(Number) as [number, number, number];
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+}

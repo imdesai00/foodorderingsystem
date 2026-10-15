@@ -1,6 +1,7 @@
 // Requires a real mongod (mongodb-memory-server). Verifies index-level and hook-level behaviour that pure validation cannot.
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import mongoose from 'mongoose';
+import { searchMenuText } from '../../src/models/MenuItem.js';
 import { SlotUsage, reserveSlot, releaseSlot, slotCount, AuditLog, Category, Counter, HomeContent, MenuItem, Order, Settings, User, nextOrderNumber } from '../../src/models/index.js';
 import { clearTestDb, connectTestDb, disconnectTestDb } from '../helpers/db.js';
 import { createCategory, createMenuItem, createOrder, createSettings, createTag, createUser, menuItemAttrs, oid } from '../factories.js';
@@ -119,7 +120,7 @@ describe('MenuItem cross-collection invariants', () => {
   it('text index finds dishes by name/description', async () => {
     await createMenuItem({ name: 'Butter Chicken', description: 'creamy tomato gravy' });
     await createMenuItem({ name: 'Palak Paneer' });
-    const hits = await MenuItem.find({ $text: { $search: 'butter' } });
+    const hits = await searchMenuText('butter');
     expect(hits.map((h) => h.name)).toEqual(['Butter Chicken']);
   });
 });
@@ -150,8 +151,8 @@ describe('Order persistence', () => {
   it('NoSQL operator injection in filters is neutralised by sanitizeFilter', async () => {
     await createUser({ email: 'victim@example.test' });
     expect(mongoose.get('sanitizeFilter')).toBe(true);
-    const hit = await User.findOne({ email: { $ne: 'nobody@example.test' } as unknown as string });
-    expect(hit).toBeNull();
+    // the operator object is treated as a literal value, so Mongoose rejects it instead of matching every user
+    await expect(User.findOne({ email: { $ne: 'nobody@example.test' } as unknown as string })).rejects.toThrow(/Cast to string/);
   });
   it('indexes exist as specified', async () => {
     const names = (await Order.collection.indexes()).map((i) => JSON.stringify(i.key));

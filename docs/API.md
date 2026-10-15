@@ -68,13 +68,14 @@ Limits marked *proposed* are not in the original spec and are for review.
 | `EMAIL_TAKEN` | 409 | Registration email already exists. |
 | `SETUP_ALREADY_DONE` | 409 | An admin already exists; setup is permanently closed. |
 | `IDEMPOTENCY_KEY_REUSED` | 409 | Same Idempotency-Key with a different request body. |
-| `IDEMPOTENCY_IN_PROGRESS` | 409 | Same key and body is still being processed; retry shortly. |
+| `IDEMPOTENCY_IN_PROGRESS` | 409 | The original request with this key is still being processed after 5 s; retry shortly. |
 | `ORDER_NOT_CANCELLABLE` | 409 | Customer/guest cancel is only allowed while pending. |
 | `ORDER_INVALID_TRANSITION` | 409 | Status change not allowed by the transition table. |
 | `MEDIA_IN_USE` | 409 | Media is referenced by dishes/content/settings. |
 | `CATEGORY_IN_USE` | 409 | Category still has dishes. |
 | `LAST_ADMIN` | 409 | Would leave zero active admins. |
 | `SELF_MODIFICATION_FORBIDDEN` | 409 | Admin cannot demote or deactivate themselves. |
+| `PAYLOAD_TOO_LARGE` | 413 | JSON/urlencoded body above 1 MB. |
 | `UPLOAD_TOO_LARGE` | 413 | File above 5 MB. |
 | `UNSUPPORTED_MEDIA_TYPE` | 415 | Content-Type not allowed. |
 | `ORDER_UNKNOWN_DISH` | 422 | A dish id does not exist or was deleted. |
@@ -882,7 +883,7 @@ Honeypot field `website`; a filled honeypot returns a normal-looking 201 and sto
   - `budgetCents?`: integer (0..)
   - `preferences?`: string (len 0..2000)
   - `message`: string (len 1..2000)
-  - `website?`: string (len 0..0)
+  - `website?`: string (len 0..500)
 - **Response 201** `data` [`InquiryReceived`]:
   - `message`: string
 - **Errors:** `VALIDATION_ERROR`, `CSRF_INVALID`, `RATE_LIMITED`, `INTERNAL_ERROR`
@@ -899,7 +900,7 @@ Honeypot field `website`; a filled honeypot returns a normal-looking 201 and sto
   - `email`: string (email, len 0..254)
   - `phone?`: string (len 5..40)
   - `message`: string (len 1..2000)
-  - `website?`: string (len 0..0)
+  - `website?`: string (len 0..500)
 - **Response 201** `data` [`InquiryReceived`]:
   - `message`: string
 - **Errors:** `VALIDATION_ERROR`, `CSRF_INVALID`, `RATE_LIMITED`, `INTERNAL_ERROR`
@@ -1218,7 +1219,9 @@ Per-order outcome: invalid transitions are reported in `failed`, not by failing 
 
 **List dishes (optionally deleted)**
 
-- **Auth:** Admin only
+Read-only for staff so they can find a dish and mark it unavailable mid-service.
+
+- **Auth:** Staff or Admin
 - **Rate limit:** Global: 300 / 15 min per IP
 - **operationId:** `admin_menu_list`
 - **Query:** `page?`: integer (1.., default 1); `limit?`: integer (1..100, default 20); `q?`: string (len 0..100); `sort?`: string (len 0..40); `category?`: string; `available?`: `true` \| `false`; `deleted?`: `true` \| `false`
@@ -1424,7 +1427,9 @@ Declared before `/:id`.
 
 **Toggle availability**
 
-- **Auth:** Admin only + CSRF
+Staff may use this one write on the menu ("we ran out of X"); everything else on the menu is admin only.
+
+- **Auth:** Staff or Admin + CSRF
 - **Rate limit:** Global: 300 / 15 min per IP
 - **operationId:** `admin_menu_availability`
 - **Path params:** `id`: string
@@ -2424,10 +2429,11 @@ Bumps tokenVersion when role or isActive changes.
 | `Idempotency-Replayed` response header, replay 200 | Lets the client distinguish a replay from a new order. |
 | Proposed rate limits (see table) | The original spec only fixed login, agent and the global limit. |
 
-## Design decisions that need your eyes
+## Design decisions (resolved)
 
 1. **Guest token on idempotent replay.** If the first response is lost, a retry must still give the customer their tracking link. A random token stored only as a hash makes that impossible, so the guest token is `HMAC-SHA256(JWT_SECRET, orderId)`: re-derivable on replay, only its hash is stored, and rotating `JWT_SECRET` invalidates all guest links.
-2. **Staff cannot mark a dish unavailable.** The spec marks all of Menu `[admin]`, but "we ran out of X" is a mid-service staff task. Recommendation: allow `staff` on `PATCH /api/admin/menu/:id/availability` only. Implemented as `admin` until you decide.
-3. **Staff creating phone orders** needs the menu and slots: they use the public `GET /api/menu/items`, `GET /api/fulfillment/slots` and `POST /api/cart/quote`, which is why no staff-level menu read exists.
-4. **Swagger UI in production** is served at `/api/docs` as the spec says. It exposes only the public contract, but needs a CSP relaxation on that one path. Say so if you would rather disable it in production.
-5. **Order ownership by email.** A guest who later registers with the same email does not automatically see past guest orders (they remain reachable through their tracking links). Linking by verified email is a possible follow-up.
+2. **Staff and the menu.** Staff may list dishes (`GET /api/admin/menu`) and toggle availability, so they can mark a dish unavailable mid-service. Every other menu write is admin only.
+3. **Staff creating phone orders** uses the public `GET /api/menu/items`, `GET /api/fulfillment/slots` and `POST /api/cart/quote`.
+4. **Swagger UI** is served at `/api/docs` in every environment (decision: keep). It exposes only the public contract and has its own relaxed CSP; every other route sends a deny-all CSP.
+5. **Customers list** is computed in memory (decision: acceptable for a single kitchen).
+6. **Order ownership by email.** A guest who later registers with the same email does not automatically see past guest orders (they stay reachable through their tracking links).

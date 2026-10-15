@@ -112,11 +112,11 @@ describe('admin bodies', () => {
 });
 
 describe('inquiries', () => {
-  it('honeypot must be empty', () => {
+  it('honeypot is accepted by the schema (the handler silently drops it)', () => {
     const b = { name: 'A', email: 'a@b.co', message: 'hi' };
     pass(req.ContactBody, b);
     pass(req.ContactBody, { ...b, website: '' });
-    fail(req.ContactBody, { ...b, website: 'http://spam' });
+    pass(req.ContactBody, { ...b, website: 'http://spam' });
   });
   it('catering needs a real date and guests', () => {
     const b = { name: 'A', phone: '5550100', email: 'a@b.co', eventDate: '2026-09-01', guests: 20, message: 'hi' };

@@ -1,0 +1,62 @@
+import mongoose from 'mongoose';
+import { CSRF_COOKIE } from '@gl/shared';
+import { MenuItem, ServiceOffering } from '../models/index.js';
+import { ApiError } from '../lib/ApiError.js';
+import { Reply, SENT, type Handlers } from '../http/route.js';
+import { issueCsrf } from '../http/middleware/csrf.js';
+import { setSessionCookie } from '../services/auth.js';
+import { needsSetup, runSetup } from '../services/setup.js';
+import { userDto } from '../services/dto.js';
+import { escapeHtml } from '../services/mail.js';
+
+const xml = (s: string) => escapeHtml(s);
+
+export function registerSystem(h: Handlers): void {
+  h.add('system.health', async () => ({ status: 'ok' as const }));
+
+  h.add('system.ready', async () => {
+    try {
+      await mongoose.connection.db!.admin().ping();
+    } catch {
+      throw ApiError.of('SERVICE_UNAVAILABLE', 'Database is not reachable');
+    }
+    return { status: 'ok' as const };
+  });
+
+  h.add('system.csrf', async ({ req, res, ctx }) => ({ csrfToken: issueCsrf(ctx, req.cookies?.[CSRF_COOKIE], res) }));
+
+  h.add('system.setupStatus', async () => ({ needsSetup: await needsSetup() }));
+
+  h.add('system.setup', async ({ ctx, res, body }) => {
+    const user = await runSetup(ctx, body);
+    setSessionCookie(ctx, res, user);
+    return new Reply({ user: userDto(user) }, 201);
+  });
+
+  h.add('system.sitemap', async ({ ctx, res }) => {
+    const base = ctx.config.frontendUrl;
+    const [dishes, services] = await Promise.all([
+      MenuItem.find({ available: true, deletedAt: null }).select('slug updatedAt').sort({ updatedAt: -1 }),
+      ServiceOffering.find({ published: true }).select('slug updatedAt').sort({ sortOrder: 1 }),
+    ]);
+    const url = (loc: string, lastmod?: Date) => `<url><loc>${xml(base + loc)}</loc>${lastmod ? `<lastmod>${lastmod.toISOString()}</lastmod>` : ''}</url>`;
+    const body = [
+      url('/'), url('/menu', dishes[0]?.updatedAt), url('/services'), url('/catering'), url('/contact'),
+      ...dishes.map((d) => url(`/menu?dish=${encodeURIComponent(d.slug)}`, d.updatedAt)),
+      ...services.map((s) => url(`/services/${encodeURIComponent(s.slug)}`, s.updatedAt)),
+    ].join('');
+    res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${body}</urlset>`);
+    return SENT;
+  });
+
+  h.add('system.uploads', async ({ ctx, res, params }) => {
+    const bytes = await ctx.storage.read?.(params.key as string);
+    if (!bytes) throw ApiError.of('NOT_FOUND', 'File not found');
+    const key = params.key as string;
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.type(key.endsWith('.avif') ? 'image/avif' : key.endsWith('.png') ? 'image/png' : key.endsWith('.jpg') ? 'image/jpeg' : 'image/webp').send(bytes);
+    return SENT;
+  });
+}

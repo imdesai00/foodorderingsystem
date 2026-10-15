@@ -1,0 +1,83 @@
+/*
+ * Design tokens. Colours are space-separated RGB channels so Tailwind can apply opacity.
+ * Light and dark are two separately designed palettes (not an inversion); every text/background pair is checked
+ * at WCAG AA by src/styles/tokens.test.ts. The dark block appears twice on purpose: once for the OS preference
+ * (unless the user forced light) and once for an explicit data-theme="dark". A test asserts they are identical.
+ */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --color-background: 253 250 245;
+  --color-surface: 247 241 232;
+  --color-surface-raised: 255 255 255;
+  --color-text: 38 30 26;
+  --color-text-muted: 103 90 80;
+  --color-border: 222 210 195;
+  --color-border-strong: 138 122 106;
+  --color-primary: 188 52 28;
+  --color-primary-hover: 158 40 20;
+  --color-primary-foreground: 255 255 255;
+  --color-secondary: 47 94 60;
+  --color-secondary-foreground: 255 255 255;
+  --color-accent: 240 172 48;
+  --color-accent-foreground: 38 30 26;
+  --color-success: 28 112 66;
+  --color-warning: 150 90 0;
+  --color-error: 184 36 36;
+  --color-info: 36 90 156;
+  --color-focus: 188 52 28;
+  --color-overlay: 38 30 26;
+  --shadow: 60 40 20;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --color-background: 26 21 18;
+    --color-surface: 36 30 26;
+    --color-surface-raised: 48 41 36;
+    --color-text: 247 240 230;
+    --color-text-muted: 190 177 162;
+    --color-border: 78 68 59;
+    --color-border-strong: 150 137 122;
+    --color-primary: 243 122 95;
+    --color-primary-hover: 250 150 125;
+    --color-primary-foreground: 38 12 6;
+    --color-secondary: 126 196 142;
+    --color-secondary-foreground: 14 34 20;
+    --color-accent: 244 184 72;
+    --color-accent-foreground: 38 26 8;
+    --color-success: 104 200 140;
+    --color-warning: 240 180 80;
+    --color-error: 250 130 120;
+    --color-info: 130 180 240;
+    --color-focus: 250 150 125;
+    --color-overlay: 0 0 0;
+    --shadow: 0 0 0;
+  }
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-background: 26 21 18;
+  --color-surface: 36 30 26;
+  --color-surface-raised: 48 41 36;
+  --color-text: 247 240 230;
+  --color-text-muted: 190 177 162;
+  --color-border: 78 68 59;
+  --color-border-strong: 150 137 122;
+  --color-primary: 243 122 95;
+  --color-primary-hover: 250 150 125;
+  --color-primary-foreground: 38 12 6;
+  --color-secondary: 126 196 142;
+  --color-secondary-foreground: 14 34 20;
+  --color-accent: 244 184 72;
+  --color-accent-foreground: 38 26 8;
+  --color-success: 104 200 140;
+  --color-warning: 240 180 80;
+  --color-error: 250 130 120;
+  --color-info: 130 180 240;
+  --color-focus: 250 150 125;
+  --color-overlay: 0 0 0;
+  --shadow: 0 0 0;
+}

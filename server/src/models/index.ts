@@ -5,6 +5,7 @@ export { Media } from './Media.js';
 export { MenuItem } from './MenuItem.js';
 export { Counter, nextOrderNumber, nextSequence, formatOrderNumber } from './Counter.js';
 export { Order } from './Order.js';
+export { IdempotencyLock } from './IdempotencyLock.js';
 export { SlotUsage, reserveSlot, releaseSlot, slotCount } from './SlotUsage.js';
 export { CateringRequest, ContactMessage } from './Inquiries.js';
 export { Settings, getSettings } from './Settings.js';
@@ -23,4 +24,9 @@ mongoose.set('sanitizeFilter', true);
 /** Builds every declared index. Called by tests and by the deployment migration step; autoIndex should be off in production. */
 export async function syncAllIndexes(): Promise<void> {
   await Promise.all(Object.values(mongoose.models).map((m) => m.syncIndexes()));
+}
+
+/** Creates missing indexes without dropping anything. Safe to run at every startup. */
+export async function ensureIndexes(): Promise<void> {
+  await Promise.all(Object.values(mongoose.models).map((m) => m.createIndexes()));
 }

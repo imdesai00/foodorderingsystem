@@ -76,9 +76,10 @@ describe('contract completeness', () => {
     for (const e of ENDPOINTS.filter((x) => x.method !== 'get')) expect(csrfRequired(e), key(e)).toBe(true);
   });
   it('spec role split: staff routes vs [admin] groups', () => {
+    const staffExact = ['GET /api/admin/menu', 'PATCH /api/admin/menu/:id/availability']; // staff can see dishes and mark them unavailable, nothing more
     const staffPrefixes = ['/api/admin/stats', '/api/admin/search', '/api/admin/notifications', '/api/admin/orders', '/api/admin/catering', '/api/admin/contact', '/api/admin/customers', '/api/admin/onboarding'];
     for (const e of ENDPOINTS.filter((x) => x.path.startsWith('/api/admin'))) {
-      const staff = staffPrefixes.some((p) => e.path.startsWith(p));
+      const staff = staffExact.includes(key(e)) || staffPrefixes.some((p) => e.path.startsWith(p));
       expect(e.auth, key(e)).toBe(staff ? 'staff' : 'admin');
     }
   });

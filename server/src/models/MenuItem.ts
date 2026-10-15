@@ -1,6 +1,6 @@
 import { Schema, model, type HydratedDocument } from 'mongoose';
 import { LIMITS } from '@gl/shared';
-import { baseOptions, deletedAtField, intField, moneyField, NOT_DELETED, objectIdRef, slugField } from './_shared.js';
+import { baseOptions, deletedAtField, intField, moneyField, NOT_DELETED, op, NOT_DELETED_INDEX, objectIdRef, slugField } from './_shared.js';
 import { text } from '../lib/sanitize.js';
 import { Category } from './Category.js';
 import { Tag } from './Tag.js';
@@ -42,7 +42,7 @@ const menuItemSchema = new Schema<MenuItemAttrs>(
   baseOptions(),
 );
 
-menuItemSchema.index({ slug: 1 }, { unique: true, partialFilterExpression: NOT_DELETED });
+menuItemSchema.index({ slug: 1 }, { unique: true, partialFilterExpression: NOT_DELETED_INDEX });
 menuItemSchema.index({ categoryId: 1, sortOrder: 1 });
 menuItemSchema.index({ available: 1, deletedAt: 1 });
 menuItemSchema.index({ featured: 1, deletedAt: 1, sortOrder: 1 });
@@ -65,13 +65,19 @@ menuItemSchema.pre('validate', async function (this: MenuItemDoc) {
     if (!cat) this.invalidate('categoryId', 'category does not exist or was deleted');
   }
   if (this.isNew || this.isModified('allergenIds')) {
-    const n = await Tag.countDocuments({ _id: { $in: this.allergenIds }, kind: 'allergen' });
+    const n = await Tag.countDocuments({ _id: op({ $in: this.allergenIds }), kind: 'allergen' });
     if (n !== this.allergenIds.length) this.invalidate('allergenIds', 'allergenIds must reference tags of kind "allergen"');
   }
   if (this.isNew || this.isModified('tagIds')) {
-    const n = await Tag.countDocuments({ _id: { $in: this.tagIds }, kind: { $ne: 'allergen' } });
+    const n = await Tag.countDocuments({ _id: op({ $in: this.tagIds }), kind: op({ $ne: 'allergen' }) });
     if (n !== this.tagIds.length) this.invalidate('tagIds', 'tagIds must reference non-allergen tags');
   }
 });
 
 export const MenuItem = model('MenuItem', menuItemSchema);
+
+/**
+ * Text search. `sanitizeFilter` rejects `$text` unless its value is trusted. `term` is only ever used as the `$search`
+ * string (callers pass a Zod-validated string), never as an operator object.
+ */
+export const searchMenuText = (term: string) => MenuItem.find({ $text: op({ $search: String(term) }), ...NOT_DELETED });

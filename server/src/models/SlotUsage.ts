@@ -1,5 +1,5 @@
 import { Schema, model } from 'mongoose';
-import { baseOptions, dateStringField, intField, timeField } from './_shared.js';
+import { baseOptions, op, dateStringField, intField, timeField } from './_shared.js';
 import type { SlotUsageAttrs } from './types.js';
 export type { SlotUsageAttrs };
 
@@ -15,7 +15,7 @@ export const SlotUsage = model('SlotUsage', slotUsageSchema);
 /** Takes one place in the slot. Returns false (and changes nothing) when the slot is at capacity. */
 export async function reserveSlot(date: string, start: string, capacity: number): Promise<boolean> {
   try {
-    const doc = await SlotUsage.findOneAndUpdate({ date, start, count: { $lt: capacity } }, { $inc: { count: 1 } }, { upsert: true, new: true });
+    const doc = await SlotUsage.findOneAndUpdate({ date, start, count: op({ $lt: capacity }) }, { $inc: { count: 1 } }, { upsert: true, new: true });
     return doc !== null;
   } catch (e) {
     // The upsert collides with the unique index exactly when the row exists but count >= capacity.
@@ -26,7 +26,7 @@ export async function reserveSlot(date: string, start: string, capacity: number)
 
 /** Gives a place back (order cancelled or failed after reserving). Never goes below zero. */
 export async function releaseSlot(date: string, start: string): Promise<void> {
-  await SlotUsage.updateOne({ date, start, count: { $gt: 0 } }, { $inc: { count: -1 } });
+  await SlotUsage.updateOne({ date, start, count: op({ $gt: 0 }) }, { $inc: { count: -1 } });
 }
 
 export const slotCount = async (date: string, start: string): Promise<number> => (await SlotUsage.findOne({ date, start }))?.count ?? 0;

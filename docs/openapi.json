@@ -3750,7 +3750,7 @@
             }
           },
           "409": {
-            "description": "`IDEMPOTENCY_IN_PROGRESS`: Same key and body is still being processed; retry shortly.\n\n`IDEMPOTENCY_KEY_REUSED`: Same Idempotency-Key with a different request body.",
+            "description": "`IDEMPOTENCY_IN_PROGRESS`: The original request with this key is still being processed after 5 s; retry shortly.\n\n`IDEMPOTENCY_KEY_REUSED`: Same Idempotency-Key with a different request body.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6980,7 +6980,8 @@
           "Admin: Menu"
         ],
         "summary": "List dishes (optionally deleted)",
-        "x-auth-level": "admin",
+        "description": "Read-only for staff so they can find a dish and mark it unavailable mid-service.",
+        "x-auth-level": "staff",
         "x-rate-limit": "Global: 300 / 15 min per IP",
         "security": [
           {
@@ -8123,7 +8124,8 @@
           "Admin: Menu"
         ],
         "summary": "Toggle availability",
-        "x-auth-level": "admin",
+        "description": "Staff may use this one write on the menu (\"we ran out of X\"); everything else on the menu is admin only.",
+        "x-auth-level": "staff",
         "x-rate-limit": "Global: 300 / 15 min per IP",
         "security": [
           {
@@ -20005,9 +20007,9 @@
             "maxLength": 2000
           },
           "website": {
-            "description": "Honeypot: must be empty. Bots that fill it get a silent 201 with nothing stored.",
+            "description": "Honeypot: humans leave it empty. A non-empty value gets a normal-looking 201 and nothing is stored, so bots learn nothing.",
             "type": "string",
-            "maxLength": 0
+            "maxLength": 500
           }
         },
         "required": [
@@ -20043,9 +20045,9 @@
             "maxLength": 2000
           },
           "website": {
-            "description": "Honeypot: must be empty. Bots that fill it get a silent 201 with nothing stored.",
+            "description": "Honeypot: humans leave it empty. A non-empty value gets a normal-looking 201 and nothing is stored, so bots learn nothing.",
             "type": "string",
-            "maxLength": 0
+            "maxLength": 500
           }
         },
         "required": [

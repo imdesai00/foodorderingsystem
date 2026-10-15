@@ -16,7 +16,7 @@ changed or extended, the change is listed in [Deviations](#deviations-from-the-s
 | Free text | Sanitised by Mongoose **setters** (`sanitize-html`, no tags), trimmed, capped (default 2000). Markdown fields (`Faq.answer`, `ServiceOffering.body`) have raw HTML removed; the UI renderer must also keep raw HTML disabled. Enforced at the model, so no code path can skip it. |
 | Soft delete | `deletedAt: Date \| null`. **Always stored as an explicit `null`** (schema default). The partial indexes depend on this (see below). |
 | Dates | Instants are `Date`. Business calendar dates are `YYYY-MM-DD` strings in the business timezone; times are `HH:mm` 24h. |
-| Filter injection | `mongoose.set('sanitizeFilter', true)` is set in `models/index.ts`. |
+| Filter injection | `mongoose.set('sanitizeFilter', true)` is set in `models/index.ts`. It rewrites **every** operator in a query filter into a literal `$eq`, so server-authored operators must opt in with `op({ $in: ids })` (`mongoose.trusted`). Never pass request-derived values through `op()`. `$text` also needs `op()`. |
 | Indexes | Declared in schemas. Use `syncAllIndexes()` in tests/deploys. Production should run with `autoIndex: false` and build indexes during deploy. |
 
 ## ER diagram
@@ -140,6 +140,9 @@ Indexes: `{slug:1}` unique partial (live) · `{categoryId:1,sortOrder:1}` · `{a
 Replaces count-then-insert capacity checks. `reserveSlot(date,start,capacity)` is one `findOneAndUpdate({count:{$lt:capacity}},{$inc:1},{upsert})`;
 a duplicate-key error from the upsert means the row exists at capacity, so the reservation is refused. `releaseSlot` decrements (floor 0).
 Service contract (Phase 3): reserve **before** inserting the order, release if the insert fails, release on cancel. Delivery orders never touch it.
+
+### IdempotencyLock (`idempotencylocks`)
+`_id` (SHA-256 of scope + Idempotency-Key), `requestHash`, `createdAt` with a **60 s TTL**. Held only while one request is creating an order, so a duplicate (double click, retry) waits for the original and then replays its stored result instead of racing it for slot capacity. Disposable by design: completed orders are replayed from `Order.idempotencyKey`.
 
 ### Order (`orders`)
 | Field | Rule |
