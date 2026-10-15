@@ -35,13 +35,15 @@ auditSchema.pre('validate', function () {
   this.set('changes.after', redactSecrets(this.get('changes.after')));
 });
 
-const immutableError = () => new Error('AuditLog is insert-only');
+const immutableError = (): never => {
+  throw new Error('AuditLog is insert-only');
+};
 for (const op of ['updateOne', 'updateMany', 'replaceOne', 'findOneAndUpdate', 'findOneAndReplace', 'findOneAndDelete', 'deleteMany'] as const) {
   auditSchema.pre(op, immutableError);
 }
 auditSchema.pre('deleteOne', { document: true, query: true }, immutableError);
 auditSchema.pre('save', function () {
-  if (!this.isNew) throw immutableError();
+  if (!this.isNew) immutableError();
 });
 
 export const AuditLog = model('AuditLog', auditSchema);

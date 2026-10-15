@@ -1,6 +1,6 @@
 import { Schema, model } from 'mongoose';
 import { LIMITS } from '@gl/shared';
-import { baseOptions, deletedAtField, intField, NOT_DELETED, slugField } from './_shared.js';
+import { baseOptions, deletedAtField, intField, NOT_DELETED, NOT_DELETED_INDEX, slugField } from './_shared.js';
 import { text } from '../lib/sanitize.js';
 import type { CategoryAttrs } from './types.js';
 export type { CategoryAttrs };
@@ -18,7 +18,7 @@ const categorySchema = new Schema<CategoryAttrs>(
 );
 
 // Slug is unique only among non-deleted categories so a deleted slug can be reused.
-categorySchema.index({ slug: 1 }, { unique: true, partialFilterExpression: NOT_DELETED });
+categorySchema.index({ slug: 1 }, { unique: true, partialFilterExpression: NOT_DELETED_INDEX });
 categorySchema.index({ deletedAt: 1, isActive: 1, sortOrder: 1 });
 
 export const Category = model('Category', categorySchema);
