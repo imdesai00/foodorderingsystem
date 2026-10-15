@@ -5,6 +5,7 @@ export { Media } from './Media.js';
 export { MenuItem } from './MenuItem.js';
 export { Counter, nextOrderNumber, nextSequence, formatOrderNumber } from './Counter.js';
 export { Order } from './Order.js';
+export { SlotUsage, reserveSlot, releaseSlot, slotCount } from './SlotUsage.js';
 export { CateringRequest, ContactMessage } from './Inquiries.js';
 export { Settings, getSettings } from './Settings.js';
 export { HomeContent, getHomeContent } from './HomeContent.js';

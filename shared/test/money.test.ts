@@ -24,11 +24,11 @@ describe('applyBps', () => {
 describe('computeTotals', () => {
   it('rounds tax once on the whole order, not per line', () => {
     // three lines of 333 would give 3*round(333*.05=16.65)=51 per-line; once on 999 gives round(49.95)=50
-    expect(computeTotals({ subtotalCents: 999, deliveryFeeCents: 0, taxRateBps: 500, taxAppliesToDeliveryFee: false }).taxCents).toBe(50);
+    expect(computeTotals({ subtotalCents: 999, deliveryFeeCents: 0, taxRateBps: 500, taxDeliveryFee: false }).taxCents).toBe(50);
   });
   it('includes the delivery fee in the base only when flagged', () => {
-    const a = computeTotals({ subtotalCents: 2000, deliveryFeeCents: 500, taxRateBps: 1000, taxAppliesToDeliveryFee: false });
-    const b = computeTotals({ subtotalCents: 2000, deliveryFeeCents: 500, taxRateBps: 1000, taxAppliesToDeliveryFee: true });
+    const a = computeTotals({ subtotalCents: 2000, deliveryFeeCents: 500, taxRateBps: 1000, taxDeliveryFee: false });
+    const b = computeTotals({ subtotalCents: 2000, deliveryFeeCents: 500, taxRateBps: 1000, taxDeliveryFee: true });
     expect(a).toEqual({ taxCents: 200, totalCents: 2700 });
     expect(b).toEqual({ taxCents: 250, totalCents: 2750 });
   });

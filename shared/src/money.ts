@@ -24,12 +24,12 @@ export interface TotalsInput {
   deliveryFeeCents: number;
   taxRateBps: number;
   /** When true the delivery fee is part of the taxable base (tax is ALWAYS added on top of listed prices). */
-  taxAppliesToDeliveryFee: boolean;
+  taxDeliveryFee: boolean;
 }
 
 /** Tax is rounded exactly once per order, never per line. */
 export function computeTotals(i: TotalsInput): { taxCents: number; totalCents: number } {
-  const base = i.subtotalCents + (i.taxAppliesToDeliveryFee ? i.deliveryFeeCents : 0);
+  const base = i.subtotalCents + (i.taxDeliveryFee ? i.deliveryFeeCents : 0);
   const taxCents = applyBps(base, i.taxRateBps);
   return { taxCents, totalCents: i.subtotalCents + i.deliveryFeeCents + taxCents };
 }
