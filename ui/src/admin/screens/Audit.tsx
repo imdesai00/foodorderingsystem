@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Badge, Button, DataTable, DateRangePicker, Drawer, EmptyState, Input, Select, type Column } from '@/components/ui';
+import { Badge, Button, DataTable, DateRangePicker, Drawer, EmptyState, Input, type Column } from '@/components/ui';
 import { AdminPage, Detail, FilterBar } from '@/admin/components';
 import { pageOf, usePolledQuery, useUrlState } from '@/admin/hooks';
 import { DiffView } from '@/admin/audit/DiffView';
@@ -63,7 +63,7 @@ export default function Audit() {
           empty={<EmptyState title={filtered ? 'No entries match' : 'Nothing logged yet'} description={filtered ? 'Clear the filters to see every entry.' : 'Changes made in the admin appear here.'} action={filtered ? <Button variant="secondary" onClick={clear}>Clear filters</Button> : undefined} />} />
       </div>
 
-      <Drawer open={!!open} onClose={() => setOpen(null)} title="Audit entry" description={open?.summary} className="md:max-w-3xl">
+      <Drawer open={!!open} onClose={() => setOpen(null)} title="Audit entry" description={open?.summary}>
         {open && (
           <div className="space-y-5">
             <dl className="grid gap-3 sm:grid-cols-2">

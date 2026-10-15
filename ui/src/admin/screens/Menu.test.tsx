@@ -64,7 +64,7 @@ describe('Menu list states', () => {
       return path === '/api/admin/categories' ? [category] : [];
     });
     renderUi(<Menu />, { route: '/admin/menu', toaster: true });
-    expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong on our side');
+    expect(await screen.findByText('Something went wrong on our side. Please try again.')).toBeInTheDocument();
     routes();
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByRole('button', { name: 'Egusi soup' })).toBeInTheDocument();
@@ -137,8 +137,8 @@ describe('reorder within a category', () => {
   it('saves the full category order with hidden dishes keeping their slots', async () => {
     const user = userEvent.setup();
     m.patch.mockResolvedValue({ message: 'ok' });
-    m.get.mockImplementation(async (path: string, opts?: { query?: Record<string, string> }) => {
-      if (path === '/api/admin/menu') return opts?.query?.limit === '100' ? page([dish('a1', 'A'), dish('x0', 'Hidden'), dish('b2', 'B'), dish('c3', 'C')]) : page(rows.slice(0, 3));
+    m.get.mockImplementation(async (path: string, opts?: { query?: Record<string, unknown> }) => {
+      if (path === '/api/admin/menu') return opts?.query?.limit === 100 ? page([dish('a1', 'A'), dish('x0', 'Hidden'), dish('b2', 'B'), dish('c3', 'C')]) : page(rows.slice(0, 3));
       if (path === '/api/admin/categories') return [category];
       return [];
     });

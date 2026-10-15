@@ -80,7 +80,7 @@ export default function Dashboard() {
                 <KpiCard label="New customers" value={String(d.kpis.newCustomers.value)} current={d.kpis.newCustomers.value} previous={d.kpis.newCustomers.previous} />
               </section>
 
-              <Panel title="Revenue" id="rev-h">
+              <Panel title="Revenue over time" id="rev-h">
                 {revenue.length === 0 ? <p className="text-text-muted">No revenue in this period.</p> : <><RevenueChart data={revenue} /><RevenueTable data={revenue} /></>}
                 <p className="mt-2 text-sm text-text-muted">Total {money(d.kpis.revenueCents.value, d.currency, s.locale)} across {d.kpis.orders.value} {d.kpis.orders.value === 1 ? 'order' : 'orders'}, cancelled orders excluded.</p>
               </Panel>
