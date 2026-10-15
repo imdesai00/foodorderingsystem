@@ -54,7 +54,7 @@ const settingsSchema = new Schema<SettingsAttrs>(
     pickupMinOrderCents: { ...moneyField(), default: 0 },
     taxRateBps: { ...intField({ min: 0, max: 10000 }), default: 0, required: true },
     // Spec name kept. Meaning: the delivery fee is part of the taxable base. Tax is always added on top of listed prices.
-    taxIncludesDeliveryFee: { type: Boolean, default: false },
+    taxDeliveryFee: { type: Boolean, default: false },
     pickupSlots: {
       slotLengthMinutes: { ...intField({ min: 5, max: 240 }), default: 30, required: true },
       leadTimeMinutes: { ...intField({ min: 0, max: 7 * 24 * 60 }), default: 60, required: true },

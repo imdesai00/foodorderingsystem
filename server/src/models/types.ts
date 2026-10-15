@@ -30,7 +30,7 @@ export interface OrderAttrs {
   fulfillment: FulfillmentType; pickupSlot?: { date: string; start: string; end: string };
   deliveryAddress?: { line1: string; line2?: string; city: string; postalCode: string }; deliveryZoneName?: string; addressNotes: string;
   items: OrderLine[]; subtotalCents: number; deliveryFeeCents: number; taxCents: number; totalCents: number;
-  taxRateBps: number; taxAppliesToDeliveryFee: boolean; currency: string; status: OrderStatus; statusHistory: StatusEntry[];
+  taxRateBps: number; taxDeliveryFee: boolean; currency: string; status: OrderStatus; statusHistory: StatusEntry[];
   cancelReason?: string; internalNotes: string; source: OrderSource; idempotencyKey?: string; idempotencyRequestHash?: string;
 }
 export interface Reply { _id: Id; body: string; sentAt: Date; byUserId: Id }
@@ -45,7 +45,7 @@ export interface SettingsAttrs {
   weeklyHours: { day: number; open: string; close: string; closed: boolean }[];
   closures: { date: string; reason?: string }[];
   deliveryZones: { name: string; postalCodes: string[]; feeCents: number; minOrderCents: number }[];
-  pickupMinOrderCents: number; taxRateBps: number; taxIncludesDeliveryFee: boolean;
+  pickupMinOrderCents: number; taxRateBps: number; taxDeliveryFee: boolean;
   pickupSlots: { slotLengthMinutes: number; leadTimeMinutes: number; daysAhead: number; capacityPerSlot: number };
   ordersOpen: boolean; closedMessage: string; announcementBanner: { text: string; active: boolean; tone: BannerTone };
   seo: { defaultTitle: string; defaultDescription: string; ogImageMediaId?: Id };
@@ -67,3 +67,4 @@ export interface AuditAttrs {
   actorId: Id; actorEmail: string; action: string; entityType: string; entityId: string; summary: string;
   changes: { before?: unknown; after?: unknown }; ip?: string; requestId?: string; createdAt: Date;
 }
+export interface SlotUsageAttrs { date: string; start: string; count: number }

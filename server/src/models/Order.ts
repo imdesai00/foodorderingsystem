@@ -62,7 +62,7 @@ const orderSchema = new Schema<OrderAttrs>(
     totalCents: moneyField(),
     // Snapshots so historical tax stays explainable after Settings change (spec addition, see DATABASE.md).
     taxRateBps: { ...intField({ required: true, min: 0, max: 10000 }), default: 0 },
-    taxAppliesToDeliveryFee: { type: Boolean, required: true, default: false },
+    taxDeliveryFee: { type: Boolean, required: true, default: false },
     currency: { type: String, required: true, uppercase: true, match: PATTERNS.currency },
     status: { type: String, enum: [...ORDER_STATUSES], required: true, default: 'pending' },
     statusHistory: {
@@ -115,7 +115,7 @@ orderSchema.pre('validate', function (this: OrderDoc) {
       subtotalCents: this.subtotalCents,
       deliveryFeeCents: this.deliveryFeeCents,
       taxRateBps: this.taxRateBps,
-      taxAppliesToDeliveryFee: this.taxAppliesToDeliveryFee,
+      taxDeliveryFee: this.taxDeliveryFee,
     });
     if (this.taxCents !== expected.taxCents) this.invalidate('taxCents', `taxCents must be ${expected.taxCents} for the snapshotted rate`);
     if (this.totalCents !== expected.totalCents) this.invalidate('totalCents', 'totalCents must equal subtotal + delivery fee + tax');

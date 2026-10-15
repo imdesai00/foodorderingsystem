@@ -62,7 +62,7 @@ describe('Order invariants', () => {
   it('accepts a delivery order with a taxable fee', async () => {
     const subtotalCents = 2133, fee = 400;
     const taxCents = Math.floor((((subtotalCents + fee) * 825) + 5000) / 10000);
-    const o = buildOrder({ fulfillment: 'delivery', pickupSlot: undefined, deliveryAddress: { line1: 'a', city: 'b', postalCode: '10001' }, deliveryZoneName: 'Near', deliveryFeeCents: fee, taxAppliesToDeliveryFee: true, taxCents, totalCents: subtotalCents + fee + taxCents });
+    const o = buildOrder({ fulfillment: 'delivery', pickupSlot: undefined, deliveryAddress: { line1: 'a', city: 'b', postalCode: '10001' }, deliveryZoneName: 'Near', deliveryFeeCents: fee, taxDeliveryFee: true, taxCents, totalCents: subtotalCents + fee + taxCents });
     await o.validate();
   });
   it('rejects tampered money', async () => {

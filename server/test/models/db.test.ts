@@ -1,7 +1,7 @@
 // Requires a real mongod (mongodb-memory-server). Verifies index-level and hook-level behaviour that pure validation cannot.
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import mongoose from 'mongoose';
-import { AuditLog, Category, Counter, HomeContent, MenuItem, Order, Settings, User, nextOrderNumber } from '../../src/models/index.js';
+import { SlotUsage, reserveSlot, releaseSlot, slotCount, AuditLog, Category, Counter, HomeContent, MenuItem, Order, Settings, User, nextOrderNumber } from '../../src/models/index.js';
 import { clearTestDb, connectTestDb, disconnectTestDb } from '../helpers/db.js';
 import { createCategory, createMenuItem, createOrder, createSettings, createTag, createUser, menuItemAttrs, oid } from '../factories.js';
 
@@ -181,5 +181,27 @@ describe('AuditLog is insert-only', () => {
     a.summary = 'tampered';
     await expect(a.save()).rejects.toThrow();
     expect((await AuditLog.findById(a._id))?.summary).toBe('s');
+  });
+});
+
+describe('SlotUsage (atomic capacity)', () => {
+  it('never exceeds capacity under concurrency', async () => {
+    const results = await Promise.all(Array.from({ length: 40 }, () => reserveSlot('2026-07-02', '12:00', 3)));
+    expect(results.filter(Boolean)).toHaveLength(3);
+    expect(await slotCount('2026-07-02', '12:00')).toBe(3);
+    expect(await SlotUsage.countDocuments({ date: '2026-07-02', start: '12:00' })).toBe(1);
+  });
+  it('release frees exactly one place and never goes negative', async () => {
+    await reserveSlot('2026-07-02', '12:30', 1);
+    expect(await reserveSlot('2026-07-02', '12:30', 1)).toBe(false);
+    await releaseSlot('2026-07-02', '12:30');
+    await releaseSlot('2026-07-02', '12:30');
+    expect(await slotCount('2026-07-02', '12:30')).toBe(0);
+    expect(await reserveSlot('2026-07-02', '12:30', 1)).toBe(true);
+  });
+  it('slots are independent', async () => {
+    expect(await reserveSlot('2026-07-02', '13:00', 1)).toBe(true);
+    expect(await reserveSlot('2026-07-02', '13:30', 1)).toBe(true);
+    expect(await reserveSlot('2026-07-03', '13:00', 1)).toBe(true);
   });
 });

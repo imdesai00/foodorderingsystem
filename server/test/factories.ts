@@ -42,12 +42,12 @@ export function orderAttrs(o: Record<string, unknown> = {}) {
   ];
   const subtotalCents = 2133;
   const taxRateBps = 825;
-  const { taxCents, totalCents } = computeTotals({ subtotalCents, deliveryFeeCents: 0, taxRateBps, taxAppliesToDeliveryFee: false });
+  const { taxCents, totalCents } = computeTotals({ subtotalCents, deliveryFeeCents: 0, taxRateBps, taxDeliveryFee: false });
   return {
     orderNumber: `GL-${String(uniq()).padStart(6, '0')}`,
     customerName: 'Pat Guest', customerEmail: 'Pat@Example.test', customerPhone: '+15550100',
     fulfillment: 'pickup', pickupSlot: { date: '2026-07-02', start: '12:00', end: '12:30' },
-    items, subtotalCents, deliveryFeeCents: 0, taxRateBps, taxAppliesToDeliveryFee: false, taxCents, totalCents,
+    items, subtotalCents, deliveryFeeCents: 0, taxRateBps, taxDeliveryFee: false, taxCents, totalCents,
     currency: 'usd', ...o,
   };
 }

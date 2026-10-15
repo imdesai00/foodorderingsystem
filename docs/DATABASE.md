@@ -71,6 +71,7 @@ erDiagram
 
 Embedded (not collections): `User.savedAddresses`, `Order.items/statusHistory/pickupSlot/deliveryAddress`,
 `CateringRequest.replies`, `ContactMessage.replies`, all of `Settings` and `HomeContent`.
+`SlotUsage` is a derived counter, not a source of truth: orders are.
 `Order.items` are **snapshots** (name and prices copied), so editing or deleting a dish never alters history.
 
 ---
@@ -134,6 +135,12 @@ Indexes: `{slug:1}` unique partial (live) · `{categoryId:1,sortOrder:1}` · `{a
 `_id` (name), `seq`. `nextSequence(name)` is a single `findOneAndUpdate({$inc}, {upsert})`, so it is atomic.
 `nextOrderNumber()` returns `GL-` + zero-padded 6 digits (`GL-000001`). Numbers are **never reused**, and gaps are possible if an order fails after the number was issued.
 
+### SlotUsage (`slotusages`)
+`date` (YYYY-MM-DD), `start` (HH:mm), `count` (int >= 0). Unique `{date:1,start:1}`.
+Replaces count-then-insert capacity checks. `reserveSlot(date,start,capacity)` is one `findOneAndUpdate({count:{$lt:capacity}},{$inc:1},{upsert})`;
+a duplicate-key error from the upsert means the row exists at capacity, so the reservation is refused. `releaseSlot` decrements (floor 0).
+Service contract (Phase 3): reserve **before** inserting the order, release if the insert fails, release on cancel. Delivery orders never touch it.
+
 ### Order (`orders`)
 | Field | Rule |
 |---|---|
@@ -148,7 +155,7 @@ Indexes: `{slug:1}` unique partial (live) · `{categoryId:1,sortOrder:1}` · `{a
 | addressNotes | <=2000 |
 | items[] | `{dishId, name, quantity 1..99, unitPriceCents, lineTotalCents}`, 1..50 lines |
 | subtotalCents, deliveryFeeCents, taxCents, totalCents | integer money |
-| taxRateBps, taxAppliesToDeliveryFee | snapshot of the rule used (spec addition) |
+| taxRateBps, taxDeliveryFee | snapshot of the rule used (spec addition) |
 | currency | uppercase ISO code |
 | status | `pending\|confirmed\|ready\|completed\|cancelled` (default `pending`) |
 | statusHistory[] | `{status, at, byUserId?, note?}` <=20 |
@@ -164,7 +171,7 @@ Indexes: `{orderNumber:1}` unique · `{idempotencyKey:1}` unique sparse · `{use
 1. `pickup` => `pickupSlot` present, no `deliveryAddress`, `deliveryFeeCents == 0`.
 2. `delivery` => `deliveryAddress` and `deliveryZoneName` present, no `pickupSlot`.
 3. `lineTotalCents == quantity * unitPriceCents` per line; `subtotalCents == sum(lineTotalCents)`.
-4. `taxCents == round_half_up((subtotal [+ fee if taxAppliesToDeliveryFee]) * taxRateBps / 10000)`, **once per order**.
+4. `taxCents == round_half_up((subtotal [+ fee if taxDeliveryFee]) * taxRateBps / 10000)`, **once per order**.
 5. `totalCents == subtotal + deliveryFee + tax`.
 6. `statusHistory` is non-empty (seeded with the initial status on create), its last entry equals `status`, and every consecutive pair is allowed by `ORDER_TRANSITIONS`.
 7. `status == cancelled` => `cancelReason` present.
@@ -187,7 +194,7 @@ Index: `{status:1,createdAt:-1}`.
 | Hours | `weeklyHours[{day 0-6, open, close, closed}]`: **exactly 7 entries, one per day**; open day needs `close > open` (no overnight). Default: all 7 days closed |
 | Closures | `closures[{date, reason?}]`, calendar-valid, **unique dates**, max 400 |
 | Delivery | `deliveryZones[{name, postalCodes[], feeCents, minOrderCents}]`: unique names (case-insensitive), >=1 code each, codes normalised to UPPERCASE without whitespace, **a postal code may be in only one zone**, max 50 zones |
-| Orders | `pickupMinOrderCents` (0), `taxRateBps` (0), `taxIncludesDeliveryFee` (false) |
+| Orders | `pickupMinOrderCents` (0), `taxRateBps` (0), `taxDeliveryFee` (false) |
 | Pickup | `pickupSlots{slotLengthMinutes 5..240 (30), leadTimeMinutes 0..10080 (60), daysAhead 0..90 (7), capacityPerSlot 1..1000 (3)}` |
 | Storefront | `ordersOpen` (**false** until the owner opens the shop), `closedMessage`, `announcementBanner{text, active, tone info\|success\|warning}`, `seo{defaultTitle<=70, defaultDescription<=320, ogImageMediaId?}` |
 
@@ -215,13 +222,13 @@ Index: `{status:1,createdAt:-1}`.
 
 ## Business rules (implemented as pure functions in `/shared`, tested)
 
-1. **Tax**: `computeTotals` / `applyBps`. Round half-up, integer math, once per order. Base = subtotal (+ delivery fee when `taxIncludesDeliveryFee`). Tax is **added on top** of listed prices (tax-exclusive pricing).
+1. **Tax**: `computeTotals` / `applyBps`. Round half-up, integer math, once per order. Base = subtotal (+ delivery fee when `taxDeliveryFee`). Tax is **added on top** of listed prices (tax-exclusive pricing).
 2. **Pickup slot validity** (`checkPickupSlot` / `generateSlots`): valid only if the date is a real calendar date, within `daysAhead` and not in the past, not a closure date, on an open weekday, inside `open..close`, **aligned to the slot grid** (`open + k*slotLength`, exact length), at least `leadTimeMinutes` after "now" (compared in the business timezone), and below `capacityPerSlot` (the caller supplies the non-cancelled count).
 3. **Delivery** (`findDeliveryZone`): the normalised postal code must be in exactly one zone; fee and minimum come from that zone.
 
 ## Known limitations and open decisions (flagged, not silently decided)
 
-1. **Slot capacity race.** "Count non-cancelled orders, then insert" is check-then-act. Two concurrent checkouts for the last place can both succeed, so the slot is oversold by the number of concurrent requests. Recommended fix: a `SlotUsage {date,start,count}` collection reserved with `findOneAndUpdate({count:{$lt:capacity}},{$inc})` and released on cancel. **Needs your decision before Phase 3**; for one kitchen the practical risk is low, but it is real.
+1. **Slot capacity** is enforced atomically by `SlotUsage` (approved). Residual risk: if the process dies between reserve and order insert, a place leaks until a reconciliation job recomputes counts from non-cancelled orders. Phase 3 will ship that job.
 2. **DST.** Lead-time arithmetic uses wall-clock minutes in the business timezone, so across a DST change a lead time can be off by up to one hour on that single day. Acceptable for pickup slots; stated so nobody is surprised.
 3. **Overnight hours** (close after midnight) are unsupported: `close` must be after `open`. A late-night kitchen needs a split-day model.
 4. **Partial index on `deletedAt: null`.** Implemented as `{deletedAt: {$type:'null'}}` with `deletedAt` defaulting to an explicit `null`. This matches only documents where the field exists and is null. Documents inserted outside Mongoose without the field would escape the uniqueness rule. `db.test.ts` asserts both the index definition and the stored null. **These tests could not be executed in the build sandbox (see Phase 1 report).**
@@ -233,12 +240,12 @@ Index: `{status:1,createdAt:-1}`.
 | # | Change | Reason |
 |---|---|---|
 | 1 | `Order.idempotencyRequestHash` (new) | The spec says "same key + same body returns the original", which implies different body must be detected. Without a body hash that is impossible. |
-| 2 | `Order.taxRateBps`, `Order.taxAppliesToDeliveryFee` (new snapshots) | Without them, historical tax cannot be verified after Settings change, and invariant 4 cannot be enforced. |
+| 2 | `Order.taxRateBps`, `Order.taxDeliveryFee` (new snapshots) | Without them, historical tax cannot be verified after Settings change, and invariant 4 cannot be enforced. |
 | 3 | `Order.idempotencyKey` stores a **SHA-256 of (scope + client key)**, not the raw header | The index is global; two customers sending the same key string must not collide or read each other's orders. Scope = user id or email. |
 | 4 | Quantity capped at 99, lines at 50, `statusHistory` at 20 | Spec only says `>= 1`. Unbounded arrays are a document-size and abuse risk. |
 | 5 | `socialLinks[]` shape `{platform,url}`; banner `tone` enum `info\|success\|warning`; `Media.mimeType` also allows `avif` | Spec named the fields without defining them. |
 | 6 | Settings defaults: `ordersOpen=false`, all days closed, no zones | A fresh install must not accept orders by accident. |
-| 7 | `taxIncludesDeliveryFee` keeps the spec name but **means "delivery fee is taxable"** | The name suggests tax-inclusive pricing, which it is not. Rename (e.g. `taxDeliveryFee`) is recommended before the API contract freezes in Phase 2. |
+| 7 | `Settings.taxIncludesDeliveryFee` renamed to `taxDeliveryFee` (also the `Order` snapshot) | The old name suggested tax-inclusive pricing; it means "the delivery fee is taxable". Renamed with your approval before the API contract froze. |
 | 8 | Extra indexes: `Order {createdAt:-1}`, `MenuItem {featured,deletedAt,sortOrder}`, `User {role,isActive}` | Admin list/export, home carousel and last-admin guard queries. |
 | 9 | `/shared` holds enums, limits, patterns and pure rules now; Zod request schemas arrive with the API contract in Phase 2 | Phase 1 has no request payloads. Limits are already centralised in `shared/src/limits.ts` so models and Zod cannot drift. |
 | 10 | The `ui` workspace is added in Phase 4 | Nothing to put in it yet. |
