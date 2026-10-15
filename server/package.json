@@ -1,0 +1,17 @@
+{
+  "name": "@gl/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "npm --prefix ../shared run build && tsc --noEmit",
+    "test": "vitest run",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@gl/shared": "*",
+    "mongoose": "^8.9.0",
+    "sanitize-html": "^2.14.0",
+    "validator": "^13.12.0"
+  }
+}
