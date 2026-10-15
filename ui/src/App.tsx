@@ -1,7 +1,10 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { AuthProvider } from '@/auth/AuthContext';
+import { useAuth } from '@/auth/AuthContext';
 import { RequireAuth } from '@/auth/RequireAuth';
+import { isStaff } from '@/lib/roles';
+import { RequireRole } from '@/admin/RequireRole';
 import { CartProvider } from '@/cart/CartContext';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { RouteEffects } from '@/components/RouteEffects';
@@ -28,6 +31,7 @@ const Register = lazy(() => import('@/pages/auth/Register'));
 const ForgotPassword = lazy(() => import('@/pages/auth/ForgotPassword'));
 const ResetPassword = lazy(() => import('@/pages/auth/ResetPassword'));
 const VerifyEmail = lazy(() => import('@/pages/auth/VerifyEmail'));
+const AdminApp = lazy(() => import('@/admin/AdminApp'));
 const Setup = lazy(() => import('@/pages/Setup'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
 const Styleguide = import.meta.env.DEV ? lazy(() => import('@/pages/Styleguide')) : null;
@@ -38,6 +42,7 @@ const Lazy = ({ children }: { children: ReactNode }) => <Suspense fallback={<Pag
 /** Decides what the whole app can show before settings exist (first run), or fail to load. */
 function Gate() {
   const { status, reload } = useSettingsState();
+  const { user } = useAuth();
   if (status === 'loading') return <div className="container-page py-24"><PageFallback /></div>;
   if (status === 'error') return <div className="container-page flex min-h-dvh items-center justify-center py-16"><ErrorState title="We could not load the site" message="Check your connection and try again." onRetry={() => void reload()} /></div>;
   if (status === 'needs-setup') {
@@ -46,13 +51,14 @@ function Gate() {
   return (
     <Lazy>
       <Routes>
-        <Route path="/setup" element={<Navigate to="/" replace />} />
+        <Route path="/setup" element={<Navigate to={isStaff(user?.role) ? '/admin' : '/'} replace />} />
         {Styleguide && <Route path="/styleguide" element={<Styleguide />} />}
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/verify-email" element={<VerifyEmail />} />
+        <Route path="/admin/*" element={<RequireRole role="staff"><AdminApp /></RequireRole>} />
         <Route element={<StorefrontLayout />}>
           <Route index element={<Home />} />
           <Route path="menu" element={<Menu />} />

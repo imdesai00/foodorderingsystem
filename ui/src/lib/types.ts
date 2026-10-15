@@ -1,6 +1,8 @@
 import type { z } from 'zod';
 import type { dto } from '@gl/shared';
 
+/** Response/DTO types for any dto key, e.g. `Dto<'OrderAdminDto'>`. */
+export type Dto<K extends keyof typeof dto> = Out<K>;
 type Out<K extends keyof typeof dto> = (typeof dto)[K] extends z.ZodType ? z.infer<(typeof dto)[K]> : never;
 
 export type PublicSettings = Out<'PublicSettingsDto'>;

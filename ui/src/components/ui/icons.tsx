@@ -55,6 +55,17 @@ export const UtensilsIcon = make(<path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v6a2 2 0 0 
 export const ShieldIcon = make(<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6l8-3Zm-3 9l2.500 2.500L16 10" />);
 export const SettingsIcon = make(<><circle cx="12" cy="12" r="3" /><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M18.400 5.600l-1.800 1.800M7.400 16.600l-1.800 1.800" /></>);
 export const UndoIcon = make(<path d="M9 7L4 12l5 5M4 12h11a5 5 0 0 1 0 10" />);
+export const BellIcon = make(<path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 2H4.500L6 17Zm4 4h4" />);
+export const ImageIcon = make(<><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="1.800" /><path d="M21 16l-5-5-9 9" /></>);
+export const UsersIcon = make(<><circle cx="9" cy="8" r="3.500" /><path d="M2.500 20c.800-3.500 3.200-5.500 6.500-5.500s5.700 2 6.500 5.500M16 5a3.500 3.500 0 0 1 0 6.500M18 14.800c1.800.700 3 2.400 3.500 5.200" /></>);
+export const InboxIcon = make(<path d="M3 13l3-8h12l3 8v6H3v-6Zm0 0h5l1 3h6l1-3h5" />);
+export const HistoryIcon = make(<><path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v4h4" /><path d="M12 8v4l3 2" /></>);
+export const GripIcon = make(<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" strokeWidth={3} />);
+export const HelpIcon = make(<><circle cx="12" cy="12" r="9" /><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.400-1 .900-1 1.700M12 17h.01" /></>);
+export const PrintIcon = make(<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7v-7Z" />);
+export const DownloadIcon = make(<path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14" />);
+export const EditIcon = make(<path d="M4 20h4L19 9l-4-4L4 16v4Zm9-13l4 4" />);
+export const DashboardIcon = make(<path d="M4 20V10m6 10V4m6 16v-7m4 7H2" />);
 
 /** Icons editors can choose for homepage sections (HomeContent stores the kebab-case key). */
 export const ICON_BY_KEY: Record<string, (p: IconProps) => ReactNode> = {

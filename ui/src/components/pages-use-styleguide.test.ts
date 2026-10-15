@@ -8,7 +8,7 @@ const imported = (code: string): string[] => [...code.matchAll(/import\s*\{([^}]
 
 describe('design system discipline', () => {
   const styleguide = new Set(imported(readFileSync(join(src, 'pages/Styleguide.tsx'), 'utf8')));
-  const files = walk(join(src, 'pages')).filter((f) => f.endsWith('.tsx') && !f.endsWith('Styleguide.tsx'));
+  const files = [...walk(join(src, 'pages')), ...walk(join(src, 'admin'))].filter((f) => f.endsWith('.tsx') && !f.endsWith('Styleguide.tsx') && !f.endsWith('.test.tsx'));
 
   it('has pages to check', () => expect(files.length).toBeGreaterThan(10));
 
