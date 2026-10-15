@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { startHarness, type Harness } from '../helpers/app.js';
-import { openShop, orphanId, seedMenu, type Shop } from '../helpers/shop.js';
+import { loginAs, openShop, orphanId, seedMenu, type Shop } from '../helpers/shop.js';
 import { AuditLog, MenuItem } from '../../src/models/index.js';
 
 let h: Harness;
@@ -107,6 +107,22 @@ describe('menu management', () => {
     const m = await seedMenu(shop.admin);
     const item = (await h.client().get(`/api/menu/items/${m.dal.slug}`).expect(200)).body.data;
     for (const k of ['orderCount', 'sortOrder', 'deletedAt', 'createdAt']) expect(item).not.toHaveProperty(k);
+  });
+});
+
+describe('staff access to the menu', () => {
+  it('staff can list dishes and mark one unavailable (and available again), but nothing else on the menu', async () => {
+    const m = await seedMenu(shop.admin);
+    const staff = await loginAs(h, 'staff');
+    expect((await staff.client.get('/api/admin/menu').expect(200)).body.data.total).toBe(3);
+    await staff.client.patch(`/api/admin/menu/${m.dal.id}/availability`, { available: false }).expect(200);
+    expect((await publicItems()).total).toBe(2);
+    expect((await staff.client.get('/api/admin/menu').expect(200)).body.data.total).toBe(3); // still visible to staff so it can be switched back on
+    await staff.client.patch(`/api/admin/menu/${m.dal.id}/availability`, { available: true }).expect(200);
+    expect(await AuditLog.countDocuments({ action: 'menu.availability', actorEmail: staff.email })).toBe(2);
+    for (const [method, path, body] of [['post', '/api/admin/menu', { name: 'x', priceCents: 1, categoryId: m.categoryId }], ['patch', `/api/admin/menu/${m.dal.id}`, { priceCents: 1 }], ['delete', `/api/admin/menu/${m.dal.id}`, undefined], ['patch', `/api/admin/menu/${m.dal.id}/featured`, { featured: true }], ['get', `/api/admin/menu/${m.dal.id}`, undefined]] as const) {
+      expect((await (staff.client[method] as (p: string, b?: object) => Promise<{ status: number }>)(path, body)).status, `${method} ${path}`).toBe(403);
+    }
   });
 });
 

@@ -161,14 +161,14 @@ export const ENDPOINTS: Endpoint[] = [
   ep({ id: 'admin.orders.notes', method: 'patch', path: '/api/admin/orders/:id/notes', tag: T.aOrders, summary: 'Set internal notes', auth: 'staff', params: idParam, body: R.OrderNotesBody, response: D.OrderAdminDto, errors: ['NOT_FOUND'], rateLimit: RL.global }),
 
   // ---------------- Admin: menu ----------------
-  ep({ id: 'admin.menu.list', method: 'get', path: '/api/admin/menu', tag: T.aMenu, summary: 'List dishes (optionally deleted)', auth: 'admin', query: R.AdminMenuQuery, response: AdminMenuPage, rateLimit: RL.global }),
+  ep({ id: 'admin.menu.list', method: 'get', path: '/api/admin/menu', tag: T.aMenu, summary: 'List dishes (optionally deleted)', description: 'Read-only for staff so they can find a dish and mark it unavailable mid-service.', auth: 'staff', query: R.AdminMenuQuery, response: AdminMenuPage, rateLimit: RL.global }),
   ep({ id: 'admin.menu.create', method: 'post', path: '/api/admin/menu', tag: T.aMenu, summary: 'Create dish', auth: 'admin', body: R.MenuCreateBody, response: D.MenuItemAdminDto, status: 201, errors: ['CONFLICT', 'NOT_FOUND'], rateLimit: RL.global }),
   ep({ id: 'admin.menu.reorder', method: 'patch', path: '/api/admin/menu/reorder', tag: T.aMenu, summary: 'Reorder dishes', description: 'Declared before `/:id`.', auth: 'admin', body: reorderBody, response: okMessage, rateLimit: RL.global }),
   ep({ id: 'admin.menu.get', method: 'get', path: '/api/admin/menu/:id', tag: T.aMenu, summary: 'Get dish', auth: 'admin', params: idParam, response: D.MenuItemAdminDto, errors: ['NOT_FOUND'], rateLimit: RL.global }),
   ep({ id: 'admin.menu.update', method: 'patch', path: '/api/admin/menu/:id', tag: T.aMenu, summary: 'Update dish', auth: 'admin', params: idParam, body: R.MenuPatchBody, response: D.MenuItemAdminDto, errors: ['NOT_FOUND', 'CONFLICT'], rateLimit: RL.global }),
   ep({ id: 'admin.menu.delete', method: 'delete', path: '/api/admin/menu/:id', tag: T.aMenu, summary: 'Soft-delete dish', auth: 'admin', params: idParam, response: okMessage, errors: ['NOT_FOUND'], rateLimit: RL.global }),
   ep({ id: 'admin.menu.restore', method: 'post', path: '/api/admin/menu/:id/restore', tag: T.aMenu, summary: 'Restore a soft-deleted dish', auth: 'admin', params: idParam, response: D.MenuItemAdminDto, errors: ['NOT_FOUND', 'CONFLICT'], rateLimit: RL.global }),
-  ep({ id: 'admin.menu.availability', method: 'patch', path: '/api/admin/menu/:id/availability', tag: T.aMenu, summary: 'Toggle availability', auth: 'admin', params: idParam, body: R.AvailabilityBody, response: D.MenuItemAdminDto, errors: ['NOT_FOUND'], rateLimit: RL.global }),
+  ep({ id: 'admin.menu.availability', method: 'patch', path: '/api/admin/menu/:id/availability', tag: T.aMenu, summary: 'Toggle availability', description: 'Staff may use this one write on the menu ("we ran out of X"); everything else on the menu is admin only.', auth: 'staff', params: idParam, body: R.AvailabilityBody, response: D.MenuItemAdminDto, errors: ['NOT_FOUND'], rateLimit: RL.global }),
   ep({ id: 'admin.menu.featured', method: 'patch', path: '/api/admin/menu/:id/featured', tag: T.aMenu, summary: 'Toggle featured', auth: 'admin', params: idParam, body: R.FeaturedBody, response: D.MenuItemAdminDto, errors: ['NOT_FOUND'], rateLimit: RL.global }),
 
   // ---------------- Admin: categories & tags ----------------
