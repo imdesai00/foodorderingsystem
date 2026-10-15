@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canTransition, findDeliveryZone, hasRole, isValidCurrency, isValidDateString, isValidTimezone, normalizePostalCode, ORDER_STATUSES, zonedParts } from '../src/index.js';
+import { addDays, zonedInstant, canTransition, findDeliveryZone, hasRole, isValidCurrency, isValidDateString, isValidTimezone, normalizePostalCode, ORDER_STATUSES, zonedParts } from '../src/index.js';
 
 describe('order transitions', () => {
   it('allows only the forward chain plus cancel from non-terminal states', () => {
@@ -46,5 +46,30 @@ describe('validators', () => {
   });
   it('zonedParts crosses the date line correctly', () => {
     expect(zonedParts(new Date('2026-07-01T23:30:00Z'), 'Asia/Kolkata')).toMatchObject({ date: '2026-07-02', minutes: 5 * 60 });
+  });
+});
+
+describe('zonedInstant / addDays', () => {
+  it('maps business-local midnight to the right UTC instant', () => {
+    expect(zonedInstant('2026-07-01', 0, 'America/New_York').toISOString()).toBe('2026-07-01T04:00:00.000Z'); // EDT
+    expect(zonedInstant('2026-01-01', 0, 'America/New_York').toISOString()).toBe('2026-01-01T05:00:00.000Z'); // EST
+    expect(zonedInstant('2026-07-01', 0, 'Asia/Kolkata').toISOString()).toBe('2026-06-30T18:30:00.000Z');
+    expect(zonedInstant('2026-07-01', 0, 'UTC').toISOString()).toBe('2026-07-01T00:00:00.000Z');
+  });
+  it('handles DST transition days (day is 23h / 25h long)', () => {
+    const start = zonedInstant('2026-03-08', 0, 'America/New_York');
+    const next = zonedInstant('2026-03-09', 0, 'America/New_York');
+    expect((next.getTime() - start.getTime()) / 3_600_000).toBe(23);
+    const fs = zonedInstant('2026-11-01', 0, 'America/New_York');
+    const fn = zonedInstant('2026-11-02', 0, 'America/New_York');
+    expect((fn.getTime() - fs.getTime()) / 3_600_000).toBe(25);
+  });
+  it('round-trips through zonedParts', () => {
+    const t = zonedInstant('2026-07-04', 13 * 60 + 30, 'Australia/Sydney');
+    expect(zonedParts(t, 'Australia/Sydney')).toMatchObject({ date: '2026-07-04', minutes: 13 * 60 + 30 });
+  });
+  it('addDays crosses month and year boundaries', () => {
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+    expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
   });
 });

@@ -3750,7 +3750,7 @@
             }
           },
           "409": {
-            "description": "`IDEMPOTENCY_IN_PROGRESS`: Same key and body is still being processed; retry shortly.\n\n`IDEMPOTENCY_KEY_REUSED`: Same Idempotency-Key with a different request body.",
+            "description": "`IDEMPOTENCY_IN_PROGRESS`: The original request with this key is still being processed after 5 s; retry shortly.\n\n`IDEMPOTENCY_KEY_REUSED`: Same Idempotency-Key with a different request body.",
             "content": {
               "application/json": {
                 "schema": {
@@ -20005,9 +20005,9 @@
             "maxLength": 2000
           },
           "website": {
-            "description": "Honeypot: must be empty. Bots that fill it get a silent 201 with nothing stored.",
+            "description": "Honeypot: humans leave it empty. A non-empty value gets a normal-looking 201 and nothing is stored, so bots learn nothing.",
             "type": "string",
-            "maxLength": 0
+            "maxLength": 500
           }
         },
         "required": [
@@ -20043,9 +20043,9 @@
             "maxLength": 2000
           },
           "website": {
-            "description": "Honeypot: must be empty. Bots that fill it get a silent 201 with nothing stored.",
+            "description": "Honeypot: humans leave it empty. A non-empty value gets a normal-looking 201 and nothing is stored, so bots learn nothing.",
             "type": "string",
-            "maxLength": 0
+            "maxLength": 500
           }
         },
         "required": [

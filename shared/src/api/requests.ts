@@ -78,7 +78,7 @@ export const TrackQuery = named('TrackQuery', z.object({ token }));
 export const TrackCancelBody = named('TrackCancelBody', z.object({ token, reason: opt(freeText(500)) }));
 
 // ---------- inquiries / agent ----------
-const honeypot = z.string().max(0).optional().meta({ description: 'Honeypot: must be empty. Bots that fill it get a silent 201 with nothing stored.' });
+const honeypot = z.string().max(500).optional().meta({ description: 'Honeypot: humans leave it empty. A non-empty value gets a normal-looking 201 and nothing is stored, so bots learn nothing.' });
 export const CateringBody = named('CateringBody', z.object({
   name: nameSchema, phone: phoneSchema, email: emailSchema, eventDate: dateString, eventType: opt(freeText(LIMITS.name)),
   guests: z.number().int().min(1).max(10_000), budgetCents: opt(cents), preferences: opt(freeText()), message: freeText().min(1), website: honeypot,
@@ -86,7 +86,7 @@ export const CateringBody = named('CateringBody', z.object({
 export const ContactBody = named('ContactBody', z.object({ name: nameSchema, email: emailSchema, phone: opt(phoneSchema), message: freeText().min(1), website: honeypot }));
 export const ChatBody = named('ChatBody', z.object({
   messages: z.array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().min(1).max(4000) })).min(1).max(30),
-}).meta({ description: 'Whole history is untrusted input. "system" role is rejected. Total payload <= 40 KB.' }));
+}).refine((v) => v.messages.reduce((n, m) => n + new TextEncoder().encode(m.content).length, 0) <= 40_000, { message: 'Total message size must be <= 40 KB', path: ['messages'] }).meta({ description: 'Whole history is untrusted input. "system" role is rejected. Total payload <= 40 KB.' }));
 
 // ---------- admin ----------
 export const StatsQuery = named('StatsQuery', z.object({

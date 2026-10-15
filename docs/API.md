@@ -68,13 +68,14 @@ Limits marked *proposed* are not in the original spec and are for review.
 | `EMAIL_TAKEN` | 409 | Registration email already exists. |
 | `SETUP_ALREADY_DONE` | 409 | An admin already exists; setup is permanently closed. |
 | `IDEMPOTENCY_KEY_REUSED` | 409 | Same Idempotency-Key with a different request body. |
-| `IDEMPOTENCY_IN_PROGRESS` | 409 | Same key and body is still being processed; retry shortly. |
+| `IDEMPOTENCY_IN_PROGRESS` | 409 | The original request with this key is still being processed after 5 s; retry shortly. |
 | `ORDER_NOT_CANCELLABLE` | 409 | Customer/guest cancel is only allowed while pending. |
 | `ORDER_INVALID_TRANSITION` | 409 | Status change not allowed by the transition table. |
 | `MEDIA_IN_USE` | 409 | Media is referenced by dishes/content/settings. |
 | `CATEGORY_IN_USE` | 409 | Category still has dishes. |
 | `LAST_ADMIN` | 409 | Would leave zero active admins. |
 | `SELF_MODIFICATION_FORBIDDEN` | 409 | Admin cannot demote or deactivate themselves. |
+| `PAYLOAD_TOO_LARGE` | 413 | JSON/urlencoded body above 1 MB. |
 | `UPLOAD_TOO_LARGE` | 413 | File above 5 MB. |
 | `UNSUPPORTED_MEDIA_TYPE` | 415 | Content-Type not allowed. |
 | `ORDER_UNKNOWN_DISH` | 422 | A dish id does not exist or was deleted. |
@@ -882,7 +883,7 @@ Honeypot field `website`; a filled honeypot returns a normal-looking 201 and sto
   - `budgetCents?`: integer (0..)
   - `preferences?`: string (len 0..2000)
   - `message`: string (len 1..2000)
-  - `website?`: string (len 0..0)
+  - `website?`: string (len 0..500)
 - **Response 201** `data` [`InquiryReceived`]:
   - `message`: string
 - **Errors:** `VALIDATION_ERROR`, `CSRF_INVALID`, `RATE_LIMITED`, `INTERNAL_ERROR`
@@ -899,7 +900,7 @@ Honeypot field `website`; a filled honeypot returns a normal-looking 201 and sto
   - `email`: string (email, len 0..254)
   - `phone?`: string (len 5..40)
   - `message`: string (len 1..2000)
-  - `website?`: string (len 0..0)
+  - `website?`: string (len 0..500)
 - **Response 201** `data` [`InquiryReceived`]:
   - `message`: string
 - **Errors:** `VALIDATION_ERROR`, `CSRF_INVALID`, `RATE_LIMITED`, `INTERNAL_ERROR`

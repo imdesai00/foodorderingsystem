@@ -1,6 +1,6 @@
 import { Schema, model } from 'mongoose';
 import { LIMITS } from '@gl/shared';
-import { baseOptions, deletedAtField, intField, NOT_DELETED, NOT_DELETED_INDEX, slugField } from './_shared.js';
+import { baseOptions, deletedAtField, intField, NOT_DELETED_INDEX, slugField } from './_shared.js';
 import { text } from '../lib/sanitize.js';
 import type { CategoryAttrs } from './types.js';
 export type { CategoryAttrs };
