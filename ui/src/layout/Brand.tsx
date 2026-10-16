@@ -19,11 +19,11 @@ export function LadleMark({ size = 32, className }: { size?: number; className?:
 export function Brand({ size = 'md' }: { size?: 'md' | 'lg' }) {
   const s = useSettings();
   return (
-    <span className="flex items-center gap-2.5">
+    <span className="flex min-w-0 items-center gap-2.5">
       {s.logo
         ? <ImageWithPlaceholder media={s.logo} alt="" priority sizes="40px" className={cx('rounded-sm', size === 'lg' ? 'h-12 w-12' : 'h-9 w-9')} />
         : <LadleMark size={size === 'lg' ? 44 : 30} className="shrink-0 text-text" />}
-      <span className={cx('font-display leading-none tracking-tight', size === 'lg' ? 'text-5xl' : 'whitespace-nowrap text-2xl sm:text-[1.75rem]')}>{s.businessName}</span>
+      <span className={cx('font-display leading-none tracking-tight', size === 'lg' ? 'text-5xl' : 'truncate py-1 text-2xl sm:text-[1.75rem]')}>{s.businessName}</span>
     </span>
   );
 }

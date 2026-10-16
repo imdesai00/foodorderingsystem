@@ -70,13 +70,13 @@ export function Header({ showServices }: { showServices: boolean }) {
   return (
     <header className={cx('sticky top-0 z-header bg-background transition-shadow duration-base', scrolled && 'shadow-[0_1px_0_rgb(var(--color-text)),0_8px_24px_-12px_rgb(var(--shadow)/0.35)]')}>
       <div className="container-page flex h-16 items-center gap-2 lg:h-[4.5rem] lg:gap-6">
-        <Link to="/" className="flex min-h-touch items-center text-text no-underline hover:no-underline" aria-label={`${s.businessName} home`}>
+        <Link to="/" className="flex min-h-touch min-w-0 items-center text-text no-underline hover:no-underline" aria-label={`${s.businessName} home`}>
           <Brand />
         </Link>
         <nav aria-label="Main" className="hidden items-center lg:flex">
           {nav.map((n, i) => <NavLink key={n.to} to={n.to} className={link}><span aria-hidden="true" className="text-text-muted">{String(i + 1).padStart(2, '0')}</span>{n.label}</NavLink>)}
         </nav>
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex shrink-0 items-center gap-1">
           {/* On phones the theme switch lives in the menu drawer, so the bar fits 360px */}
           <div className="max-sm:hidden"><ThemeToggle /></div>
           <AccountMenu />
