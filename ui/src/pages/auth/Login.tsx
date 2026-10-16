@@ -4,6 +4,7 @@ import { req } from '@gl/shared';
 import { useAuth } from '@/auth/AuthContext';
 import { Button, FormField, Input } from '@/components/ui';
 import { ApiHttpError, messageFor } from '@/lib/errors';
+import { isStaff } from '@/lib/roles';
 import { focusFirstInvalid, issuesToErrors } from '@/lib/form';
 import { AuthShell, PasswordField, safeNext } from './AuthShell';
 
@@ -12,21 +13,23 @@ export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const [params] = useSearchParams();
-  const next = safeNext((location.state as { from?: string } | null)?.from ?? params.get('next'));
+  const requested = (location.state as { from?: string } | null)?.from ?? params.get('next');
+  /** Where to go after signing in: the page they asked for, else the admin panel for staff, else the storefront. */
+  const destination = (role: string | undefined) => (requested ? safeNext(requested) : isStaff(role as never) ? '/admin' : '/');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [failure, setFailure] = useState('');
   const [busy, setBusy] = useState(false);
 
-  if (ready && user && !busy) return <Navigate to={next} replace />;
+  if (ready && user && !busy) return <Navigate to={destination(user.role)} replace />;
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const parsed = req.LoginBody.safeParse({ email: email.trim(), password });
     if (!parsed.success) { setErrors(issuesToErrors(parsed.error.issues, { email: { field: 'email', label: 'Email' }, password: { field: 'password', label: 'Password' } })); setTimeout(() => focusFirstInvalid(e.currentTarget), 0); return; }
     setErrors({}); setFailure(''); setBusy(true);
-    try { await login(parsed.data.email, password); navigate(next, { replace: true }); }
+    try { const u = await login(parsed.data.email, password); navigate(destination(u.role), { replace: true }); }
     catch (err) { setBusy(false); setFailure(messageFor(err)); if (err instanceof ApiHttpError && err.code === 'AUTH_INVALID_CREDENTIALS') setPassword(''); }
   };
 

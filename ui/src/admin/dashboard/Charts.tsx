@@ -28,7 +28,10 @@ function ChartBox({ height, children }: { height: number; children: (width: numb
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  return <div ref={attach} className="w-full" style={{ height }} aria-hidden="true">{children(width > 0 ? width : FALLBACK_WIDTH)}</div>;
+  // A real browser reports a width on first layout, so draw nothing until then (a 600 px guess would force sideways scroll on phones).
+  // Without ResizeObserver (jsdom) there is nothing to wait for, so use the fixed fallback.
+  const w = width > 0 ? width : typeof ResizeObserver === 'undefined' ? FALLBACK_WIDTH : 0;
+  return <div ref={attach} className="w-full min-w-0 overflow-hidden" style={{ height }} aria-hidden="true">{w > 0 && children(w)}</div>;
 }
 
 const tooltipStyle = { background: C('surface-raised'), border: `1px solid ${C('border')}`, borderRadius: 8, color: C('text') };

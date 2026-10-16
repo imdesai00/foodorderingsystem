@@ -69,8 +69,8 @@ export function SettingsFormView({ initial, refs }: { initial: Dto<'AdminSetting
   const discard = () => { setForm(original); setErrors({}); };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[14rem_1fr]">
-      <nav aria-label="Settings sections" className="lg:sticky lg:top-20 lg:self-start">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
+      <nav aria-label="Settings sections" className="min-w-0 lg:sticky lg:top-20 lg:self-start">
         <ul className="flex gap-1 overflow-x-auto lg:flex-col">
           {NAV.map(([id, label]) => (
             <li key={id}><a href={`#${id}`} className="inline-flex min-h-touch w-full items-center whitespace-nowrap rounded px-3 text-text-muted hover:bg-surface hover:text-text">{label}</a></li>

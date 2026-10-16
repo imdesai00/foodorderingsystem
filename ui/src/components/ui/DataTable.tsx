@@ -71,7 +71,7 @@ export function DataTable<T>({ caption, columns, rows, rowKey, loading, error, o
   const cell = 'px-4 py-3 align-middle max-md:flex max-md:items-start max-md:justify-between max-md:gap-4 max-md:px-0 max-md:py-1.5';
   return (
     <div>
-      <div role="table" aria-label={caption} aria-busy={loading || undefined} aria-rowcount={rows.length + 1} className="block w-full rounded-lg border border-border bg-surface-raised md:table md:overflow-hidden">
+      <div className="relative md:overflow-x-auto"><div role="table" aria-label={caption} aria-busy={loading || undefined} aria-rowcount={rows.length + 1} className="block w-full rounded-lg border border-border bg-surface-raised md:table md:min-w-full">
         <div role="rowgroup" className="max-md:sr-only md:table-header-group">
           <div role="row" className="border-b border-border bg-surface text-sm text-text-muted md:table-row">
             {selectable && <div role="columnheader" className="w-12 px-4 py-3 md:table-cell"><Checkbox label={<span className="sr-only">Select all rows</span>} checked={allSelected} onChange={toggleAll} className="min-h-0 py-0" /></div>}
@@ -115,7 +115,7 @@ export function DataTable<T>({ caption, columns, rows, rowKey, loading, error, o
                 );
               })}
         </div>
-      </div>
+      </div></div>
       {page !== undefined && pageCount !== undefined && onPageChange && <Pagination page={page} pageCount={pageCount} onPageChange={onPageChange} className="mt-4" />}
     </div>
   );
