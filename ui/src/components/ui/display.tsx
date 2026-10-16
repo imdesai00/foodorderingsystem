@@ -7,7 +7,8 @@ import { Button } from './Button';
 
 export function Card({ as, interactive, className, ...rest }: HTMLAttributes<HTMLElement> & { as?: ElementType; interactive?: boolean }) {
   const Tag = as ?? 'div';
-  return <Tag className={cx('rounded-lg border border-border bg-surface-raised shadow-1', interactive && 'transition-[transform,box-shadow] duration-200 ease-out motion-safe:hover:-translate-y-1 hover:shadow-2', className)} {...rest} />;
+  // Interactive cards lift off the paper with a hard ink shadow (transform + shadow only; no layout change)
+  return <Tag className={cx('rounded-md border border-border bg-surface-raised', interactive && 'transition-[transform,box-shadow,border-color] duration-base ease-snap hover:border-text hover:shadow-stamp motion-safe:hover:-translate-x-0.5 motion-safe:hover:-translate-y-0.5', className)} {...rest} />;
 }
 
 export type BadgeTone = 'neutral' | 'primary' | 'success' | 'warning' | 'error' | 'info' | 'accent';
@@ -21,7 +22,7 @@ const BADGE: Record<BadgeTone, string> = {
   accent: 'bg-accent text-accent-foreground border-transparent',
 };
 export function Badge({ tone = 'neutral', className, ...rest }: HTMLAttributes<HTMLSpanElement> & { tone?: BadgeTone }) {
-  return <span className={cx('inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium', BADGE[tone], className)} {...rest} />;
+  return <span className={cx('inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 font-mono text-[0.6875rem] font-medium uppercase leading-5 tracking-[0.08em]', BADGE[tone], className)} {...rest} />;
 }
 
 export function Avatar({ name, src, size = 40, className }: { name: string; src?: string; size?: number; className?: string }) {
@@ -42,9 +43,9 @@ export function SkeletonText({ lines = 3, className }: { lines?: number; classNa
 export function EmptyState({ icon, title, description, action, className, headingLevel = 2 }: { icon?: ReactNode; title: string; description?: string; action?: ReactNode; className?: string; /** 2 under a page title (default), 3 inside a section that already has an h2. */ headingLevel?: 2 | 3 }) {
   const Heading = headingLevel === 3 ? 'h3' : 'h2';
   return (
-    <div className={cx('flex flex-col items-center gap-3 rounded-lg border border-dashed border-border-strong bg-surface px-6 py-12 text-center', className)}>
+    <div className={cx('flex flex-col items-center gap-3 rounded-md border-2 border-dashed border-border-strong px-6 py-12 text-center', className)}>
       {icon && <div className="text-text-muted" aria-hidden="true">{icon}</div>}
-      <Heading className="text-xl">{title}</Heading>
+      <Heading className="font-display text-3xl font-normal">{title}</Heading>
       {description && <p className="max-w-prose text-text-muted">{description}</p>}
       {action}
     </div>
@@ -53,7 +54,7 @@ export function EmptyState({ icon, title, description, action, className, headin
 
 export function ErrorState({ title = 'Something went wrong', message, onRetry, retryLabel = 'Try again', className, headingLevel = 2 }: { title?: string; message?: string; onRetry?: () => void; retryLabel?: string; headingLevel?: 2 | 3; className?: string }) {
   return (
-    <div role="alert" className={cx('flex flex-col items-center gap-3 rounded-lg border border-error/40 bg-error/5 px-6 py-10 text-center', className)}>
+    <div role="alert" className={cx('flex flex-col items-center gap-3 rounded-md border-2 border-error/50 bg-error/5 px-6 py-10 text-center', className)}>
       <AlertIcon size={28} className="text-error" />
       {headingLevel === 3 ? <h3 className="text-xl">{title}</h3> : <h2 className="text-xl">{title}</h2>}
       {message && <p className="max-w-prose text-text-muted">{message}</p>}

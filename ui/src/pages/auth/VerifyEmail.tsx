@@ -35,12 +35,12 @@ export default function VerifyEmail() {
   return (
     <AuthShell title={state === 'ok' ? 'Email verified' : state === 'working' ? 'Verifying your email' : 'We could not verify that link'} title_meta="Verify email">
       {state === 'working' && <div className="flex items-center gap-3" aria-busy="true"><Spinner label="Verifying" /><p>One moment…</p></div>}
-      {state === 'ok' && <div role="status" className="space-y-4"><span className="flex h-12 w-12 items-center justify-center rounded-full bg-success text-background"><CheckIcon /></span><p>Thank you. You can now see your order history.</p><Link to="/orders" className="inline-flex min-h-touch items-center rounded-full bg-primary px-6 font-medium text-primary-foreground no-underline hover:bg-primary-hover hover:no-underline">View my orders</Link></div>}
+      {state === 'ok' && <div role="status" className="space-y-4"><span className="flex h-12 w-12 items-center justify-center rounded-sm bg-success text-background"><CheckIcon /></span><p>Thank you. You can now see your order history.</p><Link to="/orders" className="inline-flex min-h-touch items-center rounded-full bg-primary px-6 font-medium text-primary-foreground no-underline hover:bg-primary-hover hover:no-underline">View my orders</Link></div>}
       {(state === 'invalid' || state === 'error') && (
         <div role="alert" className="space-y-4">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-error text-background"><AlertIcon /></span>
+          <span className="flex h-12 w-12 items-center justify-center rounded-sm bg-error text-background"><AlertIcon /></span>
           <p>{state === 'invalid' ? 'This verification link is invalid, has expired, or was already used.' : 'Something went wrong while verifying. Please try the link again.'}</p>
-          {user ? <Button onClick={() => void resend()} loading={resending}>Send me a new link</Button> : <Link to="/login" state={{ from: '/profile' }} className="font-medium">Log in to request a new link</Link>}
+          {user ? <Button onClick={() => void resend()} loading={resending}>Send me a new link</Button> : <Link to="/login" state={{ from: '/profile' }} className="font-medium underline">Log in to request a new link</Link>}
         </div>
       )}
     </AuthShell>

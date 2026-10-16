@@ -7,14 +7,15 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const VARIANT: Record<ButtonVariant, string> = {
   primary: 'bg-primary text-primary-foreground hover:bg-primary-hover',
-  secondary: 'border border-border-strong bg-surface-raised text-text hover:bg-surface',
-  ghost: 'bg-transparent text-text hover:bg-surface',
+  // Ink outline that inverts on hover: the receipt's "negative" state
+  secondary: 'border-2 border-text bg-transparent text-text hover:bg-text hover:text-background',
+  ghost: 'bg-transparent text-text hover:bg-text/[0.07]',
   danger: 'bg-error text-background hover:opacity-90',
 };
 const SIZE: Record<ButtonSize, string> = {
-  sm: 'min-h-[36px] px-3 text-sm gap-1.5',
-  md: 'min-h-touch px-5 text-base gap-2',
-  lg: 'min-h-[52px] px-7 text-lg gap-2',
+  sm: 'min-h-[36px] px-3 text-xs gap-1.5',
+  md: 'min-h-touch px-5 text-sm gap-2',
+  lg: 'min-h-[56px] px-7 text-base gap-2.5',
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -30,7 +31,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 export function buttonClasses(variant: ButtonVariant = 'primary', size: ButtonSize = 'md', fullWidth = false): string {
   return cx(
-    'inline-flex select-none items-center justify-center rounded-full font-medium transition-colors duration-150 motion-safe:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50',
+    // Mono capitals: buttons speak in the ticket's voice. A press nudges the button 1px down like a key, nothing bouncy.
+    'inline-flex select-none items-center justify-center rounded font-mono font-semibold uppercase tracking-[0.08em] transition-[color,background-color,transform] duration-fast ease-snap motion-safe:active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50',
     VARIANT[variant], SIZE[size], fullWidth && 'w-full',
   );
 }
@@ -53,7 +55,7 @@ export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
 }
 export function IconButton({ label, variant = 'ghost', size = 'md', className, children, type = 'button', ref, ...rest }: IconButtonProps) {
   return (
-    <button ref={ref} type={type} aria-label={label} className={cx('inline-flex items-center justify-center rounded-full transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50', VARIANT[variant], size === 'md' ? 'h-11 w-11' : 'h-9 w-9', className)} {...rest}>
+    <button ref={ref} type={type} aria-label={label} className={cx('inline-flex items-center justify-center rounded transition-colors duration-fast disabled:cursor-not-allowed disabled:opacity-50', VARIANT[variant], size === 'md' ? 'h-11 w-11' : 'h-9 w-9', className)} {...rest}>
       {children}
     </button>
   );

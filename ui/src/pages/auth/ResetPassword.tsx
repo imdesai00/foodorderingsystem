@@ -27,14 +27,14 @@ export default function ResetPassword() {
   if (state === 'done') {
     return (
       <AuthShell title="Password updated" title_meta="Reset password">
-        <div role="status" className="space-y-4"><span className="flex h-12 w-12 items-center justify-center rounded-full bg-success text-background"><CheckIcon /></span><p>Your password has been changed and any other devices were signed out.</p><Link to="/login" className="inline-flex min-h-touch items-center rounded-full bg-primary px-6 font-medium text-primary-foreground no-underline hover:bg-primary-hover hover:no-underline">Log in</Link></div>
+        <div role="status" className="space-y-4"><span className="flex h-12 w-12 items-center justify-center rounded-sm bg-success text-background"><CheckIcon /></span><p>Your password has been changed and any other devices were signed out.</p><Link to="/login" className="inline-flex min-h-touch items-center rounded-full bg-primary px-6 font-medium text-primary-foreground no-underline hover:bg-primary-hover hover:no-underline">Log in</Link></div>
       </AuthShell>
     );
   }
   if (state === 'invalid') {
     return (
       <AuthShell title="This link has expired" title_meta="Reset password">
-        <div role="alert" className="space-y-4"><span className="flex h-12 w-12 items-center justify-center rounded-full bg-error text-background"><AlertIcon /></span><p>Reset links work once and expire after 30 minutes. Request a new one and we will email it right away.</p><Link to="/forgot-password" className="inline-flex min-h-touch items-center rounded-full bg-primary px-6 font-medium text-primary-foreground no-underline hover:bg-primary-hover hover:no-underline">Send a new link</Link></div>
+        <div role="alert" className="space-y-4"><span className="flex h-12 w-12 items-center justify-center rounded-sm bg-error text-background"><AlertIcon /></span><p>Reset links work once and expire after 30 minutes. Request a new one and we will email it right away.</p><Link to="/forgot-password" className="inline-flex min-h-touch items-center rounded-full bg-primary px-6 font-medium text-primary-foreground no-underline hover:bg-primary-hover hover:no-underline">Send a new link</Link></div>
       </AuthShell>
     );
   }

@@ -116,7 +116,7 @@ export function DatePicker({ value, onChange, min, max, isDisabled, placeholder 
         <CalendarIcon className="text-text-muted" />
       </button>
       {open && (
-        <div id={dlg} role="dialog" aria-label="Choose date" className="absolute z-40 mt-2 rounded-lg border border-border bg-surface-raised p-3 shadow-3">
+        <div id={dlg} role="dialog" aria-label="Choose date" className="absolute z-40 mt-2 rounded-md border border-text bg-surface-raised p-3 shadow-stamp">
           <Calendar month={value || min || new Date().toISOString().slice(0, 10)} selected={value} min={min} max={max} isDisabled={isDisabled} locale={locale} autoFocus onSelect={(d) => { onChange(d); setOpen(false); trigger.current?.focus(); }} />
         </div>
       )}
@@ -147,7 +147,7 @@ export function DateRangePicker({ value, onChange, min, max, id, locale, placeho
         <CalendarIcon className="text-text-muted" />
       </button>
       {open && (
-        <div id={dlg} role="dialog" aria-label="Choose date range" className="absolute z-40 mt-2 rounded-lg border border-border bg-surface-raised p-3 shadow-3">
+        <div id={dlg} role="dialog" aria-label="Choose date range" className="absolute z-40 mt-2 rounded-md border border-text bg-surface-raised p-3 shadow-stamp">
           <p className="mb-2 text-sm text-text-muted" aria-live="polite">{pending ? 'Now choose the end date' : 'Choose the start date'}</p>
           <Calendar month={value.start || min || new Date().toISOString().slice(0, 10)} rangeStart={pending ?? value.start} rangeEnd={pending ? undefined : value.end} min={min} max={max} locale={locale} autoFocus onSelect={pick} />
         </div>

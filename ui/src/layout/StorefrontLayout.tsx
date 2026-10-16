@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Outlet } from 'react-router';
+import { Outlet, useLocation } from 'react-router';
 import { Assistant } from '@/assistant/Assistant';
 import { CartDrawer } from '@/cart/CartDrawer';
 import { OfflineBanner } from '@/components/OfflineBanner';
@@ -31,19 +31,29 @@ function useFooterReady(main: React.RefObject<HTMLElement | null>): boolean {
   return ready;
 }
 
+/** Pages after the first one slide in (transform/opacity only). The first paint is never delayed: it is the LCP. */
+function useRouteKey(): { key: string; animate: boolean } {
+  const { pathname } = useLocation();
+  const [first] = useState(pathname);
+  return { key: pathname, animate: pathname !== first };
+}
+
 export function StorefrontLayout() {
   const main = useRef<HTMLElement>(null);
+  const route = useRouteKey();
   const footerReady = useFooterReady(main);
   usePageMeta({}, true);
   // The Services link only appears when there is at least one published service.
   const services = useQuery((signal) => api.get<ServiceSummary[]>('/api/public/services', { signal }), []);
   return (
     <div className="flex min-h-dvh flex-col">
-      <a href="#main" className="sr-only-focusable fixed left-4 top-4 z-[70] rounded-full bg-primary px-5 py-3 font-medium text-primary-foreground">Skip to main content</a>
+      <a href="#main" className="sr-only-focusable fixed left-4 top-4 z-toast rounded bg-primary px-5 py-3 font-mono text-sm font-semibold uppercase tracking-[0.08em] text-primary-foreground">Skip to main content</a>
       <OfflineBanner />
       <AnnouncementBanner />
       <Header showServices={(services.data?.length ?? 0) > 0} />
-      <main ref={main} id="main" tabIndex={-1} className="flex-1 outline-none"><Outlet /></main>
+      <main ref={main} id="main" tabIndex={-1} className="flex-1 outline-none">
+        <div key={route.key} className={route.animate ? 'motion-safe:animate-route-in' : undefined}><Outlet /></div>
+      </main>
       <div className={footerReady ? 'mt-auto' : 'invisible mt-auto'}><Footer /></div>
       <CartDrawer />
       <Assistant />

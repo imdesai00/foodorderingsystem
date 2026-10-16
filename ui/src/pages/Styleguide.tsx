@@ -1,13 +1,13 @@
 import { useRef, useState } from 'react';
 import { useToast } from '@/context/ToastContext';
 import {
-  Accordion, Avatar, Badge, Breadcrumbs, Button, Calendar, Card, Checkbox, Combobox, ConfirmDialog, DataTable, DatePicker, DateRangePicker, Drawer, DropdownMenu, EmptyState, ErrorState, FormField,
+  Accordion, Avatar, Badge, Breadcrumbs, Button, buttonClasses, Calendar, Card, Checkbox, Combobox, ConfirmDialog, DataTable, DatePicker, DateRangePicker, Drawer, DropdownMenu, EmptyState, ErrorState, FormField,
   IconButton, ImageWithPlaceholder, Input, Modal, Pagination, QuantityStepper, Radio, Select, Sheet, Skeleton, SkeletonText, Spinner, Stepper, Switch, Tabs, Textarea, Tooltip, type Column,
   CartIcon, CheckIcon, CloseIcon, SearchIcon, ICON_BY_KEY, KeyIcon,
 } from '@/components/ui';
 
 const COLORS = ['background', 'surface', 'surface-raised', 'text', 'text-muted', 'border', 'border-strong', 'primary', 'primary-hover', 'primary-foreground', 'secondary', 'secondary-foreground', 'accent', 'accent-foreground', 'success', 'warning', 'error', 'info'] as const;
-const TYPE = [['text-5xl', 'Display 5xl'], ['text-4xl', 'Heading 4xl'], ['text-3xl', 'Heading 3xl'], ['text-2xl', 'Heading 2xl'], ['text-xl', 'Heading xl'], ['text-lg', 'Large lg'], ['text-base', 'Body base'], ['text-sm', 'Small sm'], ['text-xs', 'Caption xs']] as const;
+const TYPE = [['text-mega', 'Mega'], ['text-7xl', 'Display 7xl'], ['text-6xl', 'Display 6xl'], ['text-5xl', 'Display 5xl'], ['text-4xl', 'Heading 4xl'], ['text-3xl', 'Heading 3xl'], ['text-2xl', 'Heading 2xl'], ['text-xl', 'Heading xl'], ['text-lg', 'Large lg'], ['text-base', 'Body base'], ['text-sm', 'Small sm'], ['text-xs', 'Caption xs']] as const;
 const SAMPLE = { url: '', alt: 'Sample image', width: 600, height: 400, blurDataUrl: '', variants: [] };
 
 interface Row { id: string; name: string; total: string }
@@ -109,12 +109,23 @@ function Foundations() {
         <Row_ label="Status colours as text"><span className="text-success">Success</span><span className="text-warning">Warning</span><span className="text-error">Error</span><span className="text-info">Info</span><a href="#top">Link</a></Row_>
       </Section>
       <Section title="Typography">
-        <div className="space-y-2">{TYPE.map(([cls, label]) => <p key={cls} className={`${cls} font-display`}>{label}</p>)}<p className="font-sans">Body text uses Inter at a fluid size. <strong>Bold</strong> and <em>italic</em> work.</p></div>
+        <div className="space-y-2">{TYPE.map(([cls, label]) => <p key={cls} className={`${cls} font-display`}>{label}</p>)}<p className="font-mono">JetBrains Mono for prices, labels and order numbers: 12.50 · GL-000041</p><p className="font-sans">Body text uses Inter at a fluid size. <strong>Bold</strong> and <em>italic</em> work.</p></div>
+      </Section>
+      <Section title="Kitchen ticket elements">
+        <p className="label-mono text-text-muted">.label-mono: the receipt voice</p>
+        <div className="ticket-lift max-w-sm"><div className="ticket ticket-edge-y scheme-paper space-y-3 px-5">
+          <p className="label-mono flex justify-between"><span>.ticket .ticket-edge-y</span><span>12:00</span></p>
+          <hr className="perforation" />
+          <p className="flex gap-2 font-mono text-sm"><span>1× Sample dish</span><span aria-hidden="true" className="leader" /><span>$9.00</span></p>
+        </div></div>
+        <div className="flex flex-wrap items-center gap-6"><span className="stamp text-primary-ink">.stamp</span><span className="pinned inline-block h-16 w-24 bg-surface" /><div className="rule-double w-32" /></div>
+        <div className="scheme-invert p-4">.scheme-invert: the opposite of the page</div>
+        <a href="#top" className={buttonClasses('primary')}>buttonClasses() on a link</a>
       </Section>
       <Section title="Radius, elevation, spacing">
         <div className="flex flex-wrap items-end gap-4">
           {(['rounded-sm', 'rounded-md', 'rounded-lg', 'rounded-full'] as const).map((r) => <div key={r} className={`flex h-16 w-24 items-center justify-center border border-border-strong bg-surface text-xs ${r}`}>{r}</div>)}
-          {(['shadow-1', 'shadow-2', 'shadow-3'] as const).map((s) => <div key={s} className={`flex h-16 w-24 items-center justify-center rounded-lg bg-surface-raised text-xs ${s}`}>{s}</div>)}
+          {(['shadow-1', 'shadow-2', 'shadow-3', 'shadow-stamp'] as const).map((s) => <div key={s} className={`flex h-16 w-24 items-center justify-center rounded-lg bg-surface-raised text-xs ${s}`}>{s}</div>)}
         </div>
         <div className="flex items-end gap-2">{[1, 2, 4, 6, 8, 12, 16].map((n) => <div key={n} className="bg-primary" style={{ width: n * 4, height: n * 4 }} title={`${n * 4}px`} />)}</div>
         <p className="text-sm text-text-muted">Spacing scale in 4 px steps. Focus ring: tab to any control (one style everywhere).</p>

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // A production-like stack for audits (Lighthouse, axe, screenshots): a seeded PostgreSQL database, the API, and the PRODUCTION build of the UI
-// served by `vite preview`. Usage: node scripts/audit-stack.mjs [--keep]   (Ctrl-C or SIGTERM stops everything and drops the database)
+// served by `vite preview`. Usage: node scripts/audit-stack.mjs [--keep] [--dev]
+// --dev serves the Vite dev server (hot reload) on the same port instead of a production build: for design work, not for audits.   (Ctrl-C or SIGTERM stops everything and drops the database)
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -32,12 +33,17 @@ console.log('seeding (about a minute: images are generated and processed)...');
 const seed = spawnSync(process.execPath, ['--import', 'tsx', 'scripts/seed.ts', '--with-users', '--with-orders=40'], { cwd: server, env, stdio: 'inherit' });
 if (seed.status !== 0) { console.error('seed failed'); process.exit(1); }
 
-console.log('building the UI for production...');
-const build = spawnSync('npx', ['vite', 'build'], { cwd: ui, env: { ...process.env, VITE_API_URL: AUDIT.api }, stdio: 'inherit' });
-if (build.status !== 0) process.exit(1);
+const dev = process.argv.includes('--dev');
+if (!dev) {
+  console.log('building the UI for production...');
+  const build = spawnSync('npx', ['vite', 'build'], { cwd: ui, env: { ...process.env, VITE_API_URL: AUDIT.api }, stdio: 'inherit' });
+  if (build.status !== 0) process.exit(1);
+}
 
 const api = spawn(process.execPath, ['--import', 'tsx', 'src/server.ts'], { cwd: server, env, stdio: 'inherit' });
-const web = spawn('npx', ['vite', 'preview', '--port', '4173', '--strictPort'], { cwd: ui, stdio: 'inherit' });
+const web = dev
+  ? spawn('npx', ['vite', '--port', '4173', '--strictPort'], { cwd: ui, env: { ...process.env, VITE_API_URL: AUDIT.api }, stdio: 'inherit' })
+  : spawn('npx', ['vite', 'preview', '--port', '4173', '--strictPort'], { cwd: ui, stdio: 'inherit' });
 
 let closing = false;
 async function stop() {

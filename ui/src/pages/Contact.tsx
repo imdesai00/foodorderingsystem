@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { req } from '@gl/shared';
 import { Honeypot } from '@/components/Honeypot';
 import { PageHeader } from '@/components/PageHeader';
-import { Button, CheckIcon, FormField, Input, MailIcon, MapPinIcon, PhoneIcon, Textarea, ClockIcon, Card } from '@/components/ui';
+import { Button, CheckIcon, FormField, Input, MailIcon, MapPinIcon, PhoneIcon, Textarea, ClockIcon } from '@/components/ui';
 import { useSettings } from '@/context/SettingsContext';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { api } from '@/lib/api';
@@ -35,13 +35,14 @@ export default function Contact() {
   return (
     <>
       <PageHeader title="Contact us" subtitle="Questions, special requests or feedback? We would love to hear from you." />
-      <div className="container-page grid gap-10 py-12 lg:grid-cols-[1fr_22rem]">
+      <div className="container-page grid gap-12 py-12 lg:grid-cols-12">
+        <div className="lg:col-span-7">
         {state === 'sent' ? (
-          <div role="status" className="flex flex-col items-start gap-3 rounded-lg border border-success/40 bg-success/5 p-8">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-success text-background"><CheckIcon /></span>
+          <div role="status" className="ticket-lift"><div className="ticket ticket-edge-y scheme-paper flex flex-col items-start gap-4 px-8">
+            <span className="stamp text-xl text-success-ink motion-safe:animate-stamp-in"><CheckIcon size={18} />Received</span>
             <h2>Thank you, we have your message</h2><p className="text-text-muted">We will reply to {v.email.trim()} as soon as we can.</p>
             <Button variant="secondary" onClick={() => { setV({ name: '', email: '', phone: '', message: '', website: '' }); setState('idle'); }}>Send another message</Button>
-          </div>
+          </div></div>
         ) : (
           <form onSubmit={(e) => void submit(e)} noValidate className="relative space-y-5" aria-label="Contact form">
             <Honeypot value={v.website} onChange={(x) => setV((y) => ({ ...y, website: x }))} />
@@ -51,22 +52,25 @@ export default function Contact() {
             </div>
             <FormField label="Phone" hint="Optional" error={errors.phone}>{(p) => <Input {...p} type="tel" autoComplete="tel" value={v.phone} onChange={set('phone')} />}</FormField>
             <FormField label="Message" required error={errors.message}>{(p) => <Textarea {...p} rows={6} value={v.message} onChange={set('message')} />}</FormField>
-            {failure && <p role="alert" className="rounded border border-error/40 bg-error/5 p-3 text-error-ink">{failure}</p>}
+            {failure && <p role="alert" className="rounded-sm border-2 border-error/50 bg-error/5 p-3 text-error-ink">{failure}</p>}
             <Button type="submit" size="lg" loading={state === 'sending'} loadingLabel="Sending">Send message</Button>
           </form>
         )}
-        <aside className="space-y-5" aria-label="Contact details">
-          <Card className="space-y-4 p-6">
-            <h2 className="text-xl">{s.businessName}</h2>
+        </div>
+        <aside className="lg:col-span-4 lg:col-start-9" aria-label="Contact details">
+          <div className="ticket-lift lg:sticky lg:top-28"><div className="ticket ticket-edge-y scheme-paper space-y-6 px-6">
+          <div className="space-y-3">
+            <h2 className="text-4xl">{s.businessName}</h2>
             <ul className="space-y-2">
-              {s.phone && <li><a href={`tel:${s.phone.replace(/[^+\d]/g, '')}`} className="inline-flex min-h-touch items-center gap-3 text-text"><PhoneIcon className="text-primary" />{s.phone}</a></li>}
-              {s.email && <li><a href={`mailto:${s.email}`} className="inline-flex min-h-touch items-center gap-3 break-all text-text"><MailIcon className="text-primary" />{s.email}</a></li>}
+              {s.phone && <li><a href={`tel:${s.phone.replace(/[^+\d]/g, '')}`} className="inline-flex min-h-touch items-center gap-3 text-text"><PhoneIcon className="text-primary-ink" />{s.phone}</a></li>}
+              {s.email && <li><a href={`mailto:${s.email}`} className="inline-flex min-h-touch items-center gap-3 break-all text-text"><MailIcon className="text-primary-ink" />{s.email}</a></li>}
               {s.address && <li className="flex items-start gap-3 py-2"><MapPinIcon className="mt-0.5 shrink-0 text-primary" />{s.address}</li>}
             </ul>
-          </Card>
+          </div>
           {s.weeklyHours.some((h) => !h.closed) && (
-            <Card className="p-6"><h2 className="mb-3 flex items-center gap-2 text-xl"><ClockIcon className="text-primary" />Opening hours</h2><dl className="space-y-1.5 text-sm">{hours.map((h) => <div key={h.days} className="flex justify-between gap-4"><dt className="text-text-muted">{h.days}</dt><dd>{h.text}</dd></div>)}</dl></Card>
+            <div><hr className="perforation mb-5" /><h2 className="label-mono mb-3 flex items-center gap-2 font-sans text-text-muted"><ClockIcon size={16} />Opening hours</h2><dl className="space-y-1.5 font-mono text-sm">{hours.map((h) => <div key={h.days} className="flex gap-2"><dt className="text-text-muted">{h.days}</dt><span aria-hidden="true" className="leader" /><dd className="tabular">{h.text}</dd></div>)}</dl></div>
           )}
+          </div></div>
         </aside>
       </div>
     </>

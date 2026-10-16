@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState, type InputHTMLAttributes, 
 import { cx } from '@/lib/format';
 import { CheckIcon, ChevronDownIcon } from './icons';
 
-const FIELD = 'block w-full rounded border border-border-strong bg-surface-raised px-3 py-2.5 text-base text-text placeholder:text-text-muted shadow-none transition-colors focus:border-primary focus:ring-0 disabled:cursor-not-allowed disabled:bg-surface disabled:opacity-60 aria-[invalid=true]:border-error min-h-touch';
+const FIELD = 'block w-full rounded-sm border border-border-strong bg-surface-raised px-3 py-2.5 text-base text-text placeholder:text-text-muted shadow-none transition-colors focus:border-text focus:ring-0 disabled:cursor-not-allowed disabled:bg-surface disabled:opacity-60 aria-[invalid=true]:border-error min-h-touch';
 
 export function Input({ className, type = 'text', ref, ...rest }: InputHTMLAttributes<HTMLInputElement> & { ref?: Ref<HTMLInputElement> }) {
   return <input ref={ref} type={type} className={cx(FIELD, className)} {...rest} />;

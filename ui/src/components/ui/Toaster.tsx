@@ -13,7 +13,7 @@ export function Toaster() {
   const render = (tones: ToastTone[]) => toasts.filter((t) => tones.includes(t.tone)).map((t) => {
     const Icon = ICON[t.tone];
     return (
-      <div key={t.id} className={cx('pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-lg border-l-4 bg-surface-raised p-3 shadow-3 motion-safe:animate-in motion-safe:slide-in-from-bottom-4 motion-safe:fade-in', TONE[t.tone])}>
+      <div key={t.id} className={cx('pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-md border border-l-4 border-text bg-surface-raised p-3 shadow-stamp motion-safe:animate-in motion-safe:slide-in-from-bottom-4 motion-safe:fade-in', TONE[t.tone])}>
         <Icon size={20} className={cx('mt-0.5 shrink-0', COLOR[t.tone])} />
         <p className="min-w-0 flex-1 py-0.5 text-sm text-text">{t.message}</p>
         {t.action && <button type="button" onClick={() => { t.action!.onClick(); dismiss(t.id); }} className="min-h-touch shrink-0 rounded px-2 text-sm font-semibold text-primary underline-offset-4 hover:underline">{t.action.label}</button>}

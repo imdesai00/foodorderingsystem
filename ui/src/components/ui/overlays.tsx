@@ -72,10 +72,10 @@ export interface DialogProps {
 }
 
 const PANEL: Record<DialogVariant, string> = {
-  modal: 'm-auto w-full rounded-lg motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95',
-  'drawer-right': 'ml-auto h-full w-full max-w-md rounded-l-lg motion-safe:animate-in motion-safe:slide-in-from-right',
-  'drawer-left': 'mr-auto h-full w-full max-w-sm rounded-r-lg motion-safe:animate-in motion-safe:slide-in-from-left',
-  sheet: 'mt-auto w-full rounded-t-lg max-h-[90dvh] motion-safe:animate-in motion-safe:slide-in-from-bottom',
+  modal: 'm-auto w-full rounded-md motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95',
+  'drawer-right': 'ml-auto h-full w-full max-w-md motion-safe:animate-in motion-safe:slide-in-from-right',
+  'drawer-left': 'mr-auto h-full w-full max-w-sm motion-safe:animate-in motion-safe:slide-in-from-left',
+  sheet: 'mt-auto w-full rounded-t-md max-h-[90dvh] motion-safe:animate-in motion-safe:slide-in-from-bottom',
 };
 const SIZE = { sm: 'max-w-md', md: 'max-w-xl', lg: 'max-w-3xl' };
 
@@ -110,7 +110,7 @@ export function Dialog({ open, onClose, title, hideTitle, description, variant =
       >
         <header className={cx('flex items-start justify-between gap-4 border-b border-border px-5 py-4', hideTitle && 'sr-only')}>
           <div>
-            <h2 id={titleId} className="text-xl">{title}</h2>
+            <h2 id={titleId} className="text-3xl leading-tight">{title}</h2>
             {description && <p id={descId} className="mt-1 text-sm text-text-muted">{description}</p>}
           </div>
           {!hideTitle && <IconButton label="Close" size="sm" onClick={onClose}><CloseIcon size={18} /></IconButton>}

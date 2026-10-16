@@ -11,7 +11,7 @@ function preloadFonts(): Plugin {
     transformIndexHtml: {
       order: 'post',
       handler(_html, ctx) {
-        const files = Object.keys(ctx.bundle ?? {}).filter((f) => /\/(inter|fraunces)-latin-wght-normal-[^/]+\.woff2$/.test(f));
+        const files = Object.keys(ctx.bundle ?? {}).filter((f) => /\/(inter-latin-wght-normal|instrument-serif-latin-400-normal)-[^/]+\.woff2$/.test(f));
         return files.map((f) => ({ tag: 'link', attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: `/${f}`, crossorigin: '' }, injectTo: 'head' as const }));
       },
     },

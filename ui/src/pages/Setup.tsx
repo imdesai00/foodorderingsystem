@@ -1,7 +1,8 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { req } from '@gl/shared';
 import { useAuth } from '@/auth/AuthContext';
-import { Button, Combobox, FormField, Input, UtensilsIcon } from '@/components/ui';
+import { Button, Combobox, FormField, Input } from '@/components/ui';
+import { LadleMark } from '@/layout/Brand';
 import { useSettingsState } from '@/context/SettingsContext';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { api } from '@/lib/api';
@@ -61,7 +62,7 @@ export default function Setup() {
 
   return (
     <main id="main" tabIndex={-1} className="mx-auto max-w-2xl px-4 py-12 outline-none sm:px-6">
-      <div className="mb-8 flex items-center gap-3"><span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground"><UtensilsIcon /></span><div><h1 className="text-3xl">Set up your shop</h1><p className="text-text-muted">One-time setup. It takes about two minutes.</p></div></div>
+      <div className="mb-8 space-y-4"><LadleMark size={48} className="text-text" /><h1 className="text-6xl">Set up your shop</h1><p className="label-mono pb-2 text-text-muted">One-time setup · about two minutes</p><div aria-hidden="true" className="rule-double" /></div>
       <form onSubmit={(e) => void submit(e)} noValidate className="space-y-10" aria-label="Setup">
         <fieldset className="space-y-5"><legend className="mb-2 font-display text-2xl font-semibold">Access</legend>
           <FormField label="Setup token" required error={errors.token} hint="The SETUP_TOKEN value from your server configuration.">{(p) => <Input {...p} type="password" autoComplete="off" value={v.token} onChange={set('token')} />}</FormField>

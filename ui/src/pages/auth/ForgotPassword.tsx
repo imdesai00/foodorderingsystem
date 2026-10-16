@@ -26,10 +26,10 @@ export default function ForgotPassword() {
     return (
       <AuthShell title="Check your email" title_meta="Reset password">
         <div role="status" className="space-y-4">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-success text-background"><CheckIcon /></span>
+          <span className="flex h-12 w-12 items-center justify-center rounded-sm bg-success text-background"><CheckIcon /></span>
           <p>If an account exists for <strong>{email.trim()}</strong>, a reset link is on its way. It expires in 30 minutes and works once.</p>
           <p className="text-text-muted">Nothing arrived? Check your spam folder, or try again in a minute.</p>
-          <Link to="/login" className="font-medium">Back to log in</Link>
+          <Link to="/login" className="font-medium underline">Back to log in</Link>
         </div>
       </AuthShell>
     );
