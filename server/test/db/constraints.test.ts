@@ -231,9 +231,11 @@ describe('audit log', () => {
   it('survives deleting the acting user (actor_id becomes null, the email snapshot stays)', async () => {
     const u = await createUser();
     await db.insert(t.auditLogs).values({ actorId: u.id, actorEmail: u.email, action: 'x.y', entityType: 'X', entityId: 'e' });
-    await db.delete(t.users).where(eq(t.users.id, u.id)).catch(() => undefined);
+    await db.delete(t.users).where(eq(t.users.id, u.id));
     const [row] = await db.select().from(t.auditLogs);
-    expect(row!.actorEmail).toBe(u.email);
+    expect(row).toMatchObject({ actorId: null, actorEmail: u.email });
+    // only that detachment is allowed: editing anything else, or re-pointing the entry, still fails
+    expect(await codeOf(db.update(t.auditLogs).set({ summary: 'tampered' }).where(eq(t.auditLogs.id, row!.id)))).toBe(RESTRICT);
   });
 });
 

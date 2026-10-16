@@ -40,6 +40,10 @@ CREATE TRIGGER services_set_updated_at BEFORE UPDATE ON "services" FOR EACH ROW 
 --> statement-breakpoint
 CREATE FUNCTION audit_logs_immutable() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
+  -- The one permitted change: the ON DELETE SET NULL cascade that detaches an entry from a deleted user (the email snapshot stays).
+  IF TG_OP = 'UPDATE' AND OLD.actor_id IS NOT NULL AND NEW.actor_id IS NULL AND (to_jsonb(NEW) - 'actor_id') = (to_jsonb(OLD) - 'actor_id') THEN
+    RETURN NEW;
+  END IF;
   RAISE EXCEPTION 'audit_logs is insert-only (% is not allowed)', TG_OP USING ERRCODE = 'restrict_violation';
 END;
 $$;

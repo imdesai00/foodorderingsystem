@@ -523,7 +523,7 @@ unique. `testimonials.rating` is null or 1 to 5. Indexes `(published, sort_order
 ### audit_logs
 Insert-only record of every admin mutation. `actor_id` references `users` (`SET NULL` so history survives; `actor_email` is a snapshot),
 `changes_before`/`changes_after` are `jsonb` with secrets and password fields redacted before insert, `ip` and `request_id` for tracing.
-A trigger rejects `UPDATE` and `DELETE`; no endpoint modifies or removes entries. Indexes `(created_at DESC)`, `(actor_id, created_at DESC)`,
+A trigger rejects `UPDATE` and `DELETE` (the single exception is the `ON DELETE SET NULL` cascade that clears `actor_id` when a user is deleted); no endpoint modifies or removes entries. Indexes `(created_at DESC)`, `(actor_id, created_at DESC)`,
 `(entity_type, entity_id, created_at DESC)`, `(action, created_at DESC)`.
 
 ## Cross-table invariants and where they are enforced
