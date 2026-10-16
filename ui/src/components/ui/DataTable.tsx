@@ -71,9 +71,9 @@ export function DataTable<T>({ caption, columns, rows, rowKey, loading, error, o
   const cell = 'px-4 py-3 align-middle max-md:flex max-md:items-start max-md:justify-between max-md:gap-4 max-md:px-0 max-md:py-1.5';
   return (
     <div>
-      <div className="relative md:overflow-x-auto"><div role="table" aria-label={caption} aria-busy={loading || undefined} aria-rowcount={rows.length + 1} className="block w-full rounded-lg border border-border bg-surface-raised md:table md:min-w-full">
+      <div className="relative md:overflow-x-auto"><div role="table" aria-label={caption} aria-busy={loading || undefined} aria-rowcount={rows.length + 1} className="block w-full rounded-md border border-border bg-surface-raised md:table md:min-w-full">
         <div role="rowgroup" className="max-md:sr-only md:table-header-group">
-          <div role="row" className="border-b border-border bg-surface text-sm text-text-muted md:table-row">
+          <div role="row" className="border-b-2 border-text bg-surface font-mono text-xs uppercase tracking-[0.08em] text-text-muted md:table-row">
             {selectable && <div role="columnheader" className="w-12 px-4 py-3 md:table-cell"><Checkbox label={<span className="sr-only">Select all rows</span>} checked={allSelected} onChange={toggleAll} className="min-h-0 py-0" /></div>}
             {columns.map((c) => {
               const active = sort?.key === c.key;
@@ -92,7 +92,7 @@ export function DataTable<T>({ caption, columns, rows, rowKey, loading, error, o
         <div role="rowgroup" ref={body} className="max-md:space-y-3 max-md:p-3 md:table-row-group">
           {loading
             ? Array.from({ length: skeletonRows }, (_, i) => (
-                <div role="row" key={i} className="border-b border-border last:border-0 max-md:rounded-lg max-md:border md:table-row">
+                <div role="row" key={i} className="border-b border-border last:border-0 max-md:rounded-md max-md:border md:table-row">
                   {selectable && <div role="cell" className="px-4 py-3 md:table-cell max-md:hidden"><Skeleton className="h-5 w-5" /></div>}
                   {columns.map((c) => <div role="cell" key={c.key} className={cx(cell, 'md:table-cell', c.hideOnMobile && 'max-md:hidden')}><Skeleton className="h-5 w-full max-w-40" /></div>)}
                 </div>
@@ -102,7 +102,7 @@ export function DataTable<T>({ caption, columns, rows, rowKey, loading, error, o
                 const isSel = sel.has(k);
                 return (
                   <div role="row" key={k} data-row tabIndex={0} aria-selected={selectable ? isSel : undefined} onKeyDown={(e) => onRowKey(e, row)} onDoubleClick={() => onRowActivate?.(row)}
-                    className={cx('border-b border-border outline-offset-[-3px] last:border-0 max-md:rounded-lg max-md:border max-md:p-4 md:table-row', isSel && 'bg-primary/5', onRowActivate && 'cursor-pointer hover:bg-surface', rowClassName?.(row))}
+                    className={cx('border-b border-border outline-offset-[-3px] last:border-0 max-md:rounded-md max-md:border max-md:p-4 md:table-row', isSel && 'bg-primary/5', onRowActivate && 'cursor-pointer hover:bg-surface', rowClassName?.(row))}
                     onClick={(e) => { if (onRowActivate && !(e.target as HTMLElement).closest('button, a, input, label, select')) onRowActivate(row); }}>
                     {selectable && <div role="cell" className="w-12 px-4 py-3 md:table-cell max-md:mb-2 max-md:px-0"><Checkbox label={<span className="sr-only">Select row</span>} checked={isSel} onChange={() => toggle(k)} className="min-h-0 py-0" /></div>}
                     {columns.map((c) => (

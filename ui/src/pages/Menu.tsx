@@ -132,7 +132,7 @@ export default function Menu() {
         </div>
       ) : (categories.data?.length ?? 0) > 0 && (
         <div className="sticky top-16 z-sticky border-y border-text bg-background lg:top-[4.5rem]">
-          <nav aria-label="Menu categories" className="container-page flex overflow-x-auto py-1">
+          <nav aria-label="Menu categories" className="container-page relative flex overflow-x-auto py-1">
             <CategoryTab n={0} active={!category} onClick={() => update({ category: null })}>All</CategoryTab>
             {categories.data!.map((c, i) => <CategoryTab key={c.id} n={i + 1} active={category === c.slug} onClick={() => update({ category: c.slug })}>{c.name}</CategoryTab>)}
           </nav>

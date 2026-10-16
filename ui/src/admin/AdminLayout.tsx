@@ -4,6 +4,7 @@ import type { Role } from '@gl/shared';
 import { useAuth } from '@/auth/AuthContext';
 import { Badge, BellIcon, CalendarIcon, ChevronLeftIcon, ChevronRightIcon, DashboardIcon, DropdownMenu, ExternalIcon, FilterIcon, HelpIcon, HistoryIcon, ImageIcon, InboxIcon, LogoutIcon, MenuIcon, Modal, MoonIcon, ReceiptIcon, SearchIcon, SettingsIcon, Spinner, SunIcon, UsersIcon, UtensilsIcon, UserIcon, SparkleIcon, Drawer, Skeleton, type IconProps } from '@/components/ui';
 import { useSettings } from '@/context/SettingsContext';
+import { LadleMark } from '@/layout/Brand';
 import { useTheme } from '@/context/ThemeContext';
 import { useToast } from '@/context/ToastContext';
 import { useDebounced } from '@/hooks/useDebounced';
@@ -43,14 +44,14 @@ function Sidebar({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: (
   const items = NAV.filter((n) => n.role === 'staff' || isAdmin(user?.role));
   return (
     <nav aria-label="Admin" className="flex h-full flex-col gap-1 overflow-y-auto p-3">
-      <Link to="/admin" onClick={onNavigate} className={cx('mb-3 flex min-h-touch items-center gap-2 px-2 font-display text-lg font-semibold text-text no-underline hover:no-underline', collapsed && 'justify-center')} title={s.businessName}>
-        <UtensilsIcon className="shrink-0 text-primary" />{!collapsed && <span className="truncate">{s.businessName}</span>}
+      <Link to="/admin" onClick={onNavigate} className={cx('mb-4 flex min-h-touch items-center gap-2.5 px-2 text-text no-underline hover:no-underline', collapsed && 'justify-center px-0')} title={s.businessName}>
+        <LadleMark size={28} className="shrink-0 text-text" />{!collapsed && <span className="truncate font-display text-2xl leading-none">{s.businessName}</span>}
       </Link>
       {items.map((n) => {
         const count = n.badge ? counts[n.badge] : 0;
         return (
           <NavLink key={n.to} to={n.to} end={n.end} onClick={onNavigate} title={collapsed ? n.label : undefined}
-            className={({ isActive }) => cx('flex min-h-touch items-center gap-3 rounded-md px-3 text-sm font-medium no-underline hover:no-underline', collapsed && 'justify-center px-0', isActive ? 'bg-primary/10 text-primary-ink' : 'text-text hover:bg-surface')}>
+            className={({ isActive }) => cx('relative flex min-h-touch items-center gap-3 rounded-sm px-3 font-mono text-xs font-medium uppercase tracking-[0.1em] no-underline hover:no-underline', collapsed && 'justify-center px-0', isActive ? 'bg-text/[0.08] text-text before:absolute before:inset-y-2 before:left-0 before:w-1 before:bg-primary' : 'text-text-muted hover:bg-text/[0.05] hover:text-text')}>
             <n.icon size={20} className="shrink-0" />
             {!collapsed && <span className="flex-1 truncate">{n.label}</span>}
             {count > 0 && (collapsed ? <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" /> : <Badge tone="primary">{count > 99 ? '99+' : count}</Badge>)}
@@ -108,10 +109,10 @@ function GlobalSearch({ inputRef }: { inputRef: React.RefObject<HTMLInputElement
         <input ref={inputRef} type="search" value={q} role="combobox" aria-expanded={open && q.trim().length >= 2} aria-controls={listId} aria-autocomplete="list"
           onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)}
           onKeyDown={(e) => { if (e.key === 'Escape') { setOpen(false); e.currentTarget.blur(); } if (e.key === 'Enter' && rows[0]) go(rows[0].to); }}
-          placeholder="Search orders, customers, dishes   ( / )" className="min-h-touch w-full rounded-full border border-border-strong bg-surface-raised pl-9 pr-4 text-sm text-text placeholder:text-text-muted" />
+          placeholder="Search orders, customers, dishes   ( / )" className="min-h-touch w-full rounded-sm border border-border-strong bg-surface-raised pl-9 pr-4 text-sm text-text placeholder:text-text-muted focus:border-text focus:ring-0" />
       </label>
       {open && q.trim().length >= 2 && (
-        <div id={listId} role="listbox" aria-label="Search results" className="absolute z-40 mt-2 max-h-96 w-full overflow-y-auto rounded-lg border border-border bg-surface-raised p-1 shadow-3">
+        <div id={listId} role="listbox" aria-label="Search results" className="absolute z-dropdown mt-2 max-h-96 w-full overflow-y-auto rounded-md border border-text bg-surface-raised p-1 shadow-stamp">
           {busy && <p className="flex items-center gap-2 p-3 text-sm text-text-muted"><Spinner size={16} />Searching</p>}
           {current?.failed && <p className="p-3 text-sm text-error">Search failed. Try again.</p>}
           {current?.data && rows.length === 0 && <p className="p-3 text-sm text-text-muted">Nothing matches &ldquo;{debounced}&rdquo;.</p>}
@@ -141,7 +142,7 @@ function Bell() {
       { label: 'Mark everything as seen', onSelect: () => void seen() },
       { label: soundOn ? 'Turn off new-order sound' : 'Turn on new-order sound', onSelect: () => setSoundOn(!soundOn) },
     ]} trigger={(p) => (
-      <button type="button" {...p} aria-label={total ? `Notifications, ${total} new` : 'Notifications'} className="relative inline-flex min-h-touch min-w-touch items-center justify-center rounded-full hover:bg-surface">
+      <button type="button" {...p} aria-label={total ? `Notifications, ${total} new` : 'Notifications'} className="relative inline-flex min-h-touch min-w-touch items-center justify-center rounded hover:bg-text/[0.06]">
         <BellIcon />{total > 0 && <span className="absolute right-1.5 top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold text-primary-foreground" aria-hidden="true">{total > 99 ? '99+' : total}</span>}
       </button>
     )} />
@@ -174,21 +175,21 @@ function Shell() {
   useEffect(() => { main.current?.focus({ preventScroll: true }); }, [location.pathname]);
 
   return (
-    <div className="flex min-h-dvh bg-surface text-text">
+    <div className="flex min-h-dvh bg-background text-text">
       <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground">Skip to content</a>
-      <aside className={cx('sticky top-0 hidden h-dvh shrink-0 border-r border-border bg-surface-raised transition-[width] lg:block', collapsed ? 'w-16' : 'w-64')}>
+      <aside className={cx('scheme-ink sticky top-0 hidden h-dvh shrink-0 border-r border-border transition-[width] lg:block', collapsed ? 'w-16' : 'w-64')}>
         <Sidebar collapsed={collapsed} />
       </aside>
-      <Drawer open={drawer} onClose={() => setDrawer(false)} title="Navigation" side="left"><Sidebar collapsed={false} onNavigate={() => setDrawer(false)} /></Drawer>
+      <Drawer open={drawer} onClose={() => setDrawer(false)} title="Navigation" side="left" className="scheme-ink"><Sidebar collapsed={false} onNavigate={() => setDrawer(false)} /></Drawer>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-border bg-surface-raised px-3 sm:px-5">
-          <button type="button" className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-full hover:bg-surface lg:hidden" aria-label="Open navigation" onClick={() => setDrawer(true)}><MenuIcon /></button>
-          <button type="button" className="hidden min-h-touch min-w-touch items-center justify-center rounded-full hover:bg-surface lg:inline-flex" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-pressed={collapsed} onClick={toggle}>{collapsed ? <ChevronRightIcon /> : <ChevronLeftIcon />}</button>
+        <header className="sticky top-0 z-header flex items-center gap-2 border-b-2 border-text bg-background px-3 sm:px-5">
+          <button type="button" className="inline-flex min-h-touch min-w-touch items-center justify-center rounded hover:bg-text/[0.06] lg:hidden" aria-label="Open navigation" onClick={() => setDrawer(true)}><MenuIcon /></button>
+          <button type="button" className="hidden min-h-touch min-w-touch items-center justify-center rounded hover:bg-text/[0.06] lg:inline-flex" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-pressed={collapsed} onClick={toggle}>{collapsed ? <ChevronRightIcon /> : <ChevronLeftIcon />}</button>
           <div className="flex flex-1 justify-center py-2"><GlobalSearch inputRef={search} /></div>
-          <Link to="/" target="_blank" rel="noreferrer" className="hidden min-h-touch items-center gap-1.5 rounded-full px-3 text-sm font-medium text-text no-underline hover:bg-surface hover:no-underline md:inline-flex">View storefront<ExternalIcon size={14} /><span className="sr-only">(opens in a new tab)</span></Link>
+          <Link to="/" target="_blank" rel="noreferrer" className="hidden min-h-touch items-center gap-1.5 rounded px-3 font-mono text-xs font-medium uppercase tracking-[0.1em] text-text no-underline hover:bg-text/[0.06] hover:no-underline md:inline-flex">View storefront<ExternalIcon size={14} /><span className="sr-only">(opens in a new tab)</span></Link>
           <Bell />
-          <button type="button" className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-full hover:bg-surface" aria-label={resolved === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} onClick={cycle}>{resolved === 'dark' ? <SunIcon /> : <MoonIcon />}</button>
+          <button type="button" className="inline-flex min-h-touch min-w-touch items-center justify-center rounded hover:bg-text/[0.06]" aria-label={resolved === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} onClick={cycle}>{resolved === 'dark' ? <SunIcon /> : <MoonIcon />}</button>
           <DropdownMenu label="Account" items={[
             { label: 'View storefront', to: '/', icon: <ExternalIcon size={16} /> },
             { label: 'Keyboard shortcuts', onSelect: () => setHelp(true), icon: <HelpIcon size={16} /> },
@@ -200,7 +201,7 @@ function Shell() {
             </button>
           )} />
         </header>
-        <main id="admin-main" ref={main} tabIndex={-1} className="min-w-0 flex-1 p-4 outline-none sm:p-6"><Outlet /></main>
+        <main id="admin-main" ref={main} tabIndex={-1} className="min-w-0 flex-1 p-4 outline-none sm:p-6 lg:p-8"><Outlet /></main>
       </div>
 
       <Modal open={help} onClose={() => setHelp(false)} title="Keyboard shortcuts" size="sm">

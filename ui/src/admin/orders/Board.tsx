@@ -95,7 +95,7 @@ export function Board({ filters, version, onOpen, onChanged }: { filters: OrderF
       <p className="mb-3 text-sm text-text-muted" id="board-help">Drag an order to the next column, or focus its handle, press Space, move with the arrow keys and press Space again to drop. Only valid steps are accepted.</p>
       <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragging(null)}
         accessibility={{ screenReaderInstructions: { draggable: 'Press Space to pick up this order. Use the arrow keys to move it to another column, Space to drop, Escape to cancel.' } }}>
-        <div className="grid gap-4 overflow-x-auto pb-2 md:grid-cols-5" aria-busy={q.loading || undefined}>
+        <div className="relative grid gap-4 overflow-x-auto pb-2 md:grid-cols-5" aria-busy={q.loading || undefined}>
           {ORDER_STATUSES.map((status) => (
             <Column key={status} status={status} orders={columns[status]} total={q.data?.[status].total} loading={q.loading}>
               {columns[status].map((o) => <Card key={o.id} order={o} unseen={isUnseen(o.createdAt, unseenSince)} onOpen={onOpen} onMove={drop} />)}
@@ -118,10 +118,10 @@ function Column({ status, orders, total, loading, children }: { status: OrderSta
   const { setNodeRef, isOver } = useDroppable({ id: status });
   const more = total !== undefined && total > orders.length && orders.length >= BOARD_COLUMN_LIMIT;
   return (
-    <section ref={setNodeRef} aria-labelledby={`col-${status}`} className={cx('min-w-56 rounded-lg border bg-surface p-3', isOver ? 'border-primary' : 'border-border')}>
-      <h3 id={`col-${status}`} className="mb-3 flex items-center justify-between text-base font-medium">
+    <section ref={setNodeRef} aria-labelledby={`col-${status}`} className={cx('min-w-56 border-t-4 border-text px-1 pt-3 transition-colors', isOver ? 'bg-accent/15' : '')}>
+      <h3 id={`col-${status}`} className="label-mono mb-3 flex items-center justify-between font-sans text-text">
         {STATUS_TITLE[status]}
-        <span className="rounded-full bg-surface-raised px-2 py-0.5 text-sm text-text-muted" aria-label={`${total ?? orders.length} orders`}>{total ?? orders.length}</span>
+        <span className="rounded-sm bg-text px-2 py-0.5 font-mono text-xs text-background" aria-label={`${total ?? orders.length} orders`}>{total ?? orders.length}</span>
       </h3>
       <div className="min-h-16 space-y-2">
         {loading && orders.length === 0 ? <Skeleton className="h-20 w-full" /> : children}
@@ -135,15 +135,16 @@ function Column({ status, orders, total, loading, children }: { status: OrderSta
 function CardBody({ order, unseen }: { order: AdminOrder; unseen: boolean }) {
   const s = useSettings();
   return (
-    <div className={cx('rounded-lg border bg-surface-raised p-3 shadow-1', unseen ? 'border-warning' : 'border-border')}>
+    // A kitchen ticket on the rail: paper, torn bottom edge, mono order number; new orders carry a yellow tab
+    <div className="ticket-lift"><div className={cx('ticket ticket-edge-b scheme-paper border-t-4 px-3 pt-3 [--tooth:10px]', unseen ? 'border-accent' : 'border-transparent')}>
       <div className="flex items-center justify-between gap-2">
-        <span className="font-medium">{order.orderNumber}{unseen && <span className="sr-only"> New</span>}</span>
+        <span className="font-mono font-semibold">{order.orderNumber}{unseen && <span className="sr-only"> New</span>}</span>
         <span className="text-sm text-text-muted">{age(order.createdAt)}</span>
       </div>
       <p className="truncate text-sm">{order.customerName}</p>
       <p className="truncate text-sm text-text-muted">{itemsSummary(order.items, 1)}</p>
       <p className="mt-1 flex justify-between text-sm"><span className="text-text-muted">{order.fulfillment}{order.pickupSlot ? ` ${formatTime(order.pickupSlot.start, s.locale)}` : ''}</span><span className="tabular-nums font-medium">{money(order.totalCents, order.currency, s.locale)}</span></p>
-    </div>
+    </div></div>
   );
 }
 

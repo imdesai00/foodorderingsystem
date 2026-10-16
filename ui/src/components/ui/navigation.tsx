@@ -23,7 +23,7 @@ export function Tabs({ tabs, value, defaultValue, onValueChange, label, classNam
   };
   return (
     <div className={className}>
-      <div role="tablist" aria-label={label} onKeyDown={onKey} className="flex gap-1 overflow-x-auto border-b border-border">
+      <div role="tablist" aria-label={label} onKeyDown={onKey} className="relative flex gap-1 overflow-x-auto border-b border-border">
         {tabs.map((t) => (
           <button key={t.id} ref={(el) => { refs.current[t.id] = el; }} role="tab" type="button" id={`${base}-tab-${t.id}`} aria-selected={t.id === current} aria-controls={`${base}-panel-${t.id}`}
             tabIndex={t.id === current ? 0 : -1} disabled={t.disabled} onClick={() => select(t.id)}
