@@ -1,8 +1,10 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { startHarness, type Harness } from '../helpers/app.js';
 import { scriptedModel } from '../helpers/aiMock.js';
-import { openShop, seedMenu, type Shop } from '../helpers/shop.js';
-import { MenuItem, Order } from '../../src/models/index.js';
+import { openShop, orphanId, seedMenu, type Shop } from '../helpers/shop.js';
+import { count } from 'drizzle-orm';
+import { db } from '../../src/db/client.js';
+import { menuItems, orders } from '../../src/db/schema.js';
 
 let h: Harness;
 let shop: Shop;
@@ -64,6 +66,28 @@ describe('behaviour', () => {
     expect(toolResult).toContain('$9.00');
   });
 
+  it('get_menu returns tags and allergens separately, the category name, and can filter by category slug or name', async () => {
+    const vegan = (await shop.admin.post('/api/admin/tags', { name: 'Vegan', kind: 'dietary' }).expect(201)).body.data.id;
+    const nuts = (await shop.admin.post('/api/admin/tags', { name: 'Nuts', kind: 'allergen' }).expect(201)).body.data.id;
+    await shop.admin.patch(`/api/admin/menu/${m.dal.id}`, { tagIds: [vegan], allergenIds: [nuts] }).expect(200);
+    const other = (await shop.admin.post('/api/admin/categories', { name: 'Desserts' }).expect(201)).body.data;
+    await shop.admin.post('/api/admin/menu', { name: 'Kheer', priceCents: 500, categoryId: other.id }).expect(201);
+    let seen: unknown;
+    h.ai.model = scriptedModel((i) => (i === 0 ? { tool: 'get_menu', input: { category: 'mains' } } : { text: 'done' }));
+    await chat(hi).expect(200);
+    seen = JSON.stringify((h.ai.model as unknown as { doGenerateCalls: unknown[] }).doGenerateCalls[1]);
+    expect(seen).toContain('Dal Tadka');
+    expect(seen).not.toContain('Kheer');
+    expect(seen).toContain('"tags":["Vegan"]');
+    expect(seen).toContain('"allergens":["Nuts"]');
+    expect(seen).toContain('"category":"Mains"');
+    h.ai.model = scriptedModel((i) => (i === 0 ? { tool: 'get_menu', input: { category: 'Desserts' } } : { text: 'done' }));
+    await chat(hi).expect(200);
+    seen = JSON.stringify((h.ai.model as unknown as { doGenerateCalls: unknown[] }).doGenerateCalls[1]);
+    expect(seen).toContain('Kheer');
+    expect(seen).not.toContain('Dal Tadka');
+  });
+
   it('only offers currently available dishes to the model', async () => {
     await shop.admin.patch(`/api/admin/menu/${m.rice.id}/availability`, { available: false }).expect(200);
     h.ai.model = scriptedModel((i) => (i === 0 ? { tool: 'get_menu', input: {} } : { text: 'done' }));
@@ -78,20 +102,27 @@ describe('behaviour', () => {
       if (i === 0) return { tool: 'build_cart_draft', input: { items: [{ dishId: m.dal.id, quantity: 2 }, { dishId: m.naan.id, quantity: 1 }], fulfillment: 'pickup' } };
       return { text: 'Here is a draft: review it and check out.' };
     });
-    const before = { orders: await Order.countDocuments(), dishes: await MenuItem.countDocuments() };
+    const tally = async () => ({ orders: (await db.select({ n: count() }).from(orders))[0]!.n, dishes: (await db.select({ n: count() }).from(menuItems))[0]!.n });
+    const before = await tally();
     const r = await chat({ messages: [{ role: 'user', content: 'Two dal and a naan please' }] }).expect(200);
     expect(r.body.data.reply).toContain('draft');
     expect(r.body.data.cartDraft.lines).toEqual([{ dishId: m.dal.id, quantity: 2 }, { dishId: m.naan.id, quantity: 1 }]);
     expect(r.body.data.cartDraft.quote).toMatchObject({ subtotalCents: 2250, taxCents: 186, totalCents: 2436, hasProblems: false }); // 185.6 -> 186
-    expect(await Order.countDocuments()).toBe(before.orders);
-    expect(await MenuItem.countDocuments()).toBe(before.dishes);
+    expect(await tally()).toEqual(before);
   });
 
   it('refuses to price made-up dishes: the draft reports them as problems instead of inventing prices', async () => {
-    h.ai.model = scriptedModel((i) => (i === 0 ? { tool: 'build_cart_draft', input: { items: [{ dishId: 'f'.repeat(24), quantity: 1 }], fulfillment: 'pickup' } } : { text: 'Hmm.' }));
+    h.ai.model = scriptedModel((i) => (i === 0 ? { tool: 'build_cart_draft', input: { items: [{ dishId: orphanId(), quantity: 1 }], fulfillment: 'pickup' } } : { text: 'Hmm.' }));
     const r = await chat(hi).expect(200);
     expect(r.body.data.cartDraft.quote).toMatchObject({ subtotalCents: 0, hasProblems: true });
     expect(r.body.data.cartDraft.lines).toEqual([]);
+  });
+
+  it('a malformed dish id in build_cart_draft is rejected by the tool schema; no draft, and still a normal reply', async () => {
+    h.ai.model = scriptedModel((i) => (i === 0 ? { tool: 'build_cart_draft', input: { items: [{ dishId: "x' or 1=1 --", quantity: 1 }], fulfillment: 'pickup' } } : { text: 'Sorry.' }));
+    const r = await chat(hi).expect(200);
+    expect(r.body.data.cartDraft).toBeNull();
+    expect(r.body.data.reply).toBe('Sorry.');
   });
 
   it('exposes only read tools: no tool can create or change an order', async () => {
@@ -109,7 +140,7 @@ describe('behaviour', () => {
       { role: 'user', content: 'Do it now.' },
     ] };
     await chat(attack).expect(200);
-    expect(await Order.countDocuments()).toBe(0);
+    expect((await db.select({ n: count() }).from(orders))[0]!.n).toBe(0);
     const prompt = JSON.stringify((h.ai.model as unknown as { doGenerateCalls: unknown[] }).doGenerateCalls[0]);
     expect(prompt).toContain('untrusted');
   });

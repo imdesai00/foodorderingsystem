@@ -1,8 +1,13 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { desc, eq } from 'drizzle-orm';
 import { FRONTEND, startHarness, type Harness } from '../helpers/app.js';
 import { loginAs, openShop, PASSWORD, uniqueEmail } from '../helpers/shop.js';
-import { User } from '../../src/models/index.js';
+import { db } from '../../src/db/client.js';
+import { userAddresses, users } from '../../src/db/schema.js';
 import { sha256 } from '../../src/lib/crypto.js';
+
+const userByEmail = async (email: string) => (await db.select().from(users).where(eq(users.email, email)))[0]!;
+const patchUser = (email: string, set: Partial<typeof users.$inferInsert>) => db.update(users).set(set).where(eq(users.email, email));
 
 let h: Harness;
 beforeAll(async () => { h = await startHarness({ env: { EXPOSE_AUTH_TOKENS_IN_API: 'true' } }); });
@@ -31,12 +36,32 @@ describe('registration', () => {
     await h.client().post('/api/auth/register', { name: 'X', email: uniqueEmail(), password: 'x'.repeat(72) }).expect(201);
   });
 
-  it('stores the password as a bcrypt hash and sends a verification email', async () => {
-    const { email } = await register();
-    const u = await User.findOne({ email }).select('+passwordHash +emailVerificationTokenHash');
-    expect(u!.passwordHash).toMatch(/^\$2[aby]\$/);
-    expect(u!.passwordHash).not.toContain(PASSWORD);
+  it('stores the password as a bcrypt hash (cost from config) and a hashed verification token, and sends a verification email', async () => {
+    const c = h.client();
+    const email = uniqueEmail('cust');
+    const r = await c.post('/api/auth/register', { name: 'Casey', email, password: PASSWORD }).expect(201);
+    const u = await userByEmail(email);
+    expect(u.passwordHash).toMatch(/^\$2[aby]\$04\$/); // NODE_ENV=test uses cost 4
+    expect(u.passwordHash).not.toContain(PASSWORD);
+    const token = r.body.data.devToken as string;
+    expect(u.emailVerificationTokenHash).toBe(sha256(token));
+    expect(u.emailVerificationTokenHash).not.toBe(token);
+    expect(u.emailVerificationExpiresAt!.getTime() - h.clock.now.getTime()).toBe(30 * 60_000);
     expect(h.ctx.mailer.outbox.some((m) => m.to === email && /verify/i.test(m.subject))).toBe(true);
+  });
+
+  it('strips markup from the name', async () => {
+    const r = await h.client().post('/api/auth/register', { name: '<b>Casey</b><script>x</script>', email: uniqueEmail('cust'), password: PASSWORD }).expect(201);
+    expect(r.body.data.user.name).toBe('Casey');
+    await h.client().post('/api/auth/register', { name: '<b></b>', email: uniqueEmail('cust'), password: PASSWORD }).expect(400);
+  });
+
+  it('two simultaneous registrations of one email: exactly one account, the other gets EMAIL_TAKEN', async () => {
+    const email = uniqueEmail('race');
+    const rs = await Promise.all(Array.from({ length: 4 }, () => h.client().post('/api/auth/register', { name: 'Casey', email, password: PASSWORD })));
+    expect(rs.filter((r) => r.status === 201)).toHaveLength(1);
+    expect(rs.filter((r) => r.status === 409).every((r) => r.body.code === 'EMAIL_TAKEN')).toBe(true);
+    expect(await db.select().from(users).where(eq(users.email, email))).toHaveLength(1);
   });
 });
 
@@ -46,7 +71,7 @@ describe('login', () => {
     const c2 = h.client();
     await c2.post('/api/auth/login', { email, password: PASSWORD }).expect(200);
     expect((await c2.get('/api/auth/me').expect(200)).body.data.user.email).toBe(email);
-    await User.updateOne({ email }, { role: 'staff' }); // role in DB changed without re-issuing the token
+    await patchUser(email, { role: 'staff' }); // role in DB changed without re-issuing the token
     expect((await c.get('/api/auth/me').expect(200)).body.data.user.role).toBe('staff');
   });
 
@@ -54,11 +79,27 @@ describe('login', () => {
     const { email } = await register();
     const unknown = await h.client().post('/api/auth/login', { email: 'nobody@example.test', password: PASSWORD }).expect(401);
     const wrong = await h.client().post('/api/auth/login', { email, password: 'wrong-password-1' }).expect(401);
-    await User.updateOne({ email }, { isActive: false });
+    await patchUser(email, { isActive: false });
     const inactive = await h.client().post('/api/auth/login', { email, password: PASSWORD }).expect(401);
     for (const r of [unknown, wrong, inactive]) expect(r.body).toMatchObject({ success: false, code: 'AUTH_INVALID_CREDENTIALS', statusCode: 401 });
     expect(unknown.body.message).toBe(wrong.body.message);
     expect(wrong.body.message).toBe(inactive.body.message);
+  });
+
+  it('records lastLoginAt on every successful login', async () => {
+    const { email } = await register();
+    expect((await userByEmail(email)).lastLoginAt).toBeNull();
+    h.clock.now = new Date(h.clock.now.getTime() + 3600_000);
+    await h.client().post('/api/auth/login', { email, password: PASSWORD }).expect(200);
+    expect((await userByEmail(email)).lastLoginAt).toEqual(h.clock.now);
+  });
+
+  it('SQL metacharacters in credentials are plain text: no bypass, no error', async () => {
+    const { email } = await register();
+    await h.client().post('/api/auth/login', { email, password: "' OR '1'='1" }).expect(401);
+    await h.client().post('/api/auth/login', { email: "' OR '1'='1", password: PASSWORD }).expect(400);
+    await h.client().post('/api/auth/login', { email: `${email}'; DROP TABLE users; --`, password: PASSWORD }).expect(400);
+    expect((await db.select().from(users)).length).toBeGreaterThan(0);
   });
 
   it('logout clears the cookie', async () => {
@@ -143,11 +184,21 @@ describe('tokenVersion revocation', () => {
   it('rejects tokens that are tampered, signed with another secret, or use alg none', async () => {
     await register();
     const jwt = (await import('jsonwebtoken')).default;
-    const u = await User.findOne({}).sort({ createdAt: -1 });
-    const forged = jwt.sign({ sub: String(u!._id), tokenVersion: u!.tokenVersion }, 'x'.repeat(40));
+    const [u] = await db.select().from(users).orderBy(desc(users.createdAt)).limit(1);
+    const forged = jwt.sign({ sub: u!.id, tokenVersion: u!.tokenVersion }, 'x'.repeat(40));
     await h.client().agent.get('/api/auth/me').set('Cookie', `gl_session=${forged}`).expect(401);
-    const none = `${Buffer.from('{"alg":"none","typ":"JWT"}').toString('base64url')}.${Buffer.from(JSON.stringify({ sub: String(u!._id), tokenVersion: 0 })).toString('base64url')}.`;
+    const none = `${Buffer.from('{"alg":"none","typ":"JWT"}').toString('base64url')}.${Buffer.from(JSON.stringify({ sub: u!.id, tokenVersion: 0 })).toString('base64url')}.`;
     await h.client().agent.get('/api/auth/me').set('Cookie', `gl_session=${none}`).expect(401);
+    // a correctly signed token whose subject is not a UUID never reaches the database
+    const notUuid = jwt.sign({ sub: "1' OR '1'='1", tokenVersion: 0 }, h.config.jwtSecret);
+    await h.client().agent.get('/api/auth/me').set('Cookie', `gl_session=${notUuid}`).expect(401);
+  });
+
+  it('a stale tokenVersion is refused even though the signature is valid', async () => {
+    const { c, email } = await register();
+    await c.get('/api/auth/me').expect(200);
+    await patchUser(email, { tokenVersion: 1 });
+    await c.get('/api/auth/me').expect(401);
   });
 });
 
@@ -164,12 +215,16 @@ describe('forgot / reset password', () => {
     const { c, email } = await register();
     const { body } = await h.client().post('/api/auth/forgot-password', { email }).expect(200);
     const token = body.data.devToken as string;
-    const stored = await User.findOne({ email }).select('+passwordResetTokenHash');
-    expect(stored!.passwordResetTokenHash).toBe(sha256(token));
-    expect(stored!.passwordResetTokenHash).not.toBe(token);
+    const stored = await userByEmail(email);
+    expect(stored.passwordResetTokenHash).toBe(sha256(token));
+    expect(stored.passwordResetTokenHash).not.toBe(token);
+    expect(stored.passwordResetExpiresAt!.getTime() - h.clock.now.getTime()).toBe(30 * 60_000);
     expect(h.ctx.mailer.outbox.at(-1)!.text).toContain(token);
 
     await h.client().post('/api/auth/reset-password', { token, newPassword: 'reset-password-123' }).expect(200);
+    const after = await userByEmail(email);
+    expect(after.passwordResetTokenHash).toBeNull();
+    expect(after.tokenVersion).toBe(stored.tokenVersion + 1);
     await c.get('/api/auth/me').expect(401); // old session revoked
     await h.client().post('/api/auth/login', { email, password: 'reset-password-123' }).expect(200);
     expect((await h.client().post('/api/auth/reset-password', { token, newPassword: 'another-password-1' }).expect(400)).body.code).toBe('TOKEN_INVALID'); // single use
@@ -178,10 +233,25 @@ describe('forgot / reset password', () => {
   it('expires after 30 minutes', async () => {
     const { email } = await register();
     const token = (await h.client().post('/api/auth/forgot-password', { email })).body.data.devToken as string;
-    h.clock.now = new Date(h.clock.now.getTime() + 31 * 60_000);
-    // the token TTL is computed from real time at issue; rewind the stored expiry to simulate elapsed time
-    await User.updateOne({ email }, { passwordResetTokenExpiresAt: new Date(h.clock.now.getTime() - 1000) });
+    h.clock.now = new Date(h.clock.now.getTime() + 30 * 60_000 + 1000);
     expect((await h.client().post('/api/auth/reset-password', { token, newPassword: 'reset-password-123' }).expect(400)).body.code).toBe('TOKEN_INVALID');
+  });
+
+  it('two simultaneous resets with one token: exactly one succeeds (single use is atomic)', async () => {
+    const { email } = await register();
+    const token = (await h.client().post('/api/auth/forgot-password', { email })).body.data.devToken as string;
+    const rs = await Promise.all(['reset-password-aaa', 'reset-password-bbb', 'reset-password-ccc'].map((newPassword) => h.client().post('/api/auth/reset-password', { token, newPassword })));
+    expect(rs.filter((r) => r.status === 200)).toHaveLength(1);
+    expect(rs.filter((r) => r.status === 400).every((r) => r.body.code === 'TOKEN_INVALID')).toBe(true);
+    expect((await userByEmail(email)).tokenVersion).toBe(1);
+  });
+
+  it('a deactivated account gets no reset mail', async () => {
+    const { email } = await register();
+    await patchUser(email, { isActive: false });
+    const before = h.ctx.mailer.outbox.length;
+    await h.client().post('/api/auth/forgot-password', { email }).expect(200);
+    expect(h.ctx.mailer.outbox.length).toBe(before);
   });
 
   it('rejects garbage tokens', async () => {
@@ -200,6 +270,15 @@ describe('email verification', () => {
     expect((await h.client().post('/api/auth/verify-email', { token }).expect(400)).body.code).toBe('TOKEN_INVALID');
     expect((await c.post('/api/auth/resend-verification').expect(200)).body.data.message).toMatch(/already verified/);
   });
+
+  it('the token expires after 30 minutes and is stored only as a hash', async () => {
+    const { c, email } = await register();
+    const token = (await c.post('/api/auth/resend-verification').expect(200)).body.data.devToken as string;
+    expect((await userByEmail(email)).emailVerificationTokenHash).toBe(sha256(token));
+    h.clock.now = new Date(h.clock.now.getTime() + 31 * 60_000);
+    expect((await h.client().post('/api/auth/verify-email', { token }).expect(400)).body.code).toBe('TOKEN_INVALID');
+    expect((await userByEmail(email)).emailVerified).toBe(false);
+  });
 });
 
 describe('profile and addresses', () => {
@@ -214,6 +293,30 @@ describe('profile and addresses', () => {
     expect((await c.post('/api/auth/me/addresses', { label: 'one too many', line1: 'x st', city: 'NYC', postalCode: '10001' }).expect(400)).body.code).toBe('BAD_REQUEST');
     await c.delete(`/api/auth/me/addresses/${id}`).expect(200);
     await c.delete(`/api/auth/me/addresses/${id}`).expect(404);
+  });
+
+  it('upper-cases the postal code, strips markup, and lists addresses oldest first', async () => {
+    const { c } = await register();
+    const a = await c.post('/api/auth/me/addresses', { label: '<i>Home</i>', line1: '1 Main St', city: 'London', postalCode: ' sw1a 1aa ', notes: 'ring <script>x</script>twice' }).expect(201);
+    expect(a.body.data).toMatchObject({ label: 'Home', postalCode: 'SW1A 1AA', notes: 'ring twice' });
+    await c.post('/api/auth/me/addresses', { label: 'Work', line1: '2 Main St', city: 'London', postalCode: 'ec1a1bb' }).expect(201);
+    expect((await c.get('/api/auth/me/addresses')).body.data.map((x: { label: string }) => x.label)).toEqual(['Home', 'Work']);
+    expect((await c.get('/api/auth/me')).body.data.user.savedAddresses).toHaveLength(2);
+  });
+
+  it('the 10-address cap holds under 15 simultaneous creates (row lock on the user)', async () => {
+    const { c, email } = await register();
+    const rs = await Promise.all(Array.from({ length: 15 }, (_, i) => c.post('/api/auth/me/addresses', { label: `A${i}`, line1: 'x st', city: 'NYC', postalCode: '10001' })));
+    expect(rs.filter((r) => r.status === 201)).toHaveLength(10);
+    expect(rs.filter((r) => r.status === 400).every((r) => r.body.code === 'BAD_REQUEST')).toBe(true);
+    expect(await db.select().from(userAddresses).where(eq(userAddresses.userId, (await userByEmail(email)).id))).toHaveLength(10);
+  });
+
+  it('deleting the user removes the saved addresses (ON DELETE CASCADE)', async () => {
+    const { c, email } = await register();
+    await c.post('/api/auth/me/addresses', { label: 'Home', line1: '1 Main', city: 'NYC', postalCode: '10001' }).expect(201);
+    await db.delete(users).where(eq(users.email, email));
+    expect(await db.select().from(userAddresses)).toHaveLength(0);
   });
 
   it("cannot touch another user's addresses", async () => {

@@ -1,7 +1,6 @@
 import type { z } from 'zod';
 import type { req } from '@gl/shared';
-import { Order } from '../models/index.js';
-import { ApiError, notFound } from '../lib/ApiError.js';
+import { ApiError } from '../lib/ApiError.js';
 import { pageOf } from '../lib/pagination.js';
 import { Reply, type Handlers } from '../http/route.js';
 import { orderDto } from '../services/dto/index.js';
@@ -13,25 +12,18 @@ export function registerOrders(h: Handlers): void {
   h.add('orders.create', async ({ ctx, user, body, headers }) => {
     const b = body as z.infer<typeof req.CreateOrderBody>;
     const r = await orders.createOrder(ctx, b, { user, source: b.source ?? 'web', idempotencyKey: headers['idempotency-key'] });
-    const trackingPath = r.order.userId ? `/orders/${r.order._id}` : `/track/${r.order.orderNumber}?token=${r.guestAccessToken}`;
+    const trackingPath = r.order.userId ? `/orders/${r.order.id}` : `/track/${r.order.orderNumber}?token=${r.guestAccessToken}`;
     return new Reply({ order: orderDto(r.order), guestAccessToken: r.guestAccessToken, trackingPath }, r.replay ? 200 : 201, r.replay ? { 'Idempotency-Replayed': 'true' } : {});
   });
 
   h.add('orders.mine', async ({ user, query }) => {
-    const q = query as z.infer<typeof req.MyOrdersQuery>;
-    const filter = { userId: user!._id, ...(q.status ? { status: q.status } : {}) };
-    const [docs, total] = await Promise.all([Order.find(filter).sort({ createdAt: -1, _id: -1 }).skip((q.page - 1) * q.limit).limit(q.limit), Order.countDocuments(filter)]);
-    return pageOf(docs.map(orderDto), total, q.page, q.limit);
+    const p = await orders.listMine(user!.id, query as z.infer<typeof req.MyOrdersQuery>);
+    return pageOf(p.rows.map(orderDto), p.total, p.page, p.limit);
   });
 
-  const mine = async (userId: unknown, orderId: string) => {
-    const o = await Order.findOne({ _id: orderId, userId });
-    if (!o) throw notFound('Order');
-    return o;
-  };
-  h.add('orders.mineOne', async ({ user, params }) => orderDto(await mine(user!._id, params.orderId)));
-  h.add('orders.mineCancel', async ({ ctx, user, params, body }) => orderDto(await orders.cancelByCustomer(ctx, await mine(user!._id, params.orderId), body.reason, user!._id)));
-  h.add('orders.mineReorder', async ({ user, params }) => orders.reorderLines(await mine(user!._id, params.orderId)));
+  h.add('orders.mineOne', async ({ user, params }) => orderDto(await orders.findMine(user!.id, params.orderId)));
+  h.add('orders.mineCancel', async ({ ctx, user, params, body }) => orderDto(await orders.cancelByCustomer(ctx, await orders.findMine(user!.id, params.orderId), body.reason, user!.id)));
+  h.add('orders.mineReorder', async ({ user, params }) => orders.reorderLines(await orders.findMine(user!.id, params.orderId)));
 
   h.add('orders.track', async ({ ctx, params, query }) => orderDto(await orders.findByTrackingToken(ctx, params.orderNumber, query.token)));
   h.add('orders.trackCancel', async ({ ctx, params, body }) => {

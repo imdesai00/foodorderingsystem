@@ -1,104 +1,81 @@
+import { and, count, desc, eq, inArray, sql } from 'drizzle-orm';
 import type { z } from 'zod';
-import type { req } from '@gl/shared';
-import { Order, User } from '../models/index.js';
-import type { UserDoc } from '../models/index.js';
-import { op } from '../models/_shared.js';
+import { LIMITS, type req } from '@gl/shared';
+import { db } from '../db/client.js';
+import * as t from '../db/schema.js';
+import { containsLike, userSearchText } from '../db/search.js';
+import type { AuthUser } from '../db/types.js';
 import { ApiError, notFound } from '../lib/ApiError.js';
-import { escapeRegex } from '../lib/text.js';
-import { pageOf } from '../lib/pagination.js';
 import { randomToken } from '../lib/crypto.js';
+import { pageOf } from '../lib/pagination.js';
+import { isUniqueViolation } from '../lib/pgError.js';
+import { requiredText } from '../lib/sanitize.js';
 import type { AppContext } from '../context.js';
-import { hashPassword, sendPasswordReset } from './auth.js';
+import { AUTH_USER_COLUMNS, hashPassword, sendPasswordReset } from './auth.js';
+import type { AddressRow } from './dto/users.js';
 
-// ---------------- users ----------------
 export async function listUsers(q: z.infer<typeof req.UsersQuery>) {
-  const filter: Record<string, unknown> = {};
-  if (q.role) filter.role = q.role;
-  if (q.active) filter.isActive = q.active === 'true';
-  if (q.q) { const rx = op({ $regex: escapeRegex(q.q), $options: 'i' }); filter.$or = [{ name: rx }, { email: rx }]; }
-  const [docs, total] = await Promise.all([User.find(filter).sort({ createdAt: -1 }).skip((q.page - 1) * q.limit).limit(q.limit), User.countDocuments(filter)]);
-  return pageOf(docs, total, q.page, q.limit);
+  const where = and(
+    q.role ? eq(t.users.role, q.role) : undefined,
+    q.active ? eq(t.users.isActive, q.active === 'true') : undefined,
+    q.q ? containsLike(userSearchText, q.q) : undefined,
+  );
+  const [rows, [total]] = await Promise.all([
+    db.select(AUTH_USER_COLUMNS).from(t.users).where(where).orderBy(desc(t.users.createdAt), desc(t.users.id)).limit(q.limit).offset((q.page - 1) * q.limit),
+    db.select({ n: count() }).from(t.users).where(where),
+  ]);
+  const addresses = rows.length ? await db.select().from(t.userAddresses).where(inArray(t.userAddresses.userId, rows.map((u) => u.id))).orderBy(t.userAddresses.createdAt, t.userAddresses.id) : [];
+  const byUser = new Map<string, AddressRow[]>();
+  for (const a of addresses) byUser.set(a.userId, [...(byUser.get(a.userId) ?? []), a]);
+  return pageOf(rows.map((user) => ({ user, addresses: byUser.get(user.id) ?? [] })), total!.n, q.page, q.limit);
 }
 
-export async function createStaff(ctx: AppContext, b: z.infer<typeof req.CreateStaffBody>): Promise<UserDoc> {
-  if (await User.exists({ email: b.email })) throw ApiError.of('EMAIL_TAKEN', 'A user with that email already exists');
-  // Random unusable password: the invitee sets their own through the emailed link.
-  const user = await User.create({ name: b.name, email: b.email, role: b.role, emailVerified: true, passwordHash: await hashPassword(ctx, randomToken(32)) });
+export async function createStaff(ctx: AppContext, b: z.infer<typeof req.CreateStaffBody>): Promise<AuthUser> {
+  const taken = () => ApiError.of('EMAIL_TAKEN', 'A user with that email already exists');
+  if ((await db.select({ id: t.users.id }).from(t.users).where(eq(t.users.email, b.email)).limit(1)).length) throw taken();
+  let user: AuthUser;
+  try {
+    // Random unusable password: the invitee sets their own through the emailed link.
+    [user] = (await db.insert(t.users).values({ name: requiredText(b.name, LIMITS.name, 'name'), email: b.email, role: b.role, emailVerified: true, passwordHash: await hashPassword(ctx, randomToken(32)) }).returning(AUTH_USER_COLUMNS)) as [AuthUser];
+  } catch (e) {
+    if (isUniqueViolation(e, 'users_email_key')) throw taken();
+    throw e;
+  }
   await sendPasswordReset(ctx, user, true);
   return user;
 }
 
-/** Guards: no self-demotion/deactivation, and never zero active admins. tokenVersion is bumped on role/active change. */
-export async function updateUser(actor: UserDoc, id: string, b: z.infer<typeof req.UserPatchBody>) {
-  const target = await User.findById(id);
-  if (!target) throw notFound('User');
-  const before = target.toObject();
-  const losesAdmin = target.role === 'admin' && target.isActive && ((b.role !== undefined && b.role !== 'admin') || b.isActive === false);
-  if (String(target._id) === String(actor._id) && ((b.role !== undefined && b.role !== target.role) || b.isActive === false)) {
-    throw ApiError.of('SELF_MODIFICATION_FORBIDDEN', 'You cannot change your own role or deactivate yourself');
-  }
-  if (losesAdmin && (await User.countDocuments({ role: 'admin', isActive: true, _id: op({ $ne: target._id }) })) === 0) {
-    throw ApiError.of('LAST_ADMIN', 'There must always be at least one active admin');
-  }
-  let bump = false;
-  if (b.role !== undefined && b.role !== target.role) { target.role = b.role; bump = true; }
-  if (b.isActive !== undefined && b.isActive !== target.isActive) { target.isActive = b.isActive; bump = true; }
-  if (b.isVip !== undefined) target.isVip = b.isVip;
-  if (bump) target.tokenVersion += 1;
-  await target.save();
-  if (losesAdmin) {
-    // The pre-check above is not atomic: two admins removing each other at the same instant both pass it.
-    // Verifying after the write guarantees the system never ends up with zero active admins (the worst case is a spurious refusal).
-    if ((await User.countDocuments({ role: 'admin', isActive: true })) === 0) {
-      target.role = before.role;
-      target.isActive = before.isActive;
-      target.tokenVersion += 1;
-      await target.save();
-      throw ApiError.of('LAST_ADMIN', 'There must always be at least one active admin');
+const LAST_ADMIN = () => ApiError.of('LAST_ADMIN', 'There must always be at least one active admin');
+
+/**
+ * Guards: no self-demotion/deactivation, and never zero active admins. tokenVersion is bumped on role/active change.
+ * The whole check-and-write runs in one transaction holding a lock on every active admin row, so two admins removing each
+ * other at the same instant are serialised: the second sees the first's committed change and is refused.
+ */
+export async function updateUser(actor: AuthUser, id: string, b: z.infer<typeof req.UserPatchBody>): Promise<{ before: AuthUser; after: AuthUser }> {
+  return db.transaction(async (tx) => {
+    const admins = await tx.select({ id: t.users.id }).from(t.users).where(and(eq(t.users.role, 'admin'), eq(t.users.isActive, true))).orderBy(t.users.id).for('update');
+    const [before] = await tx.select(AUTH_USER_COLUMNS).from(t.users).where(eq(t.users.id, id)).for('update');
+    if (!before) throw notFound('User');
+    const losesAdmin = before.role === 'admin' && before.isActive && ((b.role !== undefined && b.role !== 'admin') || b.isActive === false);
+    if (before.id === actor.id && ((b.role !== undefined && b.role !== before.role) || b.isActive === false)) {
+      throw ApiError.of('SELF_MODIFICATION_FORBIDDEN', 'You cannot change your own role or deactivate yourself');
     }
-  }
-  return { before, after: target };
-}
+    if (losesAdmin && admins.filter((a) => a.id !== before.id).length === 0) throw LAST_ADMIN();
 
-// ---------------- customers ----------------
-interface Row { key: string; userId?: string; name: string; email: string; phone?: string; isVip: boolean; isActive?: boolean; registered: boolean; orderCount: number; lifetimeSpendCents: number; lastOrderAt: Date | null; createdAt: Date | null }
+    const set: Partial<typeof t.users.$inferInsert> = {};
+    let bump = false;
+    if (b.role !== undefined && b.role !== before.role) { set.role = b.role; bump = true; }
+    if (b.isActive !== undefined && b.isActive !== before.isActive) { set.isActive = b.isActive; bump = true; }
+    if (b.isVip !== undefined && b.isVip !== before.isVip) set.isVip = b.isVip;
+    if (!Object.keys(set).length) return { before, after: before };
+    const [after] = await tx.update(t.users).set(bump ? { ...set, tokenVersion: sql`${t.users.tokenVersion} + 1` } : set).where(eq(t.users.id, id)).returning(AUTH_USER_COLUMNS);
 
-/** Registered customers plus guests grouped by email. Computed in memory: sized for one kitchen, not a marketplace. */
-async function allCustomers(): Promise<Row[]> {
-  const stats = await Order.aggregate<{ _id: string; name: string; phone: string; n: number; spend: number; last: Date }>([
-    { $sort: { createdAt: 1 } },
-    { $group: { _id: '$customerEmail', name: { $last: '$customerName' }, phone: { $last: '$customerPhone' }, n: { $sum: { $cond: [{ $ne: ['$status', 'cancelled'] }, 1, 0] } }, spend: { $sum: { $cond: [{ $ne: ['$status', 'cancelled'] }, '$totalCents', 0] } }, last: { $max: '$createdAt' } } },
-  ]);
-  const byEmail = new Map(stats.map((s) => [s._id, s]));
-  const users = await User.find({ role: 'customer' });
-  const rows: Row[] = users.map((u) => {
-    const s = byEmail.get(u.email);
-    byEmail.delete(u.email);
-    return { key: `user:${u._id}`, userId: String(u._id), name: u.name, email: u.email, phone: u.phone ?? s?.phone, isVip: u.isVip, isActive: u.isActive, registered: true, orderCount: s?.n ?? 0, lifetimeSpendCents: s?.spend ?? 0, lastOrderAt: s?.last ?? null, createdAt: u.createdAt };
+    if (losesAdmin) {
+      // Defence in depth: verify the invariant on the state we are about to commit, and roll back if it does not hold.
+      const [left] = await tx.select({ n: count() }).from(t.users).where(and(eq(t.users.role, 'admin'), eq(t.users.isActive, true)));
+      if (left!.n === 0) throw LAST_ADMIN();
+    }
+    return { before, after: after! };
   });
-  for (const [email, s] of byEmail) rows.push({ key: `guest:${email}`, name: s.name, email, phone: s.phone, isVip: false, registered: false, orderCount: s.n, lifetimeSpendCents: s.spend, lastOrderAt: s.last, createdAt: null });
-  return rows.sort((a, b) => (b.lastOrderAt?.getTime() ?? 0) - (a.lastOrderAt?.getTime() ?? 0) || a.email.localeCompare(b.email));
-}
-
-export async function listCustomers(q: z.infer<typeof req.CustomersQuery>, currency: string) {
-  let rows = await allCustomers();
-  if (q.registered) rows = rows.filter((r) => r.registered === (q.registered === 'true'));
-  if (q.vip) rows = rows.filter((r) => r.isVip === (q.vip === 'true'));
-  if (q.q) { const n = q.q.toLowerCase(); rows = rows.filter((r) => r.name.toLowerCase().includes(n) || r.email.includes(n) || (r.phone ?? '').includes(n)); }
-  const slice = rows.slice((q.page - 1) * q.limit, q.page * q.limit);
-  return pageOf(slice.map((r) => customerDto(r, currency)), rows.length, q.page, q.limit);
-}
-
-export const customerDto = (r: Row, currency: string) => ({
-  key: r.key, userId: r.userId, name: r.name, email: r.email, phone: r.phone, isVip: r.isVip, isActive: r.isActive, registered: r.registered,
-  orderCount: r.orderCount, lifetimeSpendCents: r.lifetimeSpendCents, currency, lastOrderAt: r.lastOrderAt ? r.lastOrderAt.toISOString() : null, createdAt: r.createdAt ? r.createdAt.toISOString() : null,
-});
-
-export async function customerDetail(key: string, currency: string) {
-  const rows = await allCustomers();
-  const row = rows.find((r) => r.key === key);
-  if (!row) throw notFound('Customer');
-  const user = row.userId ? await User.findById(row.userId) : null;
-  const orders = await Order.find(user ? { $or: [{ userId: user._id }, { customerEmail: row.email }] } : { customerEmail: row.email }).sort({ createdAt: -1 }).limit(100);
-  return { row: customerDto(row, currency), orders, addresses: user?.savedAddresses ?? [] };
 }

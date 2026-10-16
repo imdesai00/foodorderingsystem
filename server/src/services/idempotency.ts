@@ -1,37 +1,22 @@
-import { IdempotencyLock } from '../models/index.js';
+import { eq, sql } from 'drizzle-orm';
+import type { Tx } from '../db/client.js';
+import { orders } from '../db/schema.js';
 import { ApiError } from '../lib/ApiError.js';
+import { canonicalJson, sha256 } from '../lib/crypto.js';
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const POLL_MS = 100;
-const MAX_POLLS = 50; // 5 s
+/** The stored key: SHA-256 of the caller's scope and the client's Idempotency-Key, so keys never collide across customers. */
+export const keyHashOf = (scope: string, clientKey: string): string => sha256(`${scope}\n${clientKey}`);
+/** Tells "same key, same body" (replay) from "same key, different body" (conflict). */
+export const requestHashOf = (body: unknown): string => sha256(canonicalJson(body));
 
 /**
- * Runs `work` at most once per key. Concurrent duplicates wait for the original and then receive its stored result via
- * `lookup`; a duplicate with a different body fails fast. `lookup` must throw IDEMPOTENCY_KEY_REUSED on a body mismatch.
+ * First statement of the order transaction when a key is given. The transaction-scoped advisory lock serialises every request
+ * carrying the same key: duplicates simply wait for the first one to commit, then find its order here and replay it.
+ * There is no lock row to leak, so a crashed request can never block its retries.
  */
-export async function runIdempotent<T>(key: string | undefined, requestHash: string, lookup: () => Promise<T | undefined>, work: () => Promise<T>): Promise<T> {
-  if (!key) return work();
-  const known = await lookup();
-  if (known) return known;
-
-  for (let polls = 0; ; polls++) {
-    try {
-      await IdempotencyLock.create({ _id: key, requestHash });
-      break;
-    } catch (e) {
-      if ((e as { code?: number }).code !== 11000) throw e;
-      const holder = await IdempotencyLock.findById(key);
-      if (holder && holder.requestHash !== requestHash) throw ApiError.of('IDEMPOTENCY_KEY_REUSED', 'This Idempotency-Key is already being used for a different order');
-      const done = await lookup();
-      if (done) return done;
-      if (polls >= MAX_POLLS) throw ApiError.of('IDEMPOTENCY_IN_PROGRESS', 'Your original request is still being processed. Please wait a moment.');
-      await sleep(POLL_MS);
-    }
-  }
-  try {
-    const raced = await lookup(); // the original may have finished between our last check and taking the lock
-    return raced ?? (await work());
-  } finally {
-    await IdempotencyLock.deleteOne({ _id: key });
-  }
+export async function lockAndFindOrder(tx: Tx, keyHash: string, requestHash: string): Promise<typeof orders.$inferSelect | undefined> {
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${keyHash}, 0))`);
+  const [existing] = await tx.select().from(orders).where(eq(orders.idempotencyKey, keyHash));
+  if (existing && existing.idempotencyRequestHash !== requestHash) throw ApiError.of('IDEMPOTENCY_KEY_REUSED', 'This Idempotency-Key was already used with a different order');
+  return existing;
 }

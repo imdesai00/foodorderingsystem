@@ -1,8 +1,9 @@
 import { generateText, stepCountIs, tool, type ModelMessage } from 'ai';
 import { z } from 'zod';
 import { findDeliveryZone, formatMoney, type req } from '@gl/shared';
-import { Category, MenuItem, Tag } from '../models/index.js';
-import { op } from '../models/_shared.js';
+import { and, asc, eq, inArray, isNull, or } from 'drizzle-orm';
+import { db } from '../db/client.js';
+import { categories, menuItems, menuItemTags, tags } from '../db/schema.js';
 import { ApiError } from '../lib/ApiError.js';
 import { logger } from '../lib/logger.js';
 import type { AppContext } from '../context.js';
@@ -18,8 +19,6 @@ export interface ChatResult {
   usage: { inputTokens?: number; outputTokens?: number; totalTokens?: number };
 }
 
-const objectIdRe = /^[a-f0-9]{24}$/i;
-
 export async function chat(ctx: AppContext, messages: Messages): Promise<ChatResult> {
   const model = ctx.aiModel();
   if (!model) throw ApiError.of('AI_DISABLED', 'The assistant is not available right now');
@@ -32,20 +31,27 @@ export async function chat(ctx: AppContext, messages: Messages): Promise<ChatRes
       description: 'Get the live menu: every currently available dish with id, price (integer cents), category, dietary tags, allergens and ingredients. Always call this before recommending dishes or quoting prices.',
       inputSchema: z.object({ category: z.string().max(100).optional().describe('Optional category name or slug to filter by') }),
       execute: async ({ category }) => {
-        const filter: Record<string, unknown> = { deletedAt: null, available: true };
+        let categoryId: string | undefined;
         if (category) {
-          const c = await Category.findOne({ deletedAt: null, $or: [{ slug: category.toLowerCase() }, { name: category }] });
-          filter.categoryId = c?._id ?? null;
+          const [c] = await db.select({ id: categories.id }).from(categories).where(and(isNull(categories.deletedAt), or(eq(categories.slug, category.toLowerCase()), eq(categories.name, category))));
+          if (!c) return { currency: settings.currency, dishes: [] };
+          categoryId = c.id;
         }
-        const items = await MenuItem.find(filter).sort({ sortOrder: 1, name: 1 }).limit(120);
-        const tags = await Tag.find({ _id: op({ $in: items.flatMap((i) => [...i.tagIds, ...i.allergenIds]) }) });
-        const name = new Map(tags.map((t) => [String(t._id), t.name]));
-        const cats = new Map((await Category.find({ _id: op({ $in: items.map((i) => i.categoryId) }) })).map((c) => [String(c._id), c.name]));
+        const items = await db.select({ id: menuItems.id, name: menuItems.name, description: menuItems.description, priceCents: menuItems.priceCents, categoryId: menuItems.categoryId, ingredients: menuItems.ingredients })
+          .from(menuItems).where(and(isNull(menuItems.deletedAt), eq(menuItems.available, true), categoryId ? eq(menuItems.categoryId, categoryId) : undefined))
+          .orderBy(asc(menuItems.sortOrder), asc(menuItems.name)).limit(120);
+        const ids = items.map((i) => i.id);
+        const [labels, cats] = ids.length ? await Promise.all([
+          db.select({ dishId: menuItemTags.menuItemId, name: tags.name, kind: tags.kind }).from(menuItemTags).innerJoin(tags, eq(tags.id, menuItemTags.tagId)).where(inArray(menuItemTags.menuItemId, ids)).orderBy(asc(tags.name)),
+          db.select({ id: categories.id, name: categories.name }).from(categories).where(inArray(categories.id, [...new Set(items.map((i) => i.categoryId))])),
+        ]) : [[], []];
+        const catName = new Map(cats.map((c) => [c.id, c.name]));
+        const labelsOf = (dishId: string, allergen: boolean) => labels.filter((l) => l.dishId === dishId && (l.kind === 'allergen') === allergen).map((l) => l.name);
         return {
           currency: settings.currency,
           dishes: items.map((i) => ({
-            id: String(i._id), name: i.name, description: i.description, priceCents: i.priceCents, price: formatMoney(i.priceCents, settings.currency, settings.locale),
-            category: cats.get(String(i.categoryId)) ?? '', tags: i.tagIds.map((t) => name.get(String(t))), allergens: i.allergenIds.map((t) => name.get(String(t))), ingredients: i.ingredients,
+            id: i.id, name: i.name, description: i.description, priceCents: i.priceCents, price: formatMoney(i.priceCents, settings.currency, settings.locale),
+            category: catName.get(i.categoryId) ?? '', tags: labelsOf(i.id, false), allergens: labelsOf(i.id, true), ingredients: i.ingredients,
           })),
         };
       },
@@ -71,7 +77,7 @@ export async function chat(ctx: AppContext, messages: Messages): Promise<ChatRes
     build_cart_draft: tool({
       description: 'Price a proposed cart with the real pricing engine and show it to the customer as a draft card. This does NOT place an order. Use dish ids from get_menu only.',
       inputSchema: z.object({
-        items: z.array(z.object({ dishId: z.string().regex(objectIdRe), quantity: z.number().int().min(1).max(99) })).min(1).max(30),
+        items: z.array(z.object({ dishId: z.uuid(), quantity: z.number().int().min(1).max(99) })).min(1).max(30),
         fulfillment: z.enum(['pickup', 'delivery']).default('pickup'), postalCode: z.string().max(20).optional(),
       }),
       execute: async ({ items, fulfillment, postalCode }) => {

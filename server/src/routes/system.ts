@@ -1,6 +1,7 @@
-import { pingDb } from '../db/client.js';
+import { and, asc, desc, eq, isNull } from 'drizzle-orm';
+import { db, pingDb } from '../db/client.js';
+import { menuItems, services as serviceRows } from '../db/schema.js';
 import { CSRF_COOKIE } from '@gl/shared';
-import { MenuItem, ServiceOffering } from '../models/index.js';
 import { ApiError } from '../lib/ApiError.js';
 import { Reply, SENT, type Handlers } from '../http/route.js';
 import { issueCsrf } from '../http/middleware/csrf.js';
@@ -36,8 +37,8 @@ export function registerSystem(h: Handlers): void {
   h.add('system.sitemap', async ({ ctx, res }) => {
     const base = ctx.config.frontendUrl;
     const [dishes, services] = await Promise.all([
-      MenuItem.find({ available: true, deletedAt: null }).select('slug updatedAt').sort({ updatedAt: -1 }),
-      ServiceOffering.find({ published: true }).select('slug updatedAt').sort({ sortOrder: 1 }),
+      db.select({ slug: menuItems.slug, updatedAt: menuItems.updatedAt }).from(menuItems).where(and(eq(menuItems.available, true), isNull(menuItems.deletedAt))).orderBy(desc(menuItems.updatedAt), asc(menuItems.slug)),
+      db.select({ slug: serviceRows.slug, updatedAt: serviceRows.updatedAt }).from(serviceRows).where(eq(serviceRows.published, true)).orderBy(asc(serviceRows.sortOrder), asc(serviceRows.slug)),
     ]);
     const url = (loc: string, lastmod?: Date) => `<url><loc>${xml(base + loc)}</loc>${lastmod ? `<lastmod>${lastmod.toISOString()}</lastmod>` : ''}</url>`;
     const body = [

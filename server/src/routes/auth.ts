@@ -16,7 +16,7 @@ export function registerAuth(h: Handlers): void {
   h.add('auth.login', async ({ ctx, res, body }) => {
     const user = await auth.login(ctx, body.email, body.password);
     auth.setSessionCookie(ctx, res, user);
-    return { user: userDto(user) };
+    return { user: userDto(user, await auth.listAddresses(user.id)) };
   });
 
   h.add('auth.logout', async ({ ctx, res }) => {
@@ -24,20 +24,17 @@ export function registerAuth(h: Handlers): void {
     return { message: 'Signed out' };
   });
 
-  h.add('auth.me', async ({ user }) => ({ user: userDto(user!) }));
+  h.add('auth.me', async ({ user }) => ({ user: userDto(user!, await auth.listAddresses(user!.id)) }));
 
   h.add('auth.profile', async ({ user, body }) => {
-    const b = body as z.infer<typeof req.ProfileBody>;
-    if (b.name !== undefined) user!.name = b.name;
-    if (b.phone !== undefined) user!.phone = b.phone === '' ? undefined : b.phone;
-    await user!.save();
-    return { user: userDto(user!) };
+    const updated = await auth.updateProfile(user!, body as z.infer<typeof req.ProfileBody>);
+    return { user: userDto(updated, await auth.listAddresses(updated.id)) };
   });
 
   h.add('auth.changePassword', async ({ ctx, res, user, body }) => {
     const updated = await auth.changePassword(ctx, user!, body.currentPassword, body.newPassword);
     auth.setSessionCookie(ctx, res, updated); // the old cookie is now revoked by tokenVersion
-    return { user: userDto(updated) };
+    return { user: userDto(updated, await auth.listAddresses(updated.id)) };
   });
 
   h.add('auth.forgot', async ({ ctx, body }) => {
@@ -61,11 +58,11 @@ export function registerAuth(h: Handlers): void {
     return { message: 'We sent you a new verification email.', devToken: ctx.config.exposeAuthTokens ? token : undefined };
   });
 
-  h.add('auth.addresses.list', async ({ user }) => user!.savedAddresses.map(addressDto));
-  h.add('auth.addresses.create', async ({ user, body }) => new Reply(addressDto(await auth.addAddress(user!, body)), 201));
-  h.add('auth.addresses.update', async ({ user, params, body }) => addressDto(await auth.updateAddress(user!, params.addressId, body)));
+  h.add('auth.addresses.list', async ({ user }) => (await auth.listAddresses(user!.id)).map(addressDto));
+  h.add('auth.addresses.create', async ({ user, body }) => new Reply(addressDto(await auth.addAddress(user!.id, body)), 201));
+  h.add('auth.addresses.update', async ({ user, params, body }) => addressDto(await auth.updateAddress(user!.id, params.addressId, body)));
   h.add('auth.addresses.delete', async ({ user, params }) => {
-    await auth.deleteAddress(user!, params.addressId);
+    await auth.deleteAddress(user!.id, params.addressId);
     return { message: 'Address removed' };
   });
 }
