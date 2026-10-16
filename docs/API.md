@@ -394,7 +394,7 @@ Token: 32 random bytes, SHA-256 at rest, 30 min, single use. Bumps tokenVersion.
   - `line2?`: string (len 0..200)
   - `city`: string (len 1..120)
   - `postalCode`: string (len 2..20)
-  - `id`: string
+  - `id`: string (uuid)
   - `label`: string
   - `notes?`: string
 - **Errors:** `BAD_REQUEST`, `VALIDATION_ERROR`, `AUTH_REQUIRED`, `CSRF_INVALID`, `RATE_LIMITED`, `INTERNAL_ERROR`
@@ -406,7 +406,7 @@ Token: 32 random bytes, SHA-256 at rest, 30 min, single use. Bumps tokenVersion.
 - **Auth:** Signed in + CSRF
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `auth_addresses_update`
-- **Path params:** `addressId`: string
+- **Path params:** `addressId`: string (uuid)
 - **Body** (application/json) [`AddressPatchBody`]:
   - `line1?`: string (len 1..200)
   - `line2?`: string (len 0..200)
@@ -419,7 +419,7 @@ Token: 32 random bytes, SHA-256 at rest, 30 min, single use. Bumps tokenVersion.
   - `line2?`: string (len 0..200)
   - `city`: string (len 1..120)
   - `postalCode`: string (len 2..20)
-  - `id`: string
+  - `id`: string (uuid)
   - `label`: string
   - `notes?`: string
 - **Errors:** `VALIDATION_ERROR`, `AUTH_REQUIRED`, `CSRF_INVALID`, `NOT_FOUND`, `RATE_LIMITED`, `INTERNAL_ERROR`
@@ -431,7 +431,7 @@ Token: 32 random bytes, SHA-256 at rest, 30 min, single use. Bumps tokenVersion.
 - **Auth:** Signed in + CSRF
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `auth_addresses_delete`
-- **Path params:** `addressId`: string
+- **Path params:** `addressId`: string (uuid)
 - **Response 200** `data` [`MessageData`]:
   - `message`: string
 - **Errors:** `VALIDATION_ERROR`, `AUTH_REQUIRED`, `CSRF_INVALID`, `NOT_FOUND`, `RATE_LIMITED`, `INTERNAL_ERROR`
@@ -529,7 +529,7 @@ Token: 32 random bytes, SHA-256 at rest, 30 min, single use. Bumps tokenVersion.
 - **operationId:** `public_service`
 - **Path params:** `slug`: string (len 1..120)
 - **Response 200** `data` [`Service`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `slug`: string
   - `title`: string
   - `summary`: string
@@ -588,14 +588,14 @@ Unavailable and deleted dishes are never returned. `sort=popular` orders by orde
 - **operationId:** `menu_item`
 - **Path params:** `slug`: string (len 1..120)
 - **Response 200** `data` [`MenuItem`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `slug`: string
   - `name`: string
   - `description`: string
   - `priceCents`: integer (0..)
   - `compareAtPriceCents?`: integer (0..)
   - `currency`: string
-  - `category`: { id: string; name: string; slug: string }
+  - `category`: { id: string (uuid); name: string; slug: string }
   - `tags`: [Tag][]
   - `allergens`: [Tag][]
   - `ingredients`: string[]
@@ -651,7 +651,7 @@ Unknown/unavailable/deleted dishes are returned as flagged lines, not errors, so
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `cart_quote`
 - **Body** (application/json) [`CartQuoteBody`]:
-  - `items`: { dishId: string; quantity: integer (1..99) }[] (items 1..50)
+  - `items`: { dishId: string (uuid); quantity: integer (1..99) }[] (items 1..50)
   - `fulfillment`: `pickup` \| `delivery`
   - `postalCode?`: string (len 2..20)
 - **Response 200** `data` [`CartQuote`]:
@@ -686,7 +686,7 @@ Requires `Idempotency-Key`. Same key + same body returns the original order (200
   - `pickupSlot?`: { date: string (date); start: string }
   - `delivery?`: [AddressInput]
   - `addressNotes?`: string (len 0..2000)
-  - `items`: { dishId: string; quantity: integer (1..99) }[] (items 1..50)
+  - `items`: { dishId: string (uuid); quantity: integer (1..99) }[] (items 1..50)
   - `source?`: `web` \| `agent`
 - **Response 201** `data` [`OrderCreated`]:
   - `order`: [Order]
@@ -718,9 +718,9 @@ Requires `Idempotency-Key`. Same key + same body returns the original order (200
 - **Auth:** Signed in + verified email
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `orders_mineOne`
-- **Path params:** `orderId`: string
+- **Path params:** `orderId`: string (uuid)
 - **Response 200** `data` [`Order`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `orderNumber`: string
   - `customerName`: string
   - `customerEmail`: string (email)
@@ -730,14 +730,14 @@ Requires `Idempotency-Key`. Same key + same body returns the original order (200
   - `deliveryAddress?`: [AddressInput]
   - `deliveryZoneName?`: string
   - `addressNotes`: string
-  - `items`: { dishId: string; name: string; quantity: integer; unitPriceCents: integer (0..); lineTotalCents: integer (0..) }[]
+  - `items`: { dishId: string (uuid); name: string; quantity: integer; unitPriceCents: integer (0..); lineTotalCents: integer (0..) }[]
   - `subtotalCents`: integer (0..)
   - `deliveryFeeCents`: integer (0..)
   - `taxCents`: integer (0..)
   - `totalCents`: integer (0..)
   - `currency`: string
   - `status`: `pending` \| `confirmed` \| `ready` \| `completed` \| `cancelled`
-  - `statusHistory`: { status: `pending` \| `confirmed` \| `ready` \| `completed` \| `cancelled`; at: string (date-time); byUserId?: string; note?: string }[]
+  - `statusHistory`: { status: `pending` \| `confirmed` \| `ready` \| `completed` \| `cancelled`; at: string (date-time); byUserId?: string (uuid); note?: string }[]
   - `cancelReason?`: string
   - `createdAt`: string (date-time)
   - `updatedAt`: string (date-time)
@@ -750,11 +750,11 @@ Requires `Idempotency-Key`. Same key + same body returns the original order (200
 - **Auth:** Signed in + verified email + CSRF
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `orders_mineCancel`
-- **Path params:** `orderId`: string
+- **Path params:** `orderId`: string (uuid)
 - **Body** (application/json) [`CancelBody`]:
   - `reason?`: string (len 0..500)
 - **Response 200** `data` [`Order`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `orderNumber`: string
   - `customerName`: string
   - `customerEmail`: string (email)
@@ -764,14 +764,14 @@ Requires `Idempotency-Key`. Same key + same body returns the original order (200
   - `deliveryAddress?`: [AddressInput]
   - `deliveryZoneName?`: string
   - `addressNotes`: string
-  - `items`: { dishId: string; name: string; quantity: integer; unitPriceCents: integer (0..); lineTotalCents: integer (0..) }[]
+  - `items`: { dishId: string (uuid); name: string; quantity: integer; unitPriceCents: integer (0..); lineTotalCents: integer (0..) }[]
   - `subtotalCents`: integer (0..)
   - `deliveryFeeCents`: integer (0..)
   - `taxCents`: integer (0..)
   - `totalCents`: integer (0..)
   - `currency`: string
   - `status`: `pending` \| `confirmed` \| `ready` \| `completed` \| `cancelled`
-  - `statusHistory`: { status: `pending` \| `confirmed` \| `ready` \| `completed` \| `cancelled`; at: string (date-time); byUserId?: string; note?: string }[]
+  - `statusHistory`: { status: `pending` \| `confirmed` \| `ready` \| `completed` \| `cancelled`; at: string (date-time); byUserId?: string (uuid); note?: string }[]
   - `cancelReason?`: string
   - `createdAt`: string (date-time)
   - `updatedAt`: string (date-time)
@@ -784,10 +784,10 @@ Requires `Idempotency-Key`. Same key + same body returns the original order (200
 - **Auth:** Signed in + verified email + CSRF
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `orders_mineReorder`
-- **Path params:** `orderId`: string
+- **Path params:** `orderId`: string (uuid)
 - **Response 200** `data` [`Reorder`]:
-  - `lines`: { dishId: string; quantity: integer }[]
-  - `skipped`: { dishId: string; name: string; reason: `unavailable` \| `deleted` }[]
+  - `lines`: { dishId: string (uuid); quantity: integer }[]
+  - `skipped`: { dishId: string (uuid); name: string; reason: `unavailable` \| `deleted` }[]
 - **Errors:** `VALIDATION_ERROR`, `AUTH_REQUIRED`, `CSRF_INVALID`, `EMAIL_NOT_VERIFIED`, `FORBIDDEN`, `NOT_FOUND`, `RATE_LIMITED`, `INTERNAL_ERROR`
 
 ### `GET /api/orders/track/:orderNumber`
@@ -802,7 +802,7 @@ Token is compared (constant time) with the stored hash. Wrong order number or to
 - **Path params:** `orderNumber`: string
 - **Query:** `token`: string (len 20..200)
 - **Response 200** `data` [`Order`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `orderNumber`: string
   - `customerName`: string
   - `customerEmail`: string (email)
@@ -812,14 +812,14 @@ Token is compared (constant time) with the stored hash. Wrong order number or to
   - `deliveryAddress?`: [AddressInput]
   - `deliveryZoneName?`: string
   - `addressNotes`: string
-  - `items`: { dishId: string; name: string; quantity: integer; unitPriceCents: integer (0..); lineTotalCents: integer (0..) }[]
+  - `items`: { dishId: string (uuid); name: string; quantity: integer; unitPriceCents: integer (0..); lineTotalCents: integer (0..) }[]
   - `subtotalCents`: integer (0..)
   - `deliveryFeeCents`: integer (0..)
   - `taxCents`: integer (0..)
   - `totalCents`: integer (0..)
   - `currency`: string
   - `status`: `pending` \| `confirmed` \| `ready` \| `completed` \| `cancelled`
-  - `statusHistory`: { status: `pending` \| `confirmed` \| `ready` \| `completed` \| `cancelled`; at: string (date-time); byUserId?: string; note?: string }[]
+  - `statusHistory`: { status: `pending` \| `confirmed` \| `ready` \| `completed` \| `cancelled`; at: string (date-time); byUserId?: string (uuid); note?: string }[]
   - `cancelReason?`: string
   - `createdAt`: string (date-time)
   - `updatedAt`: string (date-time)
@@ -839,7 +839,7 @@ Token travels in the body (not the URL).
   - `token`: string (len 20..200)
   - `reason?`: string (len 0..500)
 - **Response 200** `data` [`Order`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `orderNumber`: string
   - `customerName`: string
   - `customerEmail`: string (email)
@@ -849,14 +849,14 @@ Token travels in the body (not the URL).
   - `deliveryAddress?`: [AddressInput]
   - `deliveryZoneName?`: string
   - `addressNotes`: string
-  - `items`: { dishId: string; name: string; quantity: integer; unitPriceCents: integer (0..); lineTotalCents: integer (0..) }[]
+  - `items`: { dishId: string (uuid); name: string; quantity: integer; unitPriceCents: integer (0..); lineTotalCents: integer (0..) }[]
   - `subtotalCents`: integer (0..)
   - `deliveryFeeCents`: integer (0..)
   - `taxCents`: integer (0..)
   - `totalCents`: integer (0..)
   - `currency`: string
   - `status`: `pending` \| `confirmed` \| `ready` \| `completed` \| `cancelled`
-  - `statusHistory`: { status: `pending` \| `confirmed` \| `ready` \| `completed` \| `cancelled`; at: string (date-time); byUserId?: string; note?: string }[]
+  - `statusHistory`: { status: `pending` \| `confirmed` \| `ready` \| `completed` \| `cancelled`; at: string (date-time); byUserId?: string (uuid); note?: string }[]
   - `cancelReason?`: string
   - `createdAt`: string (date-time)
   - `updatedAt`: string (date-time)
@@ -943,7 +943,7 @@ Revenue = sum of totalCents of non-cancelled orders in the range, bucketed in th
   - `revenueByDay`: { date: string (date); revenueCents: integer (0..); orders: integer }[]
   - `ordersByStatus`: { status: `pending` \| `confirmed` \| `ready` \| `completed` \| `cancelled`; count: integer }[]
   - `fulfillmentSplit`: { fulfillment: `pickup` \| `delivery`; count: integer; revenueCents: integer (0..) }[]
-  - `topDishes`: { dishId: string; name: string; quantity: integer; revenueCents: integer (0..) }[] (items 0..5)
+  - `topDishes`: { dishId: string (uuid); name: string; quantity: integer; revenueCents: integer (0..) }[] (items 0..5)
   - `pendingCatering`: integer
   - `unreadContact`: integer
   - `recentOrders`: [OrderAdmin][] (items 0..10)
@@ -958,9 +958,9 @@ Revenue = sum of totalCents of non-cancelled orders in the range, bucketed in th
 - **operationId:** `admin_search`
 - **Query:** `q`: string (len 2..100)
 - **Response 200** `data` [`SearchResults`]:
-  - `orders`: { id: string; orderNumber: string; customerName: string; status: `pending` \| `confirmed` \| `ready` \| `completed` \| `cancelled`; totalCents: integer (0..); currency: string }[]
+  - `orders`: { id: string (uuid); orderNumber: string; customerName: string; status: `pending` \| `confirmed` \| `ready` \| `completed` \| `cancelled`; totalCents: integer (0..); currency: string }[]
   - `customers`: { key: string; name: string; email: string (email) }[]
-  - `dishes`: { id: string; name: string; slug: string }[]
+  - `dishes`: { id: string (uuid); name: string; slug: string }[]
 - **Errors:** `VALIDATION_ERROR`, `AUTH_REQUIRED`, `FORBIDDEN`, `RATE_LIMITED`, `INTERNAL_ERROR`
 
 ### `GET /api/admin/notifications/summary`
@@ -1042,9 +1042,9 @@ Same filters as the list. Cells starting with = + - @ are prefixed to defuse for
 - **Auth:** Staff or Admin
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_orders_get`
-- **Path params:** `id`: string
+- **Path params:** `id`: string (uuid)
 - **Response 200** `data` [`OrderAdmin`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `orderNumber`: string
   - `customerName`: string
   - `customerEmail`: string (email)
@@ -1054,18 +1054,18 @@ Same filters as the list. Cells starting with = + - @ are prefixed to defuse for
   - `deliveryAddress?`: [AddressInput]
   - `deliveryZoneName?`: string
   - `addressNotes`: string
-  - `items`: { dishId: string; name: string; quantity: integer; unitPriceCents: integer (0..); lineTotalCents: integer (0..) }[]
+  - `items`: { dishId: string (uuid); name: string; quantity: integer; unitPriceCents: integer (0..); lineTotalCents: integer (0..) }[]
   - `subtotalCents`: integer (0..)
   - `deliveryFeeCents`: integer (0..)
   - `taxCents`: integer (0..)
   - `totalCents`: integer (0..)
   - `currency`: string
   - `status`: `pending` \| `confirmed` \| `ready` \| `completed` \| `cancelled`
-  - `statusHistory`: { status: `pending` \| `confirmed` \| `ready` \| `completed` \| `cancelled`; at: string (date-time); byUserId?: string; note?: string }[]
+  - `statusHistory`: { status: `pending` \| `confirmed` \| `ready` \| `completed` \| `cancelled`; at: string (date-time); byUserId?: string (uuid); note?: string }[]
   - `cancelReason?`: string
   - `createdAt`: string (date-time)
   - `updatedAt`: string (date-time)
-  - `userId?`: string
+  - `userId?`: string (uuid)
   - `internalNotes`: string
   - `source`: `web` \| `agent` \| `admin`
 - **Errors:** `VALIDATION_ERROR`, `AUTH_REQUIRED`, `FORBIDDEN`, `NOT_FOUND`, `RATE_LIMITED`, `INTERNAL_ERROR`
@@ -1085,14 +1085,14 @@ Uses the same PricingService. `Idempotency-Key` is optional here. `skipAvailabil
   - `pickupSlot?`: { date: string (date); start: string }
   - `delivery?`: [AddressInput]
   - `addressNotes?`: string (len 0..2000)
-  - `items`: { dishId: string; quantity: integer (1..99) }[] (items 1..50)
-  - `userId?`: string
+  - `items`: { dishId: string (uuid); quantity: integer (1..99) }[] (items 1..50)
+  - `userId?`: string (uuid)
   - `internalNotes?`: string (len 0..2000)
   - `initialStatus?`: `pending` \| `confirmed`
   - `skipAvailabilityChecks?`: boolean
   - `sendEmail?`: boolean
 - **Response 201** `data` [`OrderAdmin`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `orderNumber`: string
   - `customerName`: string
   - `customerEmail`: string (email)
@@ -1102,18 +1102,18 @@ Uses the same PricingService. `Idempotency-Key` is optional here. `skipAvailabil
   - `deliveryAddress?`: [AddressInput]
   - `deliveryZoneName?`: string
   - `addressNotes`: string
-  - `items`: { dishId: string; name: string; quantity: integer; unitPriceCents: integer (0..); lineTotalCents: integer (0..) }[]
+  - `items`: { dishId: string (uuid); name: string; quantity: integer; unitPriceCents: integer (0..); lineTotalCents: integer (0..) }[]
   - `subtotalCents`: integer (0..)
   - `deliveryFeeCents`: integer (0..)
   - `taxCents`: integer (0..)
   - `totalCents`: integer (0..)
   - `currency`: string
   - `status`: `pending` \| `confirmed` \| `ready` \| `completed` \| `cancelled`
-  - `statusHistory`: { status: `pending` \| `confirmed` \| `ready` \| `completed` \| `cancelled`; at: string (date-time); byUserId?: string; note?: string }[]
+  - `statusHistory`: { status: `pending` \| `confirmed` \| `ready` \| `completed` \| `cancelled`; at: string (date-time); byUserId?: string (uuid); note?: string }[]
   - `cancelReason?`: string
   - `createdAt`: string (date-time)
   - `updatedAt`: string (date-time)
-  - `userId?`: string
+  - `userId?`: string (uuid)
   - `internalNotes`: string
   - `source`: `web` \| `agent` \| `admin`
 - **Errors:** `VALIDATION_ERROR`, `AUTH_REQUIRED`, `CSRF_INVALID`, `FORBIDDEN`, `ORDER_BELOW_MINIMUM`, `ORDER_DISH_UNAVAILABLE`, `ORDER_OUT_OF_DELIVERY_ZONE`, `ORDER_SLOT_UNAVAILABLE`, `ORDER_UNKNOWN_DISH`, `ORDERS_CLOSED`, `RATE_LIMITED`, `INTERNAL_ERROR`
@@ -1127,13 +1127,13 @@ Validated against the single transition table. Appends statusHistory, emails the
 - **Auth:** Staff or Admin + CSRF
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_orders_status`
-- **Path params:** `id`: string
+- **Path params:** `id`: string (uuid)
 - **Body** (application/json) [`OrderStatusBody`]:
   - `status`: `pending` \| `confirmed` \| `ready` \| `completed` \| `cancelled`
   - `note?`: string (len 0..500)
   - `cancelReason?`: string (len 0..500)
 - **Response 200** `data` [`OrderAdmin`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `orderNumber`: string
   - `customerName`: string
   - `customerEmail`: string (email)
@@ -1143,18 +1143,18 @@ Validated against the single transition table. Appends statusHistory, emails the
   - `deliveryAddress?`: [AddressInput]
   - `deliveryZoneName?`: string
   - `addressNotes`: string
-  - `items`: { dishId: string; name: string; quantity: integer; unitPriceCents: integer (0..); lineTotalCents: integer (0..) }[]
+  - `items`: { dishId: string (uuid); name: string; quantity: integer; unitPriceCents: integer (0..); lineTotalCents: integer (0..) }[]
   - `subtotalCents`: integer (0..)
   - `deliveryFeeCents`: integer (0..)
   - `taxCents`: integer (0..)
   - `totalCents`: integer (0..)
   - `currency`: string
   - `status`: `pending` \| `confirmed` \| `ready` \| `completed` \| `cancelled`
-  - `statusHistory`: { status: `pending` \| `confirmed` \| `ready` \| `completed` \| `cancelled`; at: string (date-time); byUserId?: string; note?: string }[]
+  - `statusHistory`: { status: `pending` \| `confirmed` \| `ready` \| `completed` \| `cancelled`; at: string (date-time); byUserId?: string (uuid); note?: string }[]
   - `cancelReason?`: string
   - `createdAt`: string (date-time)
   - `updatedAt`: string (date-time)
-  - `userId?`: string
+  - `userId?`: string (uuid)
   - `internalNotes`: string
   - `source`: `web` \| `agent` \| `admin`
 - **Errors:** `VALIDATION_ERROR`, `AUTH_REQUIRED`, `CSRF_INVALID`, `FORBIDDEN`, `NOT_FOUND`, `ORDER_INVALID_TRANSITION`, `RATE_LIMITED`, `INTERNAL_ERROR`
@@ -1169,12 +1169,12 @@ Per-order outcome: invalid transitions are reported in `failed`, not by failing 
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_orders_bulk`
 - **Body** (application/json) [`BulkStatusBody`]:
-  - `ids`: string[] (items 1..100)
+  - `ids`: (string (uuid))[] (items 1..100)
   - `status`: `pending` \| `confirmed` \| `ready` \| `completed` \| `cancelled`
   - `cancelReason?`: string (len 0..500)
 - **Response 200** `data` [`BulkStatusResult`]:
-  - `updated`: string[]
-  - `failed`: { id: string; code: string; message: string }[]
+  - `updated`: (string (uuid))[]
+  - `failed`: { id: string (uuid); code: string; message: string }[]
 - **Errors:** `VALIDATION_ERROR`, `AUTH_REQUIRED`, `CSRF_INVALID`, `FORBIDDEN`, `RATE_LIMITED`, `INTERNAL_ERROR`
 
 ### `PATCH /api/admin/orders/:id/notes`
@@ -1184,11 +1184,11 @@ Per-order outcome: invalid transitions are reported in `failed`, not by failing 
 - **Auth:** Staff or Admin + CSRF
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_orders_notes`
-- **Path params:** `id`: string
+- **Path params:** `id`: string (uuid)
 - **Body** (application/json) [`OrderNotesBody`]:
   - `internalNotes`: string (len 0..2000)
 - **Response 200** `data` [`OrderAdmin`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `orderNumber`: string
   - `customerName`: string
   - `customerEmail`: string (email)
@@ -1198,18 +1198,18 @@ Per-order outcome: invalid transitions are reported in `failed`, not by failing 
   - `deliveryAddress?`: [AddressInput]
   - `deliveryZoneName?`: string
   - `addressNotes`: string
-  - `items`: { dishId: string; name: string; quantity: integer; unitPriceCents: integer (0..); lineTotalCents: integer (0..) }[]
+  - `items`: { dishId: string (uuid); name: string; quantity: integer; unitPriceCents: integer (0..); lineTotalCents: integer (0..) }[]
   - `subtotalCents`: integer (0..)
   - `deliveryFeeCents`: integer (0..)
   - `taxCents`: integer (0..)
   - `totalCents`: integer (0..)
   - `currency`: string
   - `status`: `pending` \| `confirmed` \| `ready` \| `completed` \| `cancelled`
-  - `statusHistory`: { status: `pending` \| `confirmed` \| `ready` \| `completed` \| `cancelled`; at: string (date-time); byUserId?: string; note?: string }[]
+  - `statusHistory`: { status: `pending` \| `confirmed` \| `ready` \| `completed` \| `cancelled`; at: string (date-time); byUserId?: string (uuid); note?: string }[]
   - `cancelReason?`: string
   - `createdAt`: string (date-time)
   - `updatedAt`: string (date-time)
-  - `userId?`: string
+  - `userId?`: string (uuid)
   - `internalNotes`: string
   - `source`: `web` \| `agent` \| `admin`
 - **Errors:** `VALIDATION_ERROR`, `AUTH_REQUIRED`, `CSRF_INVALID`, `FORBIDDEN`, `NOT_FOUND`, `RATE_LIMITED`, `INTERNAL_ERROR`
@@ -1225,7 +1225,7 @@ Read-only for staff so they can find a dish and mark it unavailable mid-service.
 - **Auth:** Staff or Admin
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_menu_list`
-- **Query:** `page?`: integer (1.., default 1); `limit?`: integer (1..100, default 20); `q?`: string (len 0..100); `sort?`: string (len 0..40); `category?`: string; `available?`: `true` \| `false`; `deleted?`: `true` \| `false`
+- **Query:** `page?`: integer (1.., default 1); `limit?`: integer (1..100, default 20); `q?`: string (len 0..100); `sort?`: string (len 0..40); `category?`: string (uuid); `available?`: `true` \| `false`; `deleted?`: `true` \| `false`
 - **Response 200** `data` [`AdminMenuPage`]:
   - `items`: [MenuItemAdmin][]
   - `page`: integer
@@ -1247,25 +1247,25 @@ Read-only for staff so they can find a dish and mark it unavailable mid-service.
   - `description?`: string (len 0..2000)
   - `priceCents`: integer (0..)
   - `compareAtPriceCents?`: integer (0..)
-  - `categoryId`: string
-  - `tagIds?`: string[] (items 0..30)
-  - `allergenIds?`: string[] (items 0..30)
+  - `categoryId`: string (uuid)
+  - `tagIds?`: (string (uuid))[] (items 0..30)
+  - `allergenIds?`: (string (uuid))[] (items 0..30)
   - `ingredients?`: (string (len 1..60))[] (items 0..60)
-  - `imageIds?`: string[] (items 0..10)
+  - `imageIds?`: (string (uuid))[] (items 0..10)
   - `badge?`: string (len 0..30)
   - `servesMin?`: integer (1..100)
   - `servesMax?`: integer (1..100)
   - `available?`: boolean
   - `featured?`: boolean
 - **Response 201** `data` [`MenuItemAdmin`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `slug`: string
   - `name`: string
   - `description`: string
   - `priceCents`: integer (0..)
   - `compareAtPriceCents?`: integer (0..)
   - `currency`: string
-  - `category`: { id: string; name: string; slug: string }
+  - `category`: { id: string (uuid); name: string; slug: string }
   - `tags`: [Tag][]
   - `allergens`: [Tag][]
   - `ingredients`: string[]
@@ -1292,7 +1292,7 @@ Declared before `/:id`.
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_menu_reorder`
 - **Body** (application/json) [`ReorderBody`]:
-  - `ids`: string[] (items 1..500)
+  - `ids`: (string (uuid))[] (items 1..500)
 - **Response 200** `data` [`MessageData`]:
   - `message`: string
 - **Errors:** `VALIDATION_ERROR`, `AUTH_REQUIRED`, `CSRF_INVALID`, `FORBIDDEN`, `RATE_LIMITED`, `INTERNAL_ERROR`
@@ -1304,16 +1304,16 @@ Declared before `/:id`.
 - **Auth:** Admin only
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_menu_get`
-- **Path params:** `id`: string
+- **Path params:** `id`: string (uuid)
 - **Response 200** `data` [`MenuItemAdmin`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `slug`: string
   - `name`: string
   - `description`: string
   - `priceCents`: integer (0..)
   - `compareAtPriceCents?`: integer (0..)
   - `currency`: string
-  - `category`: { id: string; name: string; slug: string }
+  - `category`: { id: string (uuid); name: string; slug: string }
   - `tags`: [Tag][]
   - `allergens`: [Tag][]
   - `ingredients`: string[]
@@ -1337,32 +1337,32 @@ Declared before `/:id`.
 - **Auth:** Admin only + CSRF
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_menu_update`
-- **Path params:** `id`: string
+- **Path params:** `id`: string (uuid)
 - **Body** (application/json) [`MenuPatchBody`]:
   - `slug?`: string (len 1..120)
   - `name?`: string (len 1..120)
   - `description?`: string (len 0..2000)
   - `priceCents?`: integer (0..)
   - `compareAtPriceCents?`: integer (0..) \| null
-  - `categoryId?`: string
-  - `tagIds?`: string[] (items 0..30)
-  - `allergenIds?`: string[] (items 0..30)
+  - `categoryId?`: string (uuid)
+  - `tagIds?`: (string (uuid))[] (items 0..30)
+  - `allergenIds?`: (string (uuid))[] (items 0..30)
   - `ingredients?`: (string (len 1..60))[] (items 0..60)
-  - `imageIds?`: string[] (items 0..10)
+  - `imageIds?`: (string (uuid))[] (items 0..10)
   - `badge?`: string (len 0..30) \| null
   - `servesMin?`: integer (1..100) \| null
   - `servesMax?`: integer (1..100) \| null
   - `available?`: boolean
   - `featured?`: boolean
 - **Response 200** `data` [`MenuItemAdmin`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `slug`: string
   - `name`: string
   - `description`: string
   - `priceCents`: integer (0..)
   - `compareAtPriceCents?`: integer (0..)
   - `currency`: string
-  - `category`: { id: string; name: string; slug: string }
+  - `category`: { id: string (uuid); name: string; slug: string }
   - `tags`: [Tag][]
   - `allergens`: [Tag][]
   - `ingredients`: string[]
@@ -1386,7 +1386,7 @@ Declared before `/:id`.
 - **Auth:** Admin only + CSRF
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_menu_delete`
-- **Path params:** `id`: string
+- **Path params:** `id`: string (uuid)
 - **Response 200** `data` [`MessageData`]:
   - `message`: string
 - **Errors:** `VALIDATION_ERROR`, `AUTH_REQUIRED`, `CSRF_INVALID`, `FORBIDDEN`, `NOT_FOUND`, `RATE_LIMITED`, `INTERNAL_ERROR`
@@ -1398,16 +1398,16 @@ Declared before `/:id`.
 - **Auth:** Admin only + CSRF
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_menu_restore`
-- **Path params:** `id`: string
+- **Path params:** `id`: string (uuid)
 - **Response 200** `data` [`MenuItemAdmin`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `slug`: string
   - `name`: string
   - `description`: string
   - `priceCents`: integer (0..)
   - `compareAtPriceCents?`: integer (0..)
   - `currency`: string
-  - `category`: { id: string; name: string; slug: string }
+  - `category`: { id: string (uuid); name: string; slug: string }
   - `tags`: [Tag][]
   - `allergens`: [Tag][]
   - `ingredients`: string[]
@@ -1433,18 +1433,18 @@ Staff may use this one write on the menu ("we ran out of X"); everything else on
 - **Auth:** Staff or Admin + CSRF
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_menu_availability`
-- **Path params:** `id`: string
+- **Path params:** `id`: string (uuid)
 - **Body** (application/json) [`AvailabilityBody`]:
   - `available`: boolean
 - **Response 200** `data` [`MenuItemAdmin`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `slug`: string
   - `name`: string
   - `description`: string
   - `priceCents`: integer (0..)
   - `compareAtPriceCents?`: integer (0..)
   - `currency`: string
-  - `category`: { id: string; name: string; slug: string }
+  - `category`: { id: string (uuid); name: string; slug: string }
   - `tags`: [Tag][]
   - `allergens`: [Tag][]
   - `ingredients`: string[]
@@ -1468,18 +1468,18 @@ Staff may use this one write on the menu ("we ran out of X"); everything else on
 - **Auth:** Admin only + CSRF
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_menu_featured`
-- **Path params:** `id`: string
+- **Path params:** `id`: string (uuid)
 - **Body** (application/json) [`FeaturedBody`]:
   - `featured`: boolean
 - **Response 200** `data` [`MenuItemAdmin`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `slug`: string
   - `name`: string
   - `description`: string
   - `priceCents`: integer (0..)
   - `compareAtPriceCents?`: integer (0..)
   - `currency`: string
-  - `category`: { id: string; name: string; slug: string }
+  - `category`: { id: string (uuid); name: string; slug: string }
   - `tags`: [Tag][]
   - `allergens`: [Tag][]
   - `ingredients`: string[]
@@ -1522,7 +1522,7 @@ Staff may use this one write on the menu ("we ran out of X"); everything else on
   - `description?`: string (len 0..2000)
   - `isActive?`: boolean
 - **Response 201** `data` [`CategoryAdmin`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `name`: string
   - `slug`: string
   - `description?`: string
@@ -1540,7 +1540,7 @@ Staff may use this one write on the menu ("we ran out of X"); everything else on
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_categories_reorder`
 - **Body** (application/json) [`ReorderBody`]:
-  - `ids`: string[] (items 1..500)
+  - `ids`: (string (uuid))[] (items 1..500)
 - **Response 200** `data` [`MessageData`]:
   - `message`: string
 - **Errors:** `VALIDATION_ERROR`, `AUTH_REQUIRED`, `CSRF_INVALID`, `FORBIDDEN`, `RATE_LIMITED`, `INTERNAL_ERROR`
@@ -1552,14 +1552,14 @@ Staff may use this one write on the menu ("we ran out of X"); everything else on
 - **Auth:** Admin only + CSRF
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_categories_update`
-- **Path params:** `id`: string
+- **Path params:** `id`: string (uuid)
 - **Body** (application/json) [`CategoryPatchBody`]:
   - `name?`: string (len 1..120)
   - `slug?`: string (len 1..120)
   - `description?`: string (len 0..2000)
   - `isActive?`: boolean
 - **Response 200** `data` [`CategoryAdmin`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `name`: string
   - `slug`: string
   - `description?`: string
@@ -1576,7 +1576,7 @@ Staff may use this one write on the menu ("we ran out of X"); everything else on
 - **Auth:** Admin only + CSRF
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_categories_delete`
-- **Path params:** `id`: string
+- **Path params:** `id`: string (uuid)
 - **Response 200** `data` [`MessageData`]:
   - `message`: string
 - **Errors:** `VALIDATION_ERROR`, `AUTH_REQUIRED`, `CSRF_INVALID`, `FORBIDDEN`, `NOT_FOUND`, `CATEGORY_IN_USE`, `RATE_LIMITED`, `INTERNAL_ERROR`
@@ -1605,7 +1605,7 @@ Staff may use this one write on the menu ("we ran out of X"); everything else on
   - `slug?`: string (len 1..120)
   - `kind`: `dietary` \| `allergen` \| `general`
 - **Response 201** `data` [`Tag`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `name`: string
   - `slug`: string
   - `kind`: `dietary` \| `allergen` \| `general`
@@ -1618,13 +1618,13 @@ Staff may use this one write on the menu ("we ran out of X"); everything else on
 - **Auth:** Admin only + CSRF
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_tags_update`
-- **Path params:** `id`: string
+- **Path params:** `id`: string (uuid)
 - **Body** (application/json) [`TagPatchBody`]:
   - `name?`: string (len 1..60)
   - `slug?`: string (len 1..120)
   - `kind?`: `dietary` \| `allergen` \| `general`
 - **Response 200** `data` [`Tag`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `name`: string
   - `slug`: string
   - `kind`: `dietary` \| `allergen` \| `general`
@@ -1637,7 +1637,7 @@ Staff may use this one write on the menu ("we ran out of X"); everything else on
 - **Auth:** Admin only + CSRF
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_tags_delete`
-- **Path params:** `id`: string
+- **Path params:** `id`: string (uuid)
 - **Response 200** `data` [`MessageData`]:
   - `message`: string
 - **Errors:** `VALIDATION_ERROR`, `AUTH_REQUIRED`, `CSRF_INVALID`, `FORBIDDEN`, `NOT_FOUND`, `RATE_LIMITED`, `INTERNAL_ERROR`
@@ -1657,7 +1657,7 @@ multipart/form-data. jpeg/png/webp, max 5 MB, magic-byte check, random storage k
   - `file`: string (binary)
   - `alt?`: string (len 0..200)
 - **Response 201** `data` [`Media`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `url`: string
   - `alt`: string
   - `width`: integer
@@ -1666,7 +1666,7 @@ multipart/form-data. jpeg/png/webp, max 5 MB, magic-byte check, random storage k
   - `variants`: { format: `avif` \| `webp` \| `jpeg` \| `png`; width: integer; url: string }[]
   - `mimeType`: string
   - `sizeBytes`: integer
-  - `uploadedBy`: string
+  - `uploadedBy`: string (uuid)
   - `createdAt`: string (date-time)
 - **Errors:** `UPLOAD_INVALID`, `VALIDATION_ERROR`, `AUTH_REQUIRED`, `CSRF_INVALID`, `FORBIDDEN`, `UPLOAD_TOO_LARGE`, `UNSUPPORTED_MEDIA_TYPE`, `RATE_LIMITED`, `INTERNAL_ERROR`
 
@@ -1693,11 +1693,11 @@ multipart/form-data. jpeg/png/webp, max 5 MB, magic-byte check, random storage k
 - **Auth:** Admin only + CSRF
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_media_update`
-- **Path params:** `id`: string
+- **Path params:** `id`: string (uuid)
 - **Body** (application/json) [`MediaPatchBody`]:
   - `alt`: string (len 0..200)
 - **Response 200** `data` [`Media`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `url`: string
   - `alt`: string
   - `width`: integer
@@ -1706,7 +1706,7 @@ multipart/form-data. jpeg/png/webp, max 5 MB, magic-byte check, random storage k
   - `variants`: { format: `avif` \| `webp` \| `jpeg` \| `png`; width: integer; url: string }[]
   - `mimeType`: string
   - `sizeBytes`: integer
-  - `uploadedBy`: string
+  - `uploadedBy`: string (uuid)
   - `createdAt`: string (date-time)
 - **Errors:** `VALIDATION_ERROR`, `AUTH_REQUIRED`, `CSRF_INVALID`, `FORBIDDEN`, `NOT_FOUND`, `RATE_LIMITED`, `INTERNAL_ERROR`
 
@@ -1717,7 +1717,7 @@ multipart/form-data. jpeg/png/webp, max 5 MB, magic-byte check, random storage k
 - **Auth:** Admin only + CSRF
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_media_delete`
-- **Path params:** `id`: string
+- **Path params:** `id`: string (uuid)
 - **Response 200** `data` [`MessageData`]:
   - `message`: string
 - **Errors:** `VALIDATION_ERROR`, `AUTH_REQUIRED`, `CSRF_INVALID`, `FORBIDDEN`, `NOT_FOUND`, `MEDIA_IN_USE`, `RATE_LIMITED`, `INTERNAL_ERROR`
@@ -1732,11 +1732,11 @@ multipart/form-data. jpeg/png/webp, max 5 MB, magic-byte check, random storage k
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_content_homeGet`
 - **Response 200** `data` [`HomeContentAdmin`]:
-  - `hero`: { eyebrow: string; headline: string; subheadline: string; imageMediaId: string \| null; primaryCta: { label: string; href: string } \| null; secondaryCta: { label: string; href: string } \| null }
+  - `hero`: { eyebrow: string; headline: string; subheadline: string; imageMediaId: string (uuid) \| null; primaryCta: { label: string; href: string } \| null; secondaryCta: { label: string; href: string } \| null }
   - `trustItems`: { icon: string; label: string }[]
   - `howItWorks`: { icon: string; title: string; body: string }[]
   - `whyUs`: { icon: string; title: string; body: string }[]
-  - `cateringBanner`: { active: boolean; title: string; body: string; imageMediaId: string \| null }
+  - `cateringBanner`: { active: boolean; title: string; body: string; imageMediaId: string (uuid) \| null }
   - `finalCta`: { title: string; body: string }
   - `updatedAt`: string (date-time) \| null
 - **Errors:** `AUTH_REQUIRED`, `FORBIDDEN`, `RATE_LIMITED`, `INTERNAL_ERROR`
@@ -1749,18 +1749,18 @@ multipart/form-data. jpeg/png/webp, max 5 MB, magic-byte check, random storage k
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_content_homePut`
 - **Body** (application/json) [`HomeContentBody`]:
-  - `hero`: { eyebrow: string (len 0..200); headline: string (len 0..200); subheadline: string (len 0..2000); imageMediaId: string \| null; primaryCta: { label: string (len 1..60); href: string (len 0..2048) } \| null; secondaryCta: { label: string (len 1..60); href: string (len 0..2048) } \| null }
+  - `hero`: { eyebrow: string (len 0..200); headline: string (len 0..200); subheadline: string (len 0..2000); imageMediaId: string (uuid) \| null; primaryCta: { label: string (len 1..60); href: string (len 0..2048) } \| null; secondaryCta: { label: string (len 1..60); href: string (len 0..2048) } \| null }
   - `trustItems`: { icon: string (len 0..40); label: string (len 1..200) }[] (items 0..8)
   - `howItWorks`: { icon: string (len 0..40); title: string (len 1..120); body: string (len 1..2000) }[] (items 0..6)
   - `whyUs`: { icon: string (len 0..40); title: string (len 1..120); body: string (len 1..2000) }[] (items 0..8)
-  - `cateringBanner`: { active: boolean; title: string (len 0..200); body: string (len 0..2000); imageMediaId: string \| null }
+  - `cateringBanner`: { active: boolean; title: string (len 0..200); body: string (len 0..2000); imageMediaId: string (uuid) \| null }
   - `finalCta`: { title: string (len 0..200); body: string (len 0..2000) }
 - **Response 200** `data` [`HomeContentAdmin`]:
-  - `hero`: { eyebrow: string; headline: string; subheadline: string; imageMediaId: string \| null; primaryCta: { label: string; href: string } \| null; secondaryCta: { label: string; href: string } \| null }
+  - `hero`: { eyebrow: string; headline: string; subheadline: string; imageMediaId: string (uuid) \| null; primaryCta: { label: string; href: string } \| null; secondaryCta: { label: string; href: string } \| null }
   - `trustItems`: { icon: string; label: string }[]
   - `howItWorks`: { icon: string; title: string; body: string }[]
   - `whyUs`: { icon: string; title: string; body: string }[]
-  - `cateringBanner`: { active: boolean; title: string; body: string; imageMediaId: string \| null }
+  - `cateringBanner`: { active: boolean; title: string; body: string; imageMediaId: string (uuid) \| null }
   - `finalCta`: { title: string; body: string }
   - `updatedAt`: string (date-time) \| null
 - **Errors:** `VALIDATION_ERROR`, `AUTH_REQUIRED`, `CSRF_INVALID`, `FORBIDDEN`, `RATE_LIMITED`, `INTERNAL_ERROR`
@@ -1788,15 +1788,15 @@ multipart/form-data. jpeg/png/webp, max 5 MB, magic-byte check, random storage k
   - `authorName`: string (len 1..120)
   - `authorDetail?`: string (len 0..200)
   - `rating?`: integer (1..5)
-  - `avatarMediaId?`: string \| null
+  - `avatarMediaId?`: string (uuid) \| null
   - `published?`: boolean
 - **Response 201** `data` [`TestimonialAdmin`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `quote`: string
   - `authorName`: string
   - `authorDetail?`: string
   - `rating?`: integer
-  - `avatarMediaId`: string \| null
+  - `avatarMediaId`: string (uuid) \| null
   - `published`: boolean
   - `sortOrder`: integer
 - **Errors:** `VALIDATION_ERROR`, `AUTH_REQUIRED`, `CSRF_INVALID`, `FORBIDDEN`, `CONFLICT`, `RATE_LIMITED`, `INTERNAL_ERROR`
@@ -1811,7 +1811,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_testimonials_reorder`
 - **Body** (application/json) [`ReorderBody`]:
-  - `ids`: string[] (items 1..500)
+  - `ids`: (string (uuid))[] (items 1..500)
 - **Response 200** `data` [`MessageData`]:
   - `message`: string
 - **Errors:** `BAD_REQUEST`, `VALIDATION_ERROR`, `AUTH_REQUIRED`, `CSRF_INVALID`, `FORBIDDEN`, `RATE_LIMITED`, `INTERNAL_ERROR`
@@ -1823,21 +1823,21 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 - **Auth:** Admin only + CSRF
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_testimonials_update`
-- **Path params:** `id`: string
+- **Path params:** `id`: string (uuid)
 - **Body** (application/json) [`TestimonialPatchBody`]:
   - `quote?`: string (len 1..2000)
   - `authorName?`: string (len 1..120)
   - `authorDetail?`: string (len 0..200)
   - `rating?`: integer (1..5) \| null
-  - `avatarMediaId?`: string \| null
+  - `avatarMediaId?`: string (uuid) \| null
   - `published?`: boolean
 - **Response 200** `data` [`TestimonialAdmin`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `quote`: string
   - `authorName`: string
   - `authorDetail?`: string
   - `rating?`: integer
-  - `avatarMediaId`: string \| null
+  - `avatarMediaId`: string (uuid) \| null
   - `published`: boolean
   - `sortOrder`: integer
 - **Errors:** `VALIDATION_ERROR`, `AUTH_REQUIRED`, `CSRF_INVALID`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `RATE_LIMITED`, `INTERNAL_ERROR`
@@ -1849,7 +1849,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 - **Auth:** Admin only + CSRF
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_testimonials_delete`
-- **Path params:** `id`: string
+- **Path params:** `id`: string (uuid)
 - **Response 200** `data` [`MessageData`]:
   - `message`: string
 - **Errors:** `VALIDATION_ERROR`, `AUTH_REQUIRED`, `CSRF_INVALID`, `FORBIDDEN`, `NOT_FOUND`, `RATE_LIMITED`, `INTERNAL_ERROR`
@@ -1877,7 +1877,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
   - `answer`: string (len 1..20000)
   - `published?`: boolean
 - **Response 201** `data` [`FaqAdmin`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `question`: string
   - `answer`: string
   - `published`: boolean
@@ -1894,7 +1894,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_faqs_reorder`
 - **Body** (application/json) [`ReorderBody`]:
-  - `ids`: string[] (items 1..500)
+  - `ids`: (string (uuid))[] (items 1..500)
 - **Response 200** `data` [`MessageData`]:
   - `message`: string
 - **Errors:** `BAD_REQUEST`, `VALIDATION_ERROR`, `AUTH_REQUIRED`, `CSRF_INVALID`, `FORBIDDEN`, `RATE_LIMITED`, `INTERNAL_ERROR`
@@ -1906,13 +1906,13 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 - **Auth:** Admin only + CSRF
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_faqs_update`
-- **Path params:** `id`: string
+- **Path params:** `id`: string (uuid)
 - **Body** (application/json) [`FaqPatchBody`]:
   - `question?`: string (len 1..200)
   - `answer?`: string (len 1..20000)
   - `published?`: boolean
 - **Response 200** `data` [`FaqAdmin`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `question`: string
   - `answer`: string
   - `published`: boolean
@@ -1926,7 +1926,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 - **Auth:** Admin only + CSRF
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_faqs_delete`
-- **Path params:** `id`: string
+- **Path params:** `id`: string (uuid)
 - **Response 200** `data` [`MessageData`]:
   - `message`: string
 - **Errors:** `VALIDATION_ERROR`, `AUTH_REQUIRED`, `CSRF_INVALID`, `FORBIDDEN`, `NOT_FOUND`, `RATE_LIMITED`, `INTERNAL_ERROR`
@@ -1954,15 +1954,15 @@ Declared before `/:id` so "reorder" is never parsed as an id.
   - `slug?`: string (len 1..120)
   - `summary`: string (len 1..2000)
   - `body?`: string (len 0..20000)
-  - `imageMediaId?`: string \| null
+  - `imageMediaId?`: string (uuid) \| null
   - `published?`: boolean
 - **Response 201** `data` [`ServiceAdmin`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `slug`: string
   - `title`: string
   - `summary`: string
   - `body`: string
-  - `imageMediaId`: string \| null
+  - `imageMediaId`: string (uuid) \| null
   - `published`: boolean
   - `sortOrder`: integer
 - **Errors:** `VALIDATION_ERROR`, `AUTH_REQUIRED`, `CSRF_INVALID`, `FORBIDDEN`, `CONFLICT`, `RATE_LIMITED`, `INTERNAL_ERROR`
@@ -1977,7 +1977,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_services_reorder`
 - **Body** (application/json) [`ReorderBody`]:
-  - `ids`: string[] (items 1..500)
+  - `ids`: (string (uuid))[] (items 1..500)
 - **Response 200** `data` [`MessageData`]:
   - `message`: string
 - **Errors:** `BAD_REQUEST`, `VALIDATION_ERROR`, `AUTH_REQUIRED`, `CSRF_INVALID`, `FORBIDDEN`, `RATE_LIMITED`, `INTERNAL_ERROR`
@@ -1989,21 +1989,21 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 - **Auth:** Admin only + CSRF
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_services_update`
-- **Path params:** `id`: string
+- **Path params:** `id`: string (uuid)
 - **Body** (application/json) [`ServicePatchBody`]:
   - `title?`: string (len 1..120)
   - `slug?`: string (len 1..120)
   - `summary?`: string (len 1..2000)
   - `body?`: string (len 0..20000)
-  - `imageMediaId?`: string \| null
+  - `imageMediaId?`: string (uuid) \| null
   - `published?`: boolean
 - **Response 200** `data` [`ServiceAdmin`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `slug`: string
   - `title`: string
   - `summary`: string
   - `body`: string
-  - `imageMediaId`: string \| null
+  - `imageMediaId`: string (uuid) \| null
   - `published`: boolean
   - `sortOrder`: integer
 - **Errors:** `VALIDATION_ERROR`, `AUTH_REQUIRED`, `CSRF_INVALID`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `RATE_LIMITED`, `INTERNAL_ERROR`
@@ -2015,7 +2015,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 - **Auth:** Admin only + CSRF
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_services_delete`
-- **Path params:** `id`: string
+- **Path params:** `id`: string (uuid)
 - **Response 200** `data` [`MessageData`]:
   - `message`: string
 - **Errors:** `VALIDATION_ERROR`, `AUTH_REQUIRED`, `CSRF_INVALID`, `FORBIDDEN`, `NOT_FOUND`, `RATE_LIMITED`, `INTERNAL_ERROR`
@@ -2045,9 +2045,9 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 - **Auth:** Staff or Admin
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_catering_get`
-- **Path params:** `id`: string
+- **Path params:** `id`: string (uuid)
 - **Response 200** `data` [`CateringRequest`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `name`: string
   - `phone`: string
   - `email`: string (email)
@@ -2060,7 +2060,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
   - `status`: `new` \| `contacted` \| `quoted` \| `booked` \| `declined`
   - `quotedAmountCents?`: integer (0..)
   - `adminNotes`: string
-  - `replies`: { id: string; body: string; sentAt: string (date-time); byUserId: string }[]
+  - `replies`: { id: string (uuid); body: string; sentAt: string (date-time); byUserId: string (uuid) }[]
   - `createdAt`: string (date-time)
   - `updatedAt`: string (date-time)
 - **Errors:** `VALIDATION_ERROR`, `AUTH_REQUIRED`, `FORBIDDEN`, `NOT_FOUND`, `RATE_LIMITED`, `INTERNAL_ERROR`
@@ -2072,13 +2072,13 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 - **Auth:** Staff or Admin + CSRF
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_catering_update`
-- **Path params:** `id`: string
+- **Path params:** `id`: string (uuid)
 - **Body** (application/json) [`CateringPatchBody`]:
   - `status?`: `new` \| `contacted` \| `quoted` \| `booked` \| `declined`
   - `quotedAmountCents?`: integer (0..) \| null
   - `adminNotes?`: string (len 0..2000)
 - **Response 200** `data` [`CateringRequest`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `name`: string
   - `phone`: string
   - `email`: string (email)
@@ -2091,7 +2091,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
   - `status`: `new` \| `contacted` \| `quoted` \| `booked` \| `declined`
   - `quotedAmountCents?`: integer (0..)
   - `adminNotes`: string
-  - `replies`: { id: string; body: string; sentAt: string (date-time); byUserId: string }[]
+  - `replies`: { id: string (uuid); body: string; sentAt: string (date-time); byUserId: string (uuid) }[]
   - `createdAt`: string (date-time)
   - `updatedAt`: string (date-time)
 - **Errors:** `VALIDATION_ERROR`, `AUTH_REQUIRED`, `CSRF_INVALID`, `FORBIDDEN`, `NOT_FOUND`, `RATE_LIMITED`, `INTERNAL_ERROR`
@@ -2103,12 +2103,12 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 - **Auth:** Staff or Admin + CSRF
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_catering_reply`
-- **Path params:** `id`: string
+- **Path params:** `id`: string (uuid)
 - **Body** (application/json) [`ReplyBody`]:
   - `body`: string (len 1..2000)
   - `subject?`: string (len 0..150)
 - **Response 201** `data` [`CateringRequest`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `name`: string
   - `phone`: string
   - `email`: string (email)
@@ -2121,7 +2121,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
   - `status`: `new` \| `contacted` \| `quoted` \| `booked` \| `declined`
   - `quotedAmountCents?`: integer (0..)
   - `adminNotes`: string
-  - `replies`: { id: string; body: string; sentAt: string (date-time); byUserId: string }[]
+  - `replies`: { id: string (uuid); body: string; sentAt: string (date-time); byUserId: string (uuid) }[]
   - `createdAt`: string (date-time)
   - `updatedAt`: string (date-time)
 - **Errors:** `VALIDATION_ERROR`, `AUTH_REQUIRED`, `CSRF_INVALID`, `FORBIDDEN`, `NOT_FOUND`, `RATE_LIMITED`, `INTERNAL_ERROR`
@@ -2151,16 +2151,16 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 - **Auth:** Staff or Admin
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_contact_get`
-- **Path params:** `id`: string
+- **Path params:** `id`: string (uuid)
 - **Response 200** `data` [`ContactMessage`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `name`: string
   - `email`: string (email)
   - `phone?`: string
   - `message`: string
   - `status`: `new` \| `read` \| `replied` \| `archived`
   - `readAt?`: string (date-time)
-  - `replies`: { id: string; body: string; sentAt: string (date-time); byUserId: string }[]
+  - `replies`: { id: string (uuid); body: string; sentAt: string (date-time); byUserId: string (uuid) }[]
   - `createdAt`: string (date-time)
 - **Errors:** `VALIDATION_ERROR`, `AUTH_REQUIRED`, `FORBIDDEN`, `NOT_FOUND`, `RATE_LIMITED`, `INTERNAL_ERROR`
 
@@ -2171,18 +2171,18 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 - **Auth:** Staff or Admin + CSRF
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_contact_update`
-- **Path params:** `id`: string
+- **Path params:** `id`: string (uuid)
 - **Body** (application/json) [`ContactPatchBody`]:
   - `status`: `new` \| `read` \| `replied` \| `archived`
 - **Response 200** `data` [`ContactMessage`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `name`: string
   - `email`: string (email)
   - `phone?`: string
   - `message`: string
   - `status`: `new` \| `read` \| `replied` \| `archived`
   - `readAt?`: string (date-time)
-  - `replies`: { id: string; body: string; sentAt: string (date-time); byUserId: string }[]
+  - `replies`: { id: string (uuid); body: string; sentAt: string (date-time); byUserId: string (uuid) }[]
   - `createdAt`: string (date-time)
 - **Errors:** `VALIDATION_ERROR`, `AUTH_REQUIRED`, `CSRF_INVALID`, `FORBIDDEN`, `NOT_FOUND`, `RATE_LIMITED`, `INTERNAL_ERROR`
 
@@ -2193,19 +2193,19 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 - **Auth:** Staff or Admin + CSRF
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_contact_reply`
-- **Path params:** `id`: string
+- **Path params:** `id`: string (uuid)
 - **Body** (application/json) [`ReplyBody`]:
   - `body`: string (len 1..2000)
   - `subject?`: string (len 0..150)
 - **Response 201** `data` [`ContactMessage`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `name`: string
   - `email`: string (email)
   - `phone?`: string
   - `message`: string
   - `status`: `new` \| `read` \| `replied` \| `archived`
   - `readAt?`: string (date-time)
-  - `replies`: { id: string; body: string; sentAt: string (date-time); byUserId: string }[]
+  - `replies`: { id: string (uuid); body: string; sentAt: string (date-time); byUserId: string (uuid) }[]
   - `createdAt`: string (date-time)
 - **Errors:** `VALIDATION_ERROR`, `AUTH_REQUIRED`, `CSRF_INVALID`, `FORBIDDEN`, `NOT_FOUND`, `RATE_LIMITED`, `INTERNAL_ERROR`
 
@@ -2271,7 +2271,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
   - `email`: string (email, len 0..254)
   - `role?`: `staff` \| `admin`
 - **Response 201** `data` [`AdminUser`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `email`: string (email)
   - `name`: string
   - `phone?`: string
@@ -2293,13 +2293,13 @@ Bumps tokenVersion when role or isActive changes.
 - **Auth:** Admin only + CSRF
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_users_update`
-- **Path params:** `id`: string
+- **Path params:** `id`: string (uuid)
 - **Body** (application/json) [`UserPatchBody`]:
   - `role?`: `customer` \| `staff` \| `admin`
   - `isActive?`: boolean
   - `isVip?`: boolean
 - **Response 200** `data` [`AdminUser`]:
-  - `id`: string
+  - `id`: string (uuid)
   - `email`: string (email)
   - `name`: string
   - `phone?`: string
@@ -2323,7 +2323,7 @@ Bumps tokenVersion when role or isActive changes.
 - **operationId:** `admin_settings_get`
 - **Response 200** `data` [`AdminSettings`]:
   - `businessName`: string
-  - `logoMediaId`: string \| null
+  - `logoMediaId`: string (uuid) \| null
   - `currency`: string
   - `locale`: string
   - `timezone`: string
@@ -2341,7 +2341,7 @@ Bumps tokenVersion when role or isActive changes.
   - `ordersOpen`: boolean
   - `closedMessage`: string
   - `announcementBanner`: { text: string; active: boolean; tone: `info` \| `success` \| `warning` }
-  - `seo`: { defaultTitle: string; defaultDescription: string; ogImageMediaId: string \| null }
+  - `seo`: { defaultTitle: string; defaultDescription: string; ogImageMediaId: string (uuid) \| null }
   - `updatedAt`: string (date-time)
 - **Errors:** `AUTH_REQUIRED`, `FORBIDDEN`, `RATE_LIMITED`, `INTERNAL_ERROR`
 
@@ -2354,7 +2354,7 @@ Bumps tokenVersion when role or isActive changes.
 - **operationId:** `admin_settings_patch`
 - **Body** (application/json) [`SettingsPatchBody`]:
   - `businessName?`: string (len 1..120)
-  - `logoMediaId?`: string \| null
+  - `logoMediaId?`: string (uuid) \| null
   - `currency?`: string
   - `locale?`: string (len 2..20)
   - `timezone?`: string
@@ -2372,10 +2372,10 @@ Bumps tokenVersion when role or isActive changes.
   - `ordersOpen?`: boolean
   - `closedMessage?`: string (len 0..2000)
   - `announcementBanner?`: { text: string (len 0..200); active: boolean; tone: `info` \| `success` \| `warning` }
-  - `seo?`: { defaultTitle: string (len 0..70); defaultDescription: string (len 0..320); ogImageMediaId?: string \| null }
+  - `seo?`: { defaultTitle: string (len 0..70); defaultDescription: string (len 0..320); ogImageMediaId?: string (uuid) \| null }
 - **Response 200** `data` [`AdminSettings`]:
   - `businessName`: string
-  - `logoMediaId`: string \| null
+  - `logoMediaId`: string (uuid) \| null
   - `currency`: string
   - `locale`: string
   - `timezone`: string
@@ -2393,7 +2393,7 @@ Bumps tokenVersion when role or isActive changes.
   - `ordersOpen`: boolean
   - `closedMessage`: string
   - `announcementBanner`: { text: string; active: boolean; tone: `info` \| `success` \| `warning` }
-  - `seo`: { defaultTitle: string; defaultDescription: string; ogImageMediaId: string \| null }
+  - `seo`: { defaultTitle: string; defaultDescription: string; ogImageMediaId: string (uuid) \| null }
   - `updatedAt`: string (date-time)
 - **Errors:** `VALIDATION_ERROR`, `AUTH_REQUIRED`, `CSRF_INVALID`, `FORBIDDEN`, `RATE_LIMITED`, `INTERNAL_ERROR`
 
@@ -2406,7 +2406,7 @@ Bumps tokenVersion when role or isActive changes.
 - **Auth:** Admin only
 - **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_audit`
-- **Query:** `page?`: integer (1.., default 1); `limit?`: integer (1..100, default 20); `q?`: string (len 0..100); `sort?`: string (len 0..40); `actor?`: string; `action?`: string (len 0..80); `entityType?`: string (len 0..60); `from?`: string (date); `to?`: string (date)
+- **Query:** `page?`: integer (1.., default 1); `limit?`: integer (1..100, default 20); `q?`: string (len 0..100); `sort?`: string (len 0..40); `actor?`: string (uuid); `action?`: string (len 0..80); `entityType?`: string (len 0..60); `from?`: string (date); `to?`: string (date)
 - **Response 200** `data` [`AuditPage`]:
   - `items`: [AuditEntry][]
   - `page`: integer

@@ -107,6 +107,10 @@ describe('orders', () => {
     expect(o).toMatchObject({ status: 'pending', source: 'web', subtotalCents: 2133, taxCents: 176, totalCents: 2309 });
     expect(await db.select().from(t.orderItems).where(eq(t.orderItems.orderId, o.id))).toHaveLength(2);
   });
+  it('an order number can never change after the order exists', async () => {
+    const o = await createOrder();
+    expect(await codeOf(db.update(t.orders).set({ orderNumber: 'GL-999999' }).where(eq(t.orders.id, o.id)))).toBe(RESTRICT);
+  });
   it('order numbers and idempotency keys are unique', async () => {
     const o = await createOrder({ idempotencyKey: 'k1' });
     expect(await codeOf(createOrder({ orderNumber: o.orderNumber }))).toBe(UNIQUE);

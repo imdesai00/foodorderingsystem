@@ -2061,10 +2061,11 @@
             "name": "addressId",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -2221,10 +2222,11 @@
             "name": "addressId",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -4006,10 +4008,11 @@
             "name": "orderId",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -4158,10 +4161,11 @@
             "name": "orderId",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -4336,10 +4340,11 @@
             "name": "orderId",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -6365,10 +6370,11 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -6518,10 +6524,11 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -6831,10 +6838,11 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -7033,10 +7041,11 @@
             "name": "category",
             "in": "query",
             "required": false,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           },
           {
@@ -7491,10 +7500,11 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -7641,10 +7651,11 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -7817,10 +7828,11 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -7969,10 +7981,11 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -8138,10 +8151,11 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -8300,10 +8314,11 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -8851,10 +8866,11 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -9027,10 +9043,11 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -9481,10 +9498,11 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -9657,10 +9675,11 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -10129,10 +10148,11 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -10289,10 +10309,11 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -11086,10 +11107,11 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -11262,10 +11284,11 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -11804,10 +11827,11 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -11980,10 +12004,11 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -12522,10 +12547,11 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -12698,10 +12724,11 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -13032,10 +13059,11 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -13182,10 +13210,11 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -13344,10 +13373,11 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -13688,10 +13718,11 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -13838,10 +13869,11 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -14000,10 +14032,11 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -14841,10 +14874,11 @@
             "name": "id",
             "in": "path",
             "required": true,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           }
         ],
@@ -15297,10 +15331,11 @@
             "name": "actor",
             "in": "query",
             "required": false,
-            "description": "MongoDB ObjectId (24 hex chars)",
+            "description": "UUID of the entity (opaque to clients)",
             "schema": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           },
           {
@@ -15459,8 +15494,9 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           }
         },
         "required": [
@@ -15518,8 +15554,9 @@
             "type": "array",
             "items": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$",
-              "description": "MongoDB ObjectId (24 hex chars)"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "UUID of the entity (opaque to clients)"
             }
           }
         },
@@ -15533,8 +15570,9 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           },
           "url": {
             "type": "string"
@@ -15597,8 +15635,9 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           },
           "url": {
             "type": "string"
@@ -15652,8 +15691,9 @@
           },
           "uploadedBy": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           },
           "createdAt": {
             "type": "string",
@@ -15681,8 +15721,9 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           },
           "name": {
             "type": "string"
@@ -15714,8 +15755,9 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           },
           "name": {
             "type": "string"
@@ -15764,8 +15806,9 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           },
           "name": {
             "type": "string"
@@ -15795,8 +15838,9 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           },
           "slug": {
             "type": "string"
@@ -15826,8 +15870,9 @@
             "properties": {
               "id": {
                 "type": "string",
-                "pattern": "^[a-f0-9]{24}$",
-                "description": "MongoDB ObjectId (24 hex chars)"
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "UUID of the entity (opaque to clients)"
               },
               "name": {
                 "type": "string"
@@ -15905,8 +15950,9 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           },
           "slug": {
             "type": "string"
@@ -15936,8 +15982,9 @@
             "properties": {
               "id": {
                 "type": "string",
-                "pattern": "^[a-f0-9]{24}$",
-                "description": "MongoDB ObjectId (24 hex chars)"
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "UUID of the entity (opaque to clients)"
               },
               "name": {
                 "type": "string"
@@ -16323,8 +16370,9 @@
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^[a-f0-9]{24}$",
-                "description": "MongoDB ObjectId (24 hex chars)"
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "UUID of the entity (opaque to clients)"
               },
               {
                 "type": "null"
@@ -16538,8 +16586,9 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "pattern": "^[a-f0-9]{24}$",
-                    "description": "MongoDB ObjectId (24 hex chars)"
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "UUID of the entity (opaque to clients)"
                   },
                   {
                     "type": "null"
@@ -16813,8 +16862,9 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "pattern": "^[a-f0-9]{24}$",
-                    "description": "MongoDB ObjectId (24 hex chars)"
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "UUID of the entity (opaque to clients)"
                   },
                   {
                     "type": "null"
@@ -16962,8 +17012,9 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "pattern": "^[a-f0-9]{24}$",
-                    "description": "MongoDB ObjectId (24 hex chars)"
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "UUID of the entity (opaque to clients)"
                   },
                   {
                     "type": "null"
@@ -17024,8 +17075,9 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           },
           "quote": {
             "type": "string"
@@ -17063,8 +17115,9 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           },
           "quote": {
             "type": "string"
@@ -17082,8 +17135,9 @@
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^[a-f0-9]{24}$",
-                "description": "MongoDB ObjectId (24 hex chars)"
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "UUID of the entity (opaque to clients)"
               },
               {
                 "type": "null"
@@ -17112,8 +17166,9 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           },
           "question": {
             "type": "string"
@@ -17135,8 +17190,9 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           },
           "question": {
             "type": "string"
@@ -17166,8 +17222,9 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           },
           "slug": {
             "type": "string"
@@ -17203,8 +17260,9 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           },
           "slug": {
             "type": "string"
@@ -17245,8 +17303,9 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           },
           "slug": {
             "type": "string"
@@ -17264,8 +17323,9 @@
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^[a-f0-9]{24}$",
-                "description": "MongoDB ObjectId (24 hex chars)"
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "UUID of the entity (opaque to clients)"
               },
               {
                 "type": "null"
@@ -17315,8 +17375,9 @@
           },
           "id": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           },
           "label": {
             "type": "string"
@@ -17339,8 +17400,9 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           },
           "email": {
             "format": "email",
@@ -17439,8 +17501,9 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           },
           "email": {
             "format": "email",
@@ -17609,8 +17672,9 @@
         "properties": {
           "dishId": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           },
           "quantity": {
             "type": "integer"
@@ -17747,8 +17811,9 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           },
           "orderNumber": {
             "type": "string"
@@ -17812,8 +17877,9 @@
               "properties": {
                 "dishId": {
                   "type": "string",
-                  "pattern": "^[a-f0-9]{24}$",
-                  "description": "MongoDB ObjectId (24 hex chars)"
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "description": "UUID of the entity (opaque to clients)"
                 },
                 "name": {
                   "type": "string"
@@ -17898,8 +17964,9 @@
                 },
                 "byUserId": {
                   "type": "string",
-                  "pattern": "^[a-f0-9]{24}$",
-                  "description": "MongoDB ObjectId (24 hex chars)"
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "description": "UUID of the entity (opaque to clients)"
                 },
                 "note": {
                   "type": "string"
@@ -17952,8 +18019,9 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           },
           "orderNumber": {
             "type": "string"
@@ -18017,8 +18085,9 @@
               "properties": {
                 "dishId": {
                   "type": "string",
-                  "pattern": "^[a-f0-9]{24}$",
-                  "description": "MongoDB ObjectId (24 hex chars)"
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "description": "UUID of the entity (opaque to clients)"
                 },
                 "name": {
                   "type": "string"
@@ -18103,8 +18172,9 @@
                 },
                 "byUserId": {
                   "type": "string",
-                  "pattern": "^[a-f0-9]{24}$",
-                  "description": "MongoDB ObjectId (24 hex chars)"
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "description": "UUID of the entity (opaque to clients)"
                 },
                 "note": {
                   "type": "string"
@@ -18132,8 +18202,9 @@
           },
           "userId": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           },
           "internalNotes": {
             "type": "string"
@@ -18201,8 +18272,9 @@
               "properties": {
                 "dishId": {
                   "type": "string",
-                  "pattern": "^[a-f0-9]{24}$",
-                  "description": "MongoDB ObjectId (24 hex chars)"
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "description": "UUID of the entity (opaque to clients)"
                 },
                 "quantity": {
                   "type": "integer"
@@ -18222,8 +18294,9 @@
               "properties": {
                 "dishId": {
                   "type": "string",
-                  "pattern": "^[a-f0-9]{24}$",
-                  "description": "MongoDB ObjectId (24 hex chars)"
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "description": "UUID of the entity (opaque to clients)"
                 },
                 "name": {
                   "type": "string"
@@ -18261,8 +18334,9 @@
               "properties": {
                 "dishId": {
                   "type": "string",
-                  "pattern": "^[a-f0-9]{24}$",
-                  "description": "MongoDB ObjectId (24 hex chars)"
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "description": "UUID of the entity (opaque to clients)"
                 },
                 "quantity": {
                   "type": "integer"
@@ -18330,8 +18404,9 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           },
           "name": {
             "type": "string"
@@ -18390,8 +18465,9 @@
               "properties": {
                 "id": {
                   "type": "string",
-                  "pattern": "^[a-f0-9]{24}$",
-                  "description": "MongoDB ObjectId (24 hex chars)"
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "description": "UUID of the entity (opaque to clients)"
                 },
                 "body": {
                   "type": "string"
@@ -18403,8 +18479,9 @@
                 },
                 "byUserId": {
                   "type": "string",
-                  "pattern": "^[a-f0-9]{24}$",
-                  "description": "MongoDB ObjectId (24 hex chars)"
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "description": "UUID of the entity (opaque to clients)"
                 }
               },
               "required": [
@@ -18449,8 +18526,9 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           },
           "name": {
             "type": "string"
@@ -18486,8 +18564,9 @@
               "properties": {
                 "id": {
                   "type": "string",
-                  "pattern": "^[a-f0-9]{24}$",
-                  "description": "MongoDB ObjectId (24 hex chars)"
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "description": "UUID of the entity (opaque to clients)"
                 },
                 "body": {
                   "type": "string"
@@ -18499,8 +18578,9 @@
                 },
                 "byUserId": {
                   "type": "string",
-                  "pattern": "^[a-f0-9]{24}$",
-                  "description": "MongoDB ObjectId (24 hex chars)"
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "description": "UUID of the entity (opaque to clients)"
                 }
               },
               "required": [
@@ -18550,8 +18630,9 @@
           },
           "userId": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           },
           "name": {
             "type": "string"
@@ -18858,8 +18939,9 @@
               "properties": {
                 "dishId": {
                   "type": "string",
-                  "pattern": "^[a-f0-9]{24}$",
-                  "description": "MongoDB ObjectId (24 hex chars)"
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "description": "UUID of the entity (opaque to clients)"
                 },
                 "name": {
                   "type": "string"
@@ -18920,8 +19002,9 @@
               "properties": {
                 "id": {
                   "type": "string",
-                  "pattern": "^[a-f0-9]{24}$",
-                  "description": "MongoDB ObjectId (24 hex chars)"
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "description": "UUID of the entity (opaque to clients)"
                 },
                 "orderNumber": {
                   "type": "string"
@@ -18991,8 +19074,9 @@
               "properties": {
                 "id": {
                   "type": "string",
-                  "pattern": "^[a-f0-9]{24}$",
-                  "description": "MongoDB ObjectId (24 hex chars)"
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "description": "UUID of the entity (opaque to clients)"
                 },
                 "name": {
                   "type": "string"
@@ -19099,13 +19183,15 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           },
           "actorId": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           },
           "actorEmail": {
             "format": "email",
@@ -19501,8 +19587,9 @@
         "properties": {
           "addressId": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           }
         },
         "required": [
@@ -19609,8 +19696,9 @@
               "properties": {
                 "dishId": {
                   "type": "string",
-                  "pattern": "^[a-f0-9]{24}$",
-                  "description": "MongoDB ObjectId (24 hex chars)"
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "description": "UUID of the entity (opaque to clients)"
                 },
                 "quantity": {
                   "type": "integer",
@@ -19726,8 +19814,9 @@
               "properties": {
                 "dishId": {
                   "type": "string",
-                  "pattern": "^[a-f0-9]{24}$",
-                  "description": "MongoDB ObjectId (24 hex chars)"
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "description": "UUID of the entity (opaque to clients)"
                 },
                 "quantity": {
                   "type": "integer",
@@ -19825,8 +19914,9 @@
               "properties": {
                 "dishId": {
                   "type": "string",
-                  "pattern": "^[a-f0-9]{24}$",
-                  "description": "MongoDB ObjectId (24 hex chars)"
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "description": "UUID of the entity (opaque to clients)"
                 },
                 "quantity": {
                   "type": "integer",
@@ -19842,8 +19932,9 @@
           },
           "userId": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           },
           "internalNotes": {
             "type": "string",
@@ -19901,8 +19992,9 @@
         "properties": {
           "orderId": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           }
         },
         "required": [
@@ -20283,8 +20375,9 @@
             "type": "array",
             "items": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$",
-              "description": "MongoDB ObjectId (24 hex chars)"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "UUID of the entity (opaque to clients)"
             }
           },
           "status": {
@@ -20314,8 +20407,9 @@
             "type": "array",
             "items": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$",
-              "description": "MongoDB ObjectId (24 hex chars)"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "UUID of the entity (opaque to clients)"
             }
           },
           "failed": {
@@ -20325,8 +20419,9 @@
               "properties": {
                 "id": {
                   "type": "string",
-                  "pattern": "^[a-f0-9]{24}$",
-                  "description": "MongoDB ObjectId (24 hex chars)"
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "description": "UUID of the entity (opaque to clients)"
                 },
                 "code": {
                   "type": "string"
@@ -20393,16 +20488,18 @@
           },
           "categoryId": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           },
           "tagIds": {
             "maxItems": 30,
             "type": "array",
             "items": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$",
-              "description": "MongoDB ObjectId (24 hex chars)"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "UUID of the entity (opaque to clients)"
             }
           },
           "allergenIds": {
@@ -20410,8 +20507,9 @@
             "type": "array",
             "items": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$",
-              "description": "MongoDB ObjectId (24 hex chars)"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "UUID of the entity (opaque to clients)"
             }
           },
           "ingredients": {
@@ -20428,8 +20526,9 @@
             "type": "array",
             "items": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$",
-              "description": "MongoDB ObjectId (24 hex chars)"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "UUID of the entity (opaque to clients)"
             }
           },
           "badge": {
@@ -20497,16 +20596,18 @@
           },
           "categoryId": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           },
           "tagIds": {
             "maxItems": 30,
             "type": "array",
             "items": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$",
-              "description": "MongoDB ObjectId (24 hex chars)"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "UUID of the entity (opaque to clients)"
             }
           },
           "allergenIds": {
@@ -20514,8 +20615,9 @@
             "type": "array",
             "items": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$",
-              "description": "MongoDB ObjectId (24 hex chars)"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "UUID of the entity (opaque to clients)"
             }
           },
           "ingredients": {
@@ -20532,8 +20634,9 @@
             "type": "array",
             "items": {
               "type": "string",
-              "pattern": "^[a-f0-9]{24}$",
-              "description": "MongoDB ObjectId (24 hex chars)"
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "UUID of the entity (opaque to clients)"
             }
           },
           "badge": {
@@ -20604,8 +20707,9 @@
           },
           "category": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           },
           "available": {
             "type": "string",
@@ -20830,8 +20934,9 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "pattern": "^[a-f0-9]{24}$",
-                    "description": "MongoDB ObjectId (24 hex chars)"
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "UUID of the entity (opaque to clients)"
                   },
                   {
                     "type": "null"
@@ -20999,8 +21104,9 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "pattern": "^[a-f0-9]{24}$",
-                    "description": "MongoDB ObjectId (24 hex chars)"
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "UUID of the entity (opaque to clients)"
                   },
                   {
                     "type": "null"
@@ -21069,8 +21175,9 @@
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^[a-f0-9]{24}$",
-                "description": "MongoDB ObjectId (24 hex chars)"
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "UUID of the entity (opaque to clients)"
               },
               {
                 "type": "null"
@@ -21119,8 +21226,9 @@
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^[a-f0-9]{24}$",
-                "description": "MongoDB ObjectId (24 hex chars)"
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "UUID of the entity (opaque to clients)"
               },
               {
                 "type": "null"
@@ -21199,8 +21307,9 @@
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^[a-f0-9]{24}$",
-                "description": "MongoDB ObjectId (24 hex chars)"
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "UUID of the entity (opaque to clients)"
               },
               {
                 "type": "null"
@@ -21243,8 +21352,9 @@
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^[a-f0-9]{24}$",
-                "description": "MongoDB ObjectId (24 hex chars)"
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "UUID of the entity (opaque to clients)"
               },
               {
                 "type": "null"
@@ -21509,8 +21619,9 @@
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^[a-f0-9]{24}$",
-                "description": "MongoDB ObjectId (24 hex chars)"
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "UUID of the entity (opaque to clients)"
               },
               {
                 "type": "null"
@@ -21769,8 +21880,9 @@
                 "anyOf": [
                   {
                     "type": "string",
-                    "pattern": "^[a-f0-9]{24}$",
-                    "description": "MongoDB ObjectId (24 hex chars)"
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "UUID of the entity (opaque to clients)"
                   },
                   {
                     "type": "null"
@@ -21810,8 +21922,9 @@
           },
           "actor": {
             "type": "string",
-            "pattern": "^[a-f0-9]{24}$",
-            "description": "MongoDB ObjectId (24 hex chars)"
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "UUID of the entity (opaque to clients)"
           },
           "action": {
             "type": "string",

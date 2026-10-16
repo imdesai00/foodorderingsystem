@@ -57,3 +57,14 @@ CREATE INDEX orders_search_trgm_idx ON "orders" USING gin ((lower(order_number |
 --> statement-breakpoint
 -- Customer search (registered users).
 CREATE INDEX users_search_trgm_idx ON "users" USING gin ((lower(name || ' ' || email || ' ' || coalesce(phone, ''))) gin_trgm_ops);
+--> statement-breakpoint
+CREATE FUNCTION orders_number_immutable() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF NEW.order_number IS DISTINCT FROM OLD.order_number THEN
+    RAISE EXCEPTION 'orders.order_number is immutable' USING ERRCODE = 'restrict_violation';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+--> statement-breakpoint
+CREATE TRIGGER orders_number_no_change BEFORE UPDATE OF order_number ON "orders" FOR EACH ROW EXECUTE FUNCTION orders_number_immutable();

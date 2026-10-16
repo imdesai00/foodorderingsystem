@@ -392,6 +392,7 @@ A test compares each enum's values with the `@gl/shared` constant so the two can
 | --- | --- |
 | `CREATE EXTENSION pg_trgm` | Trigram indexes for the admin order and customer search (`ILIKE '%q%'` stays index-assisted) |
 | `set_updated_at()` + `BEFORE UPDATE` trigger on every table that has `updated_at` | `updated_at = now()` for every writer, including raw SQL |
+| `orders_number_immutable()` + `BEFORE UPDATE OF order_number` trigger on `orders` | Raises an exception: an order number never changes |
 | `audit_logs_immutable()` + `BEFORE UPDATE OR DELETE` trigger on `audit_logs` | Raises an exception: the audit log is insert-only at the database level |
 | `order_number_seq` | `nextval` gives the numeric part of `GL-000001`; formatted in the service (`ORDER_NUMBER_PREFIX`, `ORDER_NUMBER_PAD`) |
 | `pg_advisory_xact_lock(hashtextextended(key, 0))` (call, not an object) | Serialises concurrent requests carrying the same Idempotency-Key inside the order transaction |

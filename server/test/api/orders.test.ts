@@ -217,7 +217,7 @@ describe('idempotency', () => {
   });
 
   it('parallel requests with one key but different bodies: one order, the rest are IDEMPOTENCY_KEY_REUSED', async () => {
-    const rs = await Promise.all([1, 2, 3, 4, 5, 6].map((q) => place(h.client(), { items: [{ dishId: m.dal.id, quantity: q }] }, 'same-key-diff-body-6')));
+    const rs = await Promise.all([2, 3, 4, 5, 6, 7].map((q) => place(h.client(), { items: [{ dishId: m.dal.id, quantity: q }] }, 'same-key-diff-body-6')));
     expect(rs.filter((r) => r.status === 201)).toHaveLength(1);
     expect(rs.filter((r) => r.status === 409).every((r) => r.body.code === 'IDEMPOTENCY_KEY_REUSED')).toBe(true);
     expect(rs.filter((r) => r.status === 409)).toHaveLength(5);
