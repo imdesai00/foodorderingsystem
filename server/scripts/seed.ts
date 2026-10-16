@@ -1,6 +1,5 @@
 // Opt-in development/demo seed: `npm run db:seed -w server` (or db:seed:reset). Never runs automatically; the Setup Wizard stays the production path.
 // Flags: --reset  --yes-delete-everything  --with-users  --with-orders[=N]  --no-images  --help
-import { existsSync } from 'node:fs';
 import { loadConfig } from '../src/config/env.js';
 import { connectDb, disconnectDb, runMigrations } from '../src/db/client.js';
 import { createMailer } from '../src/services/mail.js';

@@ -10,7 +10,6 @@ import { hashPassword, register, verifyEmail } from '../src/services/auth.js';
 import { createCategory, createDish, createTag } from '../src/services/catalog.js';
 import { createFaq, createService, createTestimonial, saveHome } from '../src/services/content.js';
 import type { MediaWithVariants } from '../src/services/dto/media.js';
-import { mediaKeys } from '../src/services/media.js';
 import { createStaff } from '../src/services/people.js';
 import { patchSettings } from '../src/services/settingsAdmin.js';
 import { runSetup } from '../src/services/setup.js';

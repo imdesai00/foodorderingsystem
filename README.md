@@ -7,6 +7,10 @@ A web app for a small family kitchen that sells home-cooked meals for pickup and
 
 All business data and storefront content comes from PostgreSQL and is edited in the admin panel. There is no seed script and no static content in the UI: a fresh install starts at a first-run Setup Wizard.
 
+**Demo data (optional, development only).** The Setup Wizard is the real first-run path. For a populated shop run `npm run db:seed -w server` (add `-- --with-users --with-orders=60` for demo accounts and 30 days of order history). It refuses a database that already has users and never runs automatically. See [`server/seeds/README.md`](server/seeds/README.md).
+
+**Docker.** `cp .env.example .env`, fill the secrets, `docker compose up -d --build`, open http://localhost:8080 (PostgreSQL, API and nginx on one origin). See [`docs/POSTGRES.md`](docs/POSTGRES.md) for the database guide.
+
 ## Architecture
 
 npm workspaces monorepo:
@@ -16,7 +20,7 @@ npm workspaces monorepo:
 | `shared/` | `@gl/shared` | Zod schemas, the endpoint registry, enums (roles, order statuses, fulfillment), money / tax / slot / zone rules and the OpenAPI builder. Imported by both server and UI, so no validation rule is duplicated. Server consumes the compiled `dist/`; the UI aliases the source. |
 | `server/` | `@gl/server` | Express 5 + PostgreSQL API (Drizzle ORM). Layering: routes (HTTP only) -> services (business logic) -> `db/schema.ts` + SQL migrations. Every route is mounted from the shared endpoint registry, so documented = enforced. See [`server/README.md`](server/README.md). |
 | `ui/` | `@gl/ui` | React 19 + Vite + React Router 7 + Tailwind 3 single-page app (storefront and a lazy-loaded admin bundle). See [`ui/README.md`](ui/README.md). |
-| `docs/` | | `DATABASE.md`, `API.md`, `openapi.json`, `SECURITY.md`. |
+| `docs/` | | `DATABASE.md` (schema + ER diagram), `POSTGRES.md` (operations guide), `API.md`, `openapi.json`, `SECURITY.md`. |
 
 ## Quick start
 

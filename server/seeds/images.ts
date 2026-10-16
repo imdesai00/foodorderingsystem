@@ -92,9 +92,10 @@ export function logoArt(size = 512): Buffer {
 
 export type Upload = (theme: Theme | 'logo', key: string, alt: string, size?: { w: number; h: number }) => Promise<MediaWithVariants>;
 
+/** Modest sizes keep seeding quick (AVIF encoding dominates); the pipeline still produces 400 and full-width variants. */
 const SIZES: Record<Theme | 'logo', { w: number; h: number }> = {
-  soup: { w: 1200, h: 900 }, main: { w: 1200, h: 900 }, side: { w: 1200, h: 900 }, dessert: { w: 1200, h: 900 }, drink: { w: 1200, h: 900 },
-  hero: { w: 1600, h: 900 }, catering: { w: 1400, h: 900 }, service: { w: 1200, h: 800 }, logo: { w: 512, h: 512 },
+  soup: { w: 800, h: 600 }, main: { w: 800, h: 600 }, side: { w: 800, h: 600 }, dessert: { w: 800, h: 600 }, drink: { w: 800, h: 600 },
+  hero: { w: 1280, h: 720 }, catering: { w: 1000, h: 667 }, service: { w: 800, h: 533 }, logo: { w: 256, h: 256 },
 };
 
 /** Returns an uploader bound to a storage driver and an uploading user; every call goes through the real media pipeline. */
