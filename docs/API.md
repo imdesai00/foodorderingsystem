@@ -3,7 +3,7 @@
 > **Generated** from `shared/src/api/` by `npm run docs:api`. Do not edit by hand; a test fails if this file is stale.
 > Machine-readable: [`docs/openapi.json`](./openapi.json) (OpenAPI 3.1), served live at `/api/docs` (Swagger UI) and `/api/docs.json`.
 
-111 endpoints. Every request schema below is the same Zod object the server validates with in Phase 3 and the UI validates with in Phase 4.
+113 endpoints. Every request schema below is the same Zod object the server validates with in Phase 3 and the UI validates with in Phase 4.
 
 ## Conventions
 
@@ -196,6 +196,30 @@ ADDED (spec Phase 6 requires a generated sitemap).
 - **operationId:** `system_sitemap`
 - **Response 200:** application/xml
 - **Errors:** `RATE_LIMITED`, `INTERNAL_ERROR`
+
+### `GET /robots.txt`
+
+**robots.txt**
+
+ADDED (spec Phase 6). Disallows /admin, /api/ and the private customer pages; points crawlers at the sitemap on FRONTEND_URL. Serve it from the site root (proxy it from the UI host to the API).
+
+- **Auth:** Public
+- **Rate limit:** Global: 1200 / 15 min per IP
+- **operationId:** `system_robots`
+- **Response 200:** text/plain
+- **Errors:** `RATE_LIMITED`, `INTERNAL_ERROR`
+
+### `GET /manifest.webmanifest`
+
+**Web app manifest from Settings**
+
+ADDED (spec Phase 6). Name, short name, description, language and icons come from the live Settings so nothing about the business is hard-coded in the UI. 404 until the shop has been set up.
+
+- **Auth:** Public
+- **Rate limit:** Global: 1200 / 15 min per IP
+- **operationId:** `system_manifest`
+- **Response 200:** application/manifest+json
+- **Errors:** `NOT_FOUND`, `RATE_LIMITED`, `INTERNAL_ERROR`
 
 ### `GET /uploads/:key`
 

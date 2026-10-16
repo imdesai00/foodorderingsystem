@@ -17,14 +17,15 @@ export function Price({ item, className }: { item: Pick<MenuItem, 'priceCents' |
 
 export function dishHref(slug: string): string { return `/menu?dish=${encodeURIComponent(slug)}`; }
 
-export function DishCard({ item, view = 'grid', onOpen }: { item: MenuItem; view?: 'grid' | 'list'; onOpen?: (slug: string) => void }) {
+/** `priority` loads the photo immediately (LCP candidates: the first row of a page). Everything else is lazy. */
+export function DishCard({ item, view = 'grid', onOpen, priority }: { item: MenuItem; view?: 'grid' | 'list'; onOpen?: (slug: string) => void; priority?: boolean }) {
   const s = useSettings();
   const cart = useCart();
   const list = view === 'list';
   return (
     <Card interactive as="article" className={cx('flex overflow-hidden', list ? 'flex-row' : 'flex-col')}>
       <Link to={dishHref(item.slug)} onClick={onOpen ? (e) => { e.preventDefault(); onOpen(item.slug); } : undefined} tabIndex={-1} aria-hidden="true" className={cx('relative shrink-0', list ? 'w-32 sm:w-48' : 'w-full')}>
-        <ImageWithPlaceholder media={item.images[0]} alt="" sizes={list ? '192px' : '(min-width: 1024px) 25vw, (min-width: 640px) 45vw, 100vw'} className={cx(list ? 'h-full min-h-32' : 'aspect-[4/3]')} fallback={<UtensilsIcon size={32} />} />
+        <ImageWithPlaceholder media={item.images[0]} alt="" priority={priority} sizes={list ? '192px' : '(min-width: 1024px) 25vw, (min-width: 640px) 45vw, 100vw'} className={cx(list ? 'h-full min-h-32' : 'aspect-[4/3]')} fallback={<UtensilsIcon size={32} />} />
         {item.badge && <Badge tone="accent" className="absolute left-3 top-3">{item.badge}</Badge>}
       </Link>
       <div className="flex min-w-0 flex-1 flex-col gap-2 p-4">

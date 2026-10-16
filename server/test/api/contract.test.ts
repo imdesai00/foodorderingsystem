@@ -41,7 +41,7 @@ const SPEC = [
   'GET /api/admin/users', 'POST /api/admin/users', 'PATCH /api/admin/users/:id',
   'GET /api/admin/settings', 'PATCH /api/admin/settings', 'GET /api/admin/audit',
 ];
-const ADDED = ['GET /api/auth/csrf', 'GET /sitemap.xml', 'GET /uploads/:key', 'GET /api/admin/onboarding'];
+const ADDED = ['GET /api/auth/csrf', 'GET /sitemap.xml', 'GET /robots.txt', 'GET /manifest.webmanifest', 'GET /uploads/:key', 'GET /api/admin/onboarding'];
 
 describe('contract completeness', () => {
   const have = ENDPOINTS.map(key);

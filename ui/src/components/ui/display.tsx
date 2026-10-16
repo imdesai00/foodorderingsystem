@@ -13,11 +13,11 @@ export function Card({ as, interactive, className, ...rest }: HTMLAttributes<HTM
 export type BadgeTone = 'neutral' | 'primary' | 'success' | 'warning' | 'error' | 'info' | 'accent';
 const BADGE: Record<BadgeTone, string> = {
   neutral: 'bg-surface text-text border-border',
-  primary: 'bg-primary/10 text-primary border-primary/30',
-  success: 'bg-success/10 text-success border-success/30',
-  warning: 'bg-warning/10 text-warning border-warning/30',
-  error: 'bg-error/10 text-error border-error/30',
-  info: 'bg-info/10 text-info border-info/30',
+  primary: 'bg-primary/10 text-primary-ink border-primary/30',
+  success: 'bg-success/10 text-success-ink border-success/30',
+  warning: 'bg-warning/10 text-warning-ink border-warning/30',
+  error: 'bg-error/10 text-error-ink border-error/30',
+  info: 'bg-info/10 text-info-ink border-info/30',
   accent: 'bg-accent text-accent-foreground border-transparent',
 };
 export function Badge({ tone = 'neutral', className, ...rest }: HTMLAttributes<HTMLSpanElement> & { tone?: BadgeTone }) {
@@ -39,22 +39,23 @@ export function SkeletonText({ lines = 3, className }: { lines?: number; classNa
   return <div aria-hidden="true" className={cx('space-y-2', className)}>{Array.from({ length: lines }, (_, i) => <Skeleton key={i} className={cx('h-4', i === lines - 1 ? 'w-2/3' : 'w-full')} />)}</div>;
 }
 
-export function EmptyState({ icon, title, description, action, className }: { icon?: ReactNode; title: string; description?: string; action?: ReactNode; className?: string }) {
+export function EmptyState({ icon, title, description, action, className, headingLevel = 2 }: { icon?: ReactNode; title: string; description?: string; action?: ReactNode; className?: string; /** 2 under a page title (default), 3 inside a section that already has an h2. */ headingLevel?: 2 | 3 }) {
+  const Heading = headingLevel === 3 ? 'h3' : 'h2';
   return (
     <div className={cx('flex flex-col items-center gap-3 rounded-lg border border-dashed border-border-strong bg-surface px-6 py-12 text-center', className)}>
       {icon && <div className="text-text-muted" aria-hidden="true">{icon}</div>}
-      <h3 className="text-xl">{title}</h3>
+      <Heading className="text-xl">{title}</Heading>
       {description && <p className="max-w-prose text-text-muted">{description}</p>}
       {action}
     </div>
   );
 }
 
-export function ErrorState({ title = 'Something went wrong', message, onRetry, retryLabel = 'Try again', className }: { title?: string; message?: string; onRetry?: () => void; retryLabel?: string; className?: string }) {
+export function ErrorState({ title = 'Something went wrong', message, onRetry, retryLabel = 'Try again', className, headingLevel = 2 }: { title?: string; message?: string; onRetry?: () => void; retryLabel?: string; headingLevel?: 2 | 3; className?: string }) {
   return (
     <div role="alert" className={cx('flex flex-col items-center gap-3 rounded-lg border border-error/40 bg-error/5 px-6 py-10 text-center', className)}>
       <AlertIcon size={28} className="text-error" />
-      <h3 className="text-xl">{title}</h3>
+      {headingLevel === 3 ? <h3 className="text-xl">{title}</h3> : <h2 className="text-xl">{title}</h2>}
       {message && <p className="max-w-prose text-text-muted">{message}</p>}
       {onRetry && <Button variant="secondary" onClick={onRetry}>{retryLabel}</Button>}
     </div>

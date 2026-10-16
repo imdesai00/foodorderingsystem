@@ -212,3 +212,44 @@ describe('proxy and docs exposure', () => {
     await request(mk({ ...prodEnv, API_DOCS_ENABLED: 'true' })).get('/api/docs.json').expect(200);
   });
 });
+
+describe('robots.txt and web manifest', () => {
+  it('robots.txt keeps crawlers out of the admin, API and private pages and names the sitemap', async () => {
+    const r = await h.client().get('/robots.txt').expect(200);
+    expect(r.headers['content-type']).toMatch(/text\/plain/);
+    expect(r.text).toContain('User-agent: *');
+    for (const p of ['/admin', '/api/', '/order', '/orders', '/track/', '/profile', '/login']) expect(r.text).toContain(`Disallow: ${p}`);
+    expect(r.text).not.toMatch(/Disallow: \/menu|Disallow: \/\s*$/m); // public pages stay crawlable
+    expect(r.text).toContain(`Sitemap: ${FRONTEND}/sitemap.xml`);
+  });
+
+  it('the manifest is 404 before setup and then follows the Settings (name, description, locale), with install icons', async () => {
+    await h.client().get('/manifest.webmanifest').expect(404);
+    const { openShop } = await import('../helpers/shop.js');
+    const shop = await openShop(h);
+    await shop.admin.patch('/api/admin/settings', { businessName: 'Maple & Ladle Kitchen', seo: { defaultTitle: 'Maple', defaultDescription: 'Fresh family food.', ogImageMediaId: null } }).expect(200);
+    const r = await h.client().get('/manifest.webmanifest').expect(200);
+    expect(r.headers['content-type']).toMatch(/application\/manifest\+json/);
+    const m = JSON.parse(r.text) as { name: string; short_name: string; description: string; lang: string; display: string; start_url: string; icons: { src: string; sizes: string; purpose: string }[] };
+    expect(m).toMatchObject({ name: 'Maple & Ladle Kitchen', short_name: 'Maple & Ladl', description: 'Fresh family food.', lang: 'en-US', display: 'standalone', start_url: '/' });
+    expect(m.icons.map((i) => `${i.sizes}:${i.purpose}`)).toEqual(['192x192:any', '512x512:any', '512x512:maskable']);
+  });
+});
+
+describe('rate limiter scope', () => {
+  it('uploaded images and health probes are exempt from the global limit; other routes are not', async () => {
+    const c = h.clientWith({ enabled: true, store: 'memory' });
+    const hit = (path: string) => c.agent.get(path).set('X-Forwarded-For', '192.0.2.77');
+    // the global limit is 1200 per window; prove exemption by observing the headers rather than burning 1200 requests
+    const api = await hit('/api/menu/categories');
+    expect(api.headers['ratelimit']).toBeTruthy();
+    expect((await hit('/health')).headers['ratelimit']).toBeUndefined();
+    expect((await hit('/uploads/does-not-exist.webp')).headers['ratelimit']).toBeUndefined();
+  });
+
+  it('RATE_LIMIT_DISABLED works outside production and is refused in production', () => {
+    expect(loadConfig(testEnv({ RATE_LIMIT_DISABLED: 'true' })).rateLimitEnabled).toBe(false);
+    expect(loadConfig(testEnv()).rateLimitEnabled).toBe(true);
+    expect(() => loadConfig(testEnv({ NODE_ENV: 'production', RATE_LIMIT_DISABLED: 'true', SETUP_TOKEN: 'k3Fq8Zp2Lm9Xv4Rt7Wb1', FRONTEND_URL: 'https://shop.example.org', JWT_SECRET: 'x7Kq2mP9vL4nR8tW1yB6cD3fG5hJ0aZ_Q', SMTP_HOST: 'smtp.mail.test', SMTP_PORT: '587', SMTP_USER: 'u', SMTP_PASS: 'p', SMTP_FROM: 'a@b.co' }))).toThrow(/RATE_LIMIT_DISABLED/);
+  });
+});

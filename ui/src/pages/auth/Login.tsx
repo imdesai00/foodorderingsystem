@@ -38,7 +38,7 @@ export default function Login() {
       <form onSubmit={(e) => void submit(e)} noValidate className="space-y-5">
         <FormField label="Email" required error={errors.email}>{(p) => <Input {...p} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />}</FormField>
         <PasswordField label="Password" value={password} onChange={setPassword} error={errors.password} autoComplete="current-password" />
-        {failure && <p role="alert" className="rounded border border-error/40 bg-error/5 p-3 text-error">{failure}</p>}
+        {failure && <p role="alert" className="rounded border border-error/40 bg-error/5 p-3 text-error-ink">{failure}</p>}
         <Button type="submit" size="lg" fullWidth loading={busy} loadingLabel="Logging in">Log in</Button>
         <p className="flex justify-between text-sm"><Link to="/forgot-password">Forgot your password?</Link><span>New here? <Link to="/register" state={location.state}>Create an account</Link></span></p>
       </form>

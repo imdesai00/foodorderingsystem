@@ -2,6 +2,12 @@
 @import '@fontsource-variable/inter/index.css';
 @import './tokens.css';
 
+/* Metric-matched stand-ins for the web fonts: until Fraunces/Inter arrive, the system fonts are scaled to the same width and line
+   box, so swapping them in moves nothing (no layout shift). Values come from the fonts' own metrics (average advance of English text
+   and ascender/descender), measured against Arial and Times New Roman. */
+@font-face { font-family: 'Inter Fallback'; src: local('Arial'); size-adjust: 107.47%; ascent-override: 90.14%; descent-override: 22.44%; line-gap-override: 0%; }
+@font-face { font-family: 'Fraunces Fallback'; src: local('Times New Roman'); size-adjust: 128.01%; ascent-override: 76.4%; descent-override: 19.92%; line-gap-override: 0%; }
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -13,6 +19,8 @@
   h1 { @apply text-4xl; } h2 { @apply text-3xl; } h3 { @apply text-xl; }
   a { @apply text-primary underline-offset-4; }
   a:hover { @apply underline; }
+  /* A link inside a sentence must not rely on colour alone (WCAG 1.4.1). Buttons and nav links opt out with no-underline. */
+  p a:not([class*='no-underline']), li > a:not([class]), .prose a { @apply underline; }
   /* ONE focus style for every interactive element */
   :focus-visible { outline: 3px solid rgb(var(--color-focus)); outline-offset: 2px; border-radius: 4px; }
   :focus:not(:focus-visible) { outline: none; }

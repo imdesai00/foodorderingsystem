@@ -38,7 +38,7 @@ export default function ForgotPassword() {
     <AuthShell title="Forgot your password?" subtitle="Enter your email and we will send you a link to choose a new one." title_meta="Reset password">
       <form onSubmit={(e) => void submit(e)} noValidate className="space-y-5">
         <FormField label="Email" required error={error}>{(p) => <Input {...p} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />}</FormField>
-        {failure && <p role="alert" className="rounded border border-error/40 bg-error/5 p-3 text-error">{failure}</p>}
+        {failure && <p role="alert" className="rounded border border-error/40 bg-error/5 p-3 text-error-ink">{failure}</p>}
         <Button type="submit" size="lg" fullWidth loading={state === 'sending'} loadingLabel="Sending">Send reset link</Button>
         <p className="text-sm"><Link to="/login">Back to log in</Link></p>
       </form>

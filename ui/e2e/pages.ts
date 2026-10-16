@@ -40,8 +40,9 @@ export async function overflowReport(page: Page): Promise<{ scrollWidth: number;
 export async function ensureSeeded(): Promise<{ dishSlug: string; serviceSlug: string }> {
   const api = await ApiClient.create();
   await api.post('/api/auth/login', { email: ADMIN.email, password: ADMIN.password });
-  const { seedContent, seedMenu } = await import('./api');
-  const dishes = await api.get<{ items: { slug: string }[] }>('/api/admin/menu?limit=1');
+  const { seedContent, seedMenu, openForBusiness } = await import('./api');
+  await openForBusiness(api);
+  const dishes = await api.get<{ items: { slug: string }[] }>('/api/menu/items?limit=1'); // public list: only dishes that are actually on sale
   let dishSlug = dishes.items[0]?.slug;
   if (!dishSlug) { const m = await seedMenu(api); dishSlug = m.dishes.dal!.slug; }
   const services = await api.get<{ slug: string }[]>('/api/admin/services');

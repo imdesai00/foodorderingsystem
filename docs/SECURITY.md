@@ -4,7 +4,7 @@ Every security-relevant requirement in the product spec, the status found when t
 
 Status values: **Implemented**, **Partially**, **Not implemented**.
 
-Audit scope: `shared/`, `server/`, `ui/` (PostgreSQL via Drizzle ORM; schema `server/src/db/schema.ts`, SQL migrations `server/drizzle/*.sql`, design in `docs/DATABASE.md`). Every row below was verified against the code and tests. Items that depend on files the UI did not yet contain at audit time (service worker, robots.txt, manifest) are marked accordingly and repeated in [Gaps](#gaps).
+Audit scope: `shared/`, `server/`, `ui/` (PostgreSQL via Drizzle ORM; schema `server/src/db/schema.ts`, SQL migrations `server/drizzle/*.sql`, design in `docs/DATABASE.md`). Every row below was verified against the code and tests. Phase 6 added robots.txt, the web manifest and the service worker; rows 9.5-9.8 reflect that.
 
 ## Deliberate deviations (read first)
 
@@ -161,10 +161,10 @@ Audit scope: `shared/`, `server/`, `ui/` (PostgreSQL via Drizzle ORM; schema `se
 | 9.2 | UI sends the CSRF header on every write and recovers from a stale token | Implemented | `ui/src/lib/api.ts` (`fetchCsrf`, one retry) | `ui/src/lib/api.test.ts` |
 | 9.3 | Admin bundle is separate from the storefront | Implemented | `src/admin/AdminApp.tsx` lazy-loaded from `App.tsx` | Playwright / build inspection (Phase 6) |
 | 9.4 | `/admin` and private pages are `noindex` | Implemented (meta) | `ui/src/hooks/usePageMeta.ts:31` sets `robots: noindex, nofollow`; used by `AdminLayout.tsx:164`, checkout, orders, track, profile, auth pages, setup | n/a |
-| 9.5 | `robots.txt` disallowing `/admin` | **Not implemented** | No `robots.txt` exists in `ui/public/` (only `favicon.svg`) or is served by the API at audit time | see Gaps |
-| 9.6 | Web manifest, favicons | **Not implemented** (favicon only) | `ui/public/favicon.svg`, linked from `ui/index.html`; no `manifest.webmanifest`, no Open Graph defaults in `index.html` (OG meta is set at runtime from settings by `usePageMeta`) | see Gaps |
+| 9.5 | `robots.txt` disallowing `/admin` | Implemented | `server/src/routes/system.ts` (`/robots.txt`, also lists the sitemap); proxied by Vite and nginx | `ui/e2e/06-seo.spec.ts` |
+| 9.6 | Web manifest, favicons | Implemented | `/manifest.webmanifest` from settings (`system.ts`); `ui/public/{favicon.svg,favicon-32.png,apple-touch-icon.png,icons/*}` linked in `ui/index.html`. Open Graph is set at runtime by `usePageMeta` (no SSR: non-JS crawlers do not see it) | `06-seo.spec.ts` |
 | 9.7 | Sitemap from live menu and services | Implemented | `routes/system.ts:37-51` (`/sitemap.xml`, XML-escaped) | `platform.test.ts` "sitemap lists static pages, available dishes and published services" (l.140) |
-| 9.8 | Service worker caches only static assets; menu, prices and anything under `/admin` never served from cache | **Not implemented** (no service worker exists, so nothing is ever cached by one; the rule is satisfied vacuously) | No `sw.js` / registration code in `ui/` at audit time | see Gaps |
+| 9.8 | Service worker caches only static assets; menu, prices and anything under `/admin` never served from cache | Implemented | `ui/public/sw.js` (hashed `/assets/*` + icons only; GET, same-origin, no query, complete 200s only); registered in production only | `ui/src/sw.test.ts` (5 tests). Not covered by a browser e2e on the production build |
 
 ## 10. Spec-wide checks
 
@@ -199,7 +199,7 @@ How the database backs up the application checks above. The full design is in `d
 
 Most important first. Everything not listed here was verified as implemented above.
 
-1. **Phase 6 front-end assets are missing (Not implemented).** `ui/public/` holds only `favicon.svg`: there is no `robots.txt` (spec: disallow `/admin`), no web manifest, and no service worker. Without `robots.txt` crawlers are only told `noindex` through the runtime meta tag, which requires them to execute JS. Fix: add `ui/public/robots.txt` (`User-agent: *`, `Disallow: /admin`, `Sitemap: <API or UI origin>/sitemap.xml`), `ui/public/manifest.webmanifest` (linked from `index.html`), and, if a service worker is wanted, one that handles only `GET` requests for same-origin hashed `/assets/*`, fonts and icons and passes everything else straight to the network (`/api/*`, `/admin*`, page navigations, `/uploads/*` unless deliberately cached by hashed key). Add a unit test for the URL matcher. Note `sitemap.xml` is served by the **API** origin; the UI host must either proxy it or the robots `Sitemap:` line must point at the API URL.
+1. **Phase 6 front-end assets: resolved.** `robots.txt`, manifest and a static-only service worker now exist (rows 9.5-9.8). Remaining caveat: the service worker has unit tests and manual verification but no browser e2e on a production build.
 2. **Audit rows are written after the change, not in the same transaction.** `recordAudit` (`services/audit.ts:9-17`) is a separate insert after the service has committed. If it fails (database blip, constraint), the change stands without an audit row and the request returns an error. Fix: pass the transaction into the services that mutate and insert the audit row before commit.
 3. **Missing admin audit is only fatal in dev/test.** In production `route.ts:69` logs an error instead of failing the request, so a future route that forgets `audit()` silently skips the trail in production. The test suite catches it because tests run with `NODE_ENV=test`; keep it that way (every admin mutation must be exercised by a test).
 4. **The global rate limiter is per process.** The strict limiters (login, register, forgot, token, setup, orders, inquiries, assistant) are shared through PostgreSQL (11.12); the loose global limit (1200 per 15 minutes per IP) and the assistant slow-down still use process memory, so with several instances the effective global ceiling is multiplied by the instance count. That only loosens a coarse limit; the abuse-sensitive routes are protected by the shared ones.

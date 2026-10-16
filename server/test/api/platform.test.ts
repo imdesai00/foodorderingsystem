@@ -29,7 +29,7 @@ beforeEach(async () => { await h.reset(); shop = await openShop(h); });
 
 describe('configuration (fails fast)', () => {
   const env = (o: Record<string, string | undefined> = {}) => ({ ...testEnv(), ...o }) as Record<string, string | undefined>;
-  const prod = { NODE_ENV: 'production', SMTP_HOST: 'smtp.example.test', SMTP_PORT: '587', SMTP_USER: 'u', SMTP_PASS: 'p', SMTP_FROM: 'Kitchen <hi@example.test>' };
+  const prod = { NODE_ENV: 'production', SMTP_HOST: 'smtp.example.test', SMTP_PORT: '587', SMTP_USER: 'u', SMTP_PASS: 'p', SMTP_FROM: 'Kitchen <hi@example.test>', SETUP_TOKEN: 'k3Vx9-prod-setup-Qz7' };
 
   it('accepts a minimal valid environment and applies defaults', () => {
     const c = loadConfig(env());
@@ -243,7 +243,7 @@ describe('every endpoint is mounted and behaves as documented', () => {
 
 describe('production behaviour', () => {
   const prodCtx = (): AppContext => {
-    const config = loadConfig(testEnv({ NODE_ENV: 'production', SMTP_HOST: 'smtp.example.test', SMTP_PORT: '587', SMTP_USER: 'u', SMTP_PASS: 'p', SMTP_FROM: 'k@example.test', UPLOAD_DIR: (h.config.storage as { uploadDir: string }).uploadDir, COOKIE_DOMAIN: '.example.test' }));
+    const config = loadConfig(testEnv({ NODE_ENV: 'production', SMTP_HOST: 'smtp.example.test', SMTP_PORT: '587', SMTP_USER: 'u', SMTP_PASS: 'p', SMTP_FROM: 'k@example.test', SETUP_TOKEN: 'k3Vx9-prod-setup-Qz7', UPLOAD_DIR: (h.config.storage as { uploadDir: string }).uploadDir, COOKIE_DOMAIN: '.example.test' }));
     return { config, mailer: { send: async () => undefined, outbox: [] }, storage: createStorage(config), now: () => new Date(h.clock.now), aiModel: () => undefined };
   };
   const quietly = async <T>(fn: () => PromiseLike<T> | T): Promise<T> => {

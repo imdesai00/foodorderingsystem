@@ -25,6 +25,12 @@
   --color-warning: 150 90 0;
   --color-error: 184 36 36;
   --color-info: 36 90 156;
+  /* "ink": the same hues darkened (light) or kept bright (dark) so text on a 10% tint of itself (badges, alerts) stays at 4.5:1 or better */
+  --color-primary-ink: 160 42 22;
+  --color-success-ink: 22 96 56;
+  --color-warning-ink: 122 73 0;
+  --color-error-ink: 168 30 30;
+  --color-info-ink: 30 80 140;
   --color-focus: 188 52 28;
   --color-overlay: 38 30 26;
   --shadow: 60 40 20;
@@ -51,6 +57,12 @@
     --color-warning: 240 180 80;
     --color-error: 250 130 120;
     --color-info: 130 180 240;
+    /* "ink": the same hues darkened (light) or kept bright (dark) so text on a 10% tint of itself (badges, alerts) stays at 4.5:1 or better */
+    --color-primary-ink: 250 150 125;
+    --color-success-ink: 104 200 140;
+    --color-warning-ink: 240 180 80;
+    --color-error-ink: 250 130 120;
+    --color-info-ink: 160 200 250;
     --color-focus: 250 150 125;
     --color-overlay: 0 0 0;
     --shadow: 0 0 0;
@@ -77,6 +89,12 @@
   --color-warning: 240 180 80;
   --color-error: 250 130 120;
   --color-info: 130 180 240;
+  /* "ink": the same hues darkened (light) or kept bright (dark) so text on a 10% tint of itself (badges, alerts) stays at 4.5:1 or better */
+  --color-primary-ink: 250 150 125;
+  --color-success-ink: 104 200 140;
+  --color-warning-ink: 240 180 80;
+  --color-error-ink: 250 130 120;
+  --color-info-ink: 160 200 250;
   --color-focus: 250 150 125;
   --color-overlay: 0 0 0;
   --shadow: 0 0 0;

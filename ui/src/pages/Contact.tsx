@@ -51,7 +51,7 @@ export default function Contact() {
             </div>
             <FormField label="Phone" hint="Optional" error={errors.phone}>{(p) => <Input {...p} type="tel" autoComplete="tel" value={v.phone} onChange={set('phone')} />}</FormField>
             <FormField label="Message" required error={errors.message}>{(p) => <Textarea {...p} rows={6} value={v.message} onChange={set('message')} />}</FormField>
-            {failure && <p role="alert" className="rounded border border-error/40 bg-error/5 p-3 text-error">{failure}</p>}
+            {failure && <p role="alert" className="rounded border border-error/40 bg-error/5 p-3 text-error-ink">{failure}</p>}
             <Button type="submit" size="lg" loading={state === 'sending'} loadingLabel="Sending">Send message</Button>
           </form>
         )}

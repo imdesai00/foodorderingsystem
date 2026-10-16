@@ -42,7 +42,8 @@ function build(rule: Rule, store?: Store): RequestHandler {
       if (rule.key === 'user') return req.user ? `u:${req.user.id}` : ip;
       return ip;
     },
-    skip: (req) => req.path === '/health' || req.path === '/ready',
+    // Health probes and uploaded images are exempt: images are public, immutable and cached, and a menu page alone requests dozens of them.
+    skip: (req) => req.path === '/health' || req.path === '/ready' || req.path.startsWith('/uploads/'),
     handler: (req, res, next) => {
       const reset = (req as { rateLimit?: { resetTime?: Date } }).rateLimit?.resetTime;
       res.setHeader('Retry-After', String(Math.max(1, Math.ceil(((reset?.getTime() ?? Date.now() + rule.windowMs) - Date.now()) / 1000))));

@@ -103,7 +103,7 @@ function DishEditor({ dish, categories, tags, defaultCategoryId, onClose, onSave
       <Drawer open onClose={requestClose} title={dish ? 'Edit dish' : 'New dish'} description={dish ? dish.name : undefined} closeOnBackdrop={false} className="sm:max-w-xl"
         footer={<div className="flex justify-end gap-3"><Button variant="secondary" onClick={requestClose}>Cancel</Button><Button type="submit" form="dish-form" loading={saving} loadingLabel="Saving">Save dish</Button></div>}>
         <form id="dish-form" noValidate onSubmit={submit} className="space-y-5">
-          {errors._form && <p role="alert" className="rounded border border-error/40 bg-error/5 p-3 text-sm font-medium text-error">{errors._form}</p>}
+          {errors._form && <p role="alert" className="rounded border border-error/40 bg-error/5 p-3 text-sm font-medium text-error-ink">{errors._form}</p>}
           <FormField label="Name" required error={errors.name}>
             {(f) => <Input {...f} value={form.name} maxLength={120} onChange={(e) => set('name', e.target.value)} />}
           </FormField>

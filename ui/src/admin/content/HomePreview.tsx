@@ -13,7 +13,7 @@ function Cards({ title, items, numbered }: { title: string; items: { icon: strin
       <ol className="grid gap-3 sm:grid-cols-2">
         {items.map((it, i) => (
           <li key={i}><Card className="h-full space-y-2 p-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">{numbered ? <span className="font-display text-lg font-semibold">{i + 1}</span> : <KeyIcon name={it.icon} size={20} />}</div>
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary-ink">{numbered ? <span className="font-display text-lg font-semibold">{i + 1}</span> : <KeyIcon name={it.icon} size={20} />}</div>
             <h4 className="font-semibold">{it.title || 'Untitled'}</h4><p className="text-sm text-text-muted">{it.body}</p>
           </Card></li>
         ))}

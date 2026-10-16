@@ -42,7 +42,7 @@ export default function ResetPassword() {
     <AuthShell title="Choose a new password" title_meta="Reset password">
       <form onSubmit={(e) => void submit(e)} noValidate className="space-y-5">
         <PasswordField label="New password" value={pw} onChange={setPw} error={error} autoComplete="new-password" meter hint="8 to 72 characters." />
-        {failure && <p role="alert" className="rounded border border-error/40 bg-error/5 p-3 text-error">{failure}</p>}
+        {failure && <p role="alert" className="rounded border border-error/40 bg-error/5 p-3 text-error-ink">{failure}</p>}
         <Button type="submit" size="lg" fullWidth loading={state === 'sending'} loadingLabel="Saving">Update password</Button>
       </form>
     </AuthShell>

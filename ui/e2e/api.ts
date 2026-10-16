@@ -47,6 +47,15 @@ export async function setupShop(api: ApiClient, over: Record<string, unknown> = 
   });
 }
 
+/** Opens the shop for business (hours, slots, tax, a delivery zone) through the admin API. Needs a logged-in admin client. */
+export async function openForBusiness(api: ApiClient): Promise<void> {
+  await api.patch('/api/admin/settings', {
+    weeklyHours: hours(), pickupSlots: { slotLengthMinutes: 30, leadTimeMinutes: 30, daysAhead: 7, capacityPerSlot: 4 }, taxRateBps: 825, pickupMinOrderCents: 1000, ordersOpen: true,
+    deliveryZones: [{ name: 'Downtown', postalCodes: ['10001', '10002'], feeCents: 400, minOrderCents: 2000 }],
+    seo: { defaultTitle: 'Gathered Ladle Kitchen', defaultDescription: 'Home-cooked family meals for pickup and delivery.', ogImageMediaId: null },
+  });
+}
+
 export interface SeededMenu { categories: Record<string, string>; dishes: Record<string, { id: string; slug: string; priceCents: number }> }
 export async function seedMenu(api: ApiClient): Promise<SeededMenu> {
   const cat = async (name: string) => (await api.post<{ id: string }>('/api/admin/categories', { name })).id;

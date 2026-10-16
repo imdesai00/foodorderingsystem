@@ -97,6 +97,8 @@ function responses(e: Endpoint): Json {
   const status = String(e.status ?? 200);
   if (e.responseKind === 'csv') out[status] = { description: 'CSV stream', content: { 'text/csv': { schema: { type: 'string' } } } };
   else if (e.responseKind === 'xml') out[status] = { description: 'XML', content: { 'application/xml': { schema: { type: 'string' } } } };
+  else if (e.responseKind === 'text') out[status] = { description: 'Plain text', content: { 'text/plain': { schema: { type: 'string' } } } };
+  else if (e.responseKind === 'manifest') out[status] = { description: 'Web app manifest', content: { 'application/manifest+json': { schema: { type: 'object' } } } };
   else if (e.responseKind === 'image') out[status] = { description: 'Image bytes', content: { 'image/*': { schema: { type: 'string', format: 'binary' } } } };
   else if (e.response) {
     out[status] = {

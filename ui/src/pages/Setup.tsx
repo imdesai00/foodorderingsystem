@@ -83,7 +83,7 @@ export default function Setup() {
           </div>
           <FormField label="Address" error={errors.address}>{(p) => <Input {...p} autoComplete="street-address" value={v.address} onChange={set('address')} />}</FormField>
         </fieldset>
-        {failure && <p role="alert" className="rounded border border-error/40 bg-error/5 p-3 text-error">{failure}</p>}
+        {failure && <p role="alert" className="rounded border border-error/40 bg-error/5 p-3 text-error-ink">{failure}</p>}
         <p className="text-sm text-text-muted">Your shop starts closed: nobody can order until you open it from the admin panel.</p>
         <Button type="submit" size="lg" loading={busy} loadingLabel="Setting up">Create my shop</Button>
       </form>

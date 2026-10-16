@@ -87,7 +87,7 @@ export function NewOrderDialog({ onClose, onCreated }: { onClose: () => void; on
     <Modal open onClose={busy ? () => undefined : onClose} title="New phone / walk-in order" size="lg" closeOnBackdrop={false}
       footer={<div className="flex items-center justify-between gap-3"><p className="text-sm text-text-muted" aria-live="polite">{quoteFresh ? `Total ${m(quoteFresh.totalCents)}` : ''}</p><div className="flex gap-3"><Button variant="secondary" onClick={onClose} disabled={busy}>Cancel</Button><Button type="submit" form="new-order-form" loading={busy}>Create order</Button></div></div>}>
       <form id="new-order-form" ref={formRef} noValidate onSubmit={(e) => { void submit(e); }} className="space-y-6">
-        {formError && <p role="alert" className="rounded border border-error/40 bg-error/10 px-3 py-2 text-sm font-medium text-error">{formError}</p>}
+        {formError && <p role="alert" className="rounded border border-error/40 bg-error/10 px-3 py-2 text-sm font-medium text-error-ink">{formError}</p>}
 
         <fieldset className="space-y-2"><legend className="text-lg">Order taken by</legend>
           <div className="flex flex-wrap gap-x-6">

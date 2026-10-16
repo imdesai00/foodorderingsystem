@@ -77,7 +77,7 @@ export default function Catering() {
             </div>
             <FormField label="Dietary needs and preferences" hint="Optional" error={errors.preferences}>{(p) => <Textarea {...p} rows={3} value={v.preferences} onChange={set('preferences')} />}</FormField>
             <FormField label="Tell us about your event" required error={errors.message}>{(p) => <Textarea {...p} rows={5} value={v.message} onChange={set('message')} />}</FormField>
-            {failure && <p role="alert" className="rounded border border-error/40 bg-error/5 p-3 text-error">{failure}</p>}
+            {failure && <p role="alert" className="rounded border border-error/40 bg-error/5 p-3 text-error-ink">{failure}</p>}
             <Button type="submit" size="lg" loading={state === 'sending'} loadingLabel="Sending">Send request</Button>
           </form>
         )}

@@ -54,7 +54,7 @@ export function createApp(ctx: AppContext, options: AppOptions = {}): Express {
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: false, limit: '1mb' }));
 
-  const limiters = createLimiters({ enabled: options.enabled ?? true, slowDownDelayMs: options.slowDownDelayMs, store: options.store ?? config.rateLimitStore });
+  const limiters = createLimiters({ enabled: options.enabled ?? config.rateLimitEnabled, slowDownDelayMs: options.slowDownDelayMs, store: options.store ?? config.rateLimitStore });
   app.use(limiters.global);
 
   if (config.apiDocsEnabled) app.use(docsRouter());

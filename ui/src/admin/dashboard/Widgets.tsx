@@ -13,7 +13,7 @@ export function KpiCard({ label, value, current, previous }: { label: string; va
   const glyph = c.direction === 'up' || c.direction === 'new' ? '▲' : c.direction === 'down' ? '▼' : '–';
   return (
     <Card as="section" aria-label={label} className="p-4">
-      <h3 className="text-sm font-normal text-text-muted">{label}</h3>
+      <h2 className="text-sm font-normal text-text-muted">{label}</h2>
       <p className="mt-1 font-display text-2xl">{value}</p>
       <p className={cx('mt-1 text-sm', tone)}>
         <span aria-hidden="true">{glyph} {changeText(c)} <span className="text-text-muted">vs previous period</span></span>
@@ -42,7 +42,7 @@ export function OnboardingCard({ data, canEdit }: { data: Onboarding; canEdit: b
           const meta = ONBOARDING_STEPS[s.key];
           const body = (
             <>
-              <span className={cx('grid h-6 w-6 shrink-0 place-items-center rounded-full border', s.done ? 'border-success bg-success/10 text-success' : 'border-border-strong text-transparent')} aria-hidden="true"><CheckIcon size={14} /></span>
+              <span className={cx('grid h-6 w-6 shrink-0 place-items-center rounded-full border', s.done ? 'border-success bg-success/10 text-success-ink' : 'border-border-strong text-transparent')} aria-hidden="true"><CheckIcon size={14} /></span>
               <span className={s.done ? 'text-text-muted line-through' : ''}>{meta.label}</span>
               <span className="sr-only">{s.done ? ', done' : ', not done yet'}</span>
             </>

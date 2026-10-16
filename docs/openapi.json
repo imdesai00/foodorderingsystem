@@ -534,6 +534,136 @@
         }
       }
     },
+    "/robots.txt": {
+      "get": {
+        "operationId": "system_robots",
+        "tags": [
+          "System"
+        ],
+        "summary": "robots.txt",
+        "description": "ADDED (spec Phase 6). Disallows /admin, /api/ and the private customer pages; points crawlers at the sitemap on FRONTEND_URL. Serve it from the site root (proxy it from the UI host to the API).",
+        "x-auth-level": "public",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Plain text",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`: Too many requests. `Retry-After` header is set.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "success": false,
+                  "code": "RATE_LIMITED",
+                  "message": "Human-readable, safe to log, not shown to end users",
+                  "statusCode": 429
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR`: Unexpected error. No stack trace is ever returned in production.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "success": false,
+                  "code": "INTERNAL_ERROR",
+                  "message": "Human-readable, safe to log, not shown to end users",
+                  "statusCode": 500
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/manifest.webmanifest": {
+      "get": {
+        "operationId": "system_manifest",
+        "tags": [
+          "System"
+        ],
+        "summary": "Web app manifest from Settings",
+        "description": "ADDED (spec Phase 6). Name, short name, description, language and icons come from the live Settings so nothing about the business is hard-coded in the UI. 404 until the shop has been set up.",
+        "x-auth-level": "public",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Web app manifest",
+            "content": {
+              "application/manifest+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`NOT_FOUND`: Resource does not exist (or is not visible to the caller).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "success": false,
+                  "code": "NOT_FOUND",
+                  "message": "Human-readable, safe to log, not shown to end users",
+                  "statusCode": 404
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`: Too many requests. `Retry-After` header is set.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "success": false,
+                  "code": "RATE_LIMITED",
+                  "message": "Human-readable, safe to log, not shown to end users",
+                  "statusCode": 429
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`INTERNAL_ERROR`: Unexpected error. No stack trace is ever returned in production.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "success": false,
+                  "code": "INTERNAL_ERROR",
+                  "message": "Human-readable, safe to log, not shown to end users",
+                  "statusCode": 500
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/uploads/{key}": {
       "get": {
         "operationId": "system_uploads",

@@ -79,7 +79,7 @@ describe('SettingsFormView', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('Closing time must be after opening time.')).toBeInTheDocument();
     expect(patch).not.toHaveBeenCalled();
-    await user.click(screen.getByRole('button', { name: 'Copy Tuesday hours to all days' }));
+    await user.click(screen.getByRole('button', { name: 'Copy to all days: Tuesday hours' }));
     expect(screen.getByLabelText('Monday closing time')).toHaveValue('17:00');
   });
 });

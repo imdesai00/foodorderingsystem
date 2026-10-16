@@ -54,3 +54,15 @@ describe('token structure', () => {
     expect(darkOs).toEqual(darkAttr);
   });
 });
+
+describe('index.css structure', () => {
+  it('every @import comes before any other rule (browsers silently ignore a late @import, which drops all design tokens)', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { resolve } = await import('node:path');
+    const css = readFileSync(resolve(import.meta.dirname, 'index.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const statements = css.split('\n').map((l) => l.trim()).filter(Boolean);
+    const firstRule = statements.findIndex((l) => !l.startsWith('@import') && !l.startsWith('@charset') && !l.startsWith('@layer') );
+    const lastImport = statements.map((l, i) => (l.startsWith('@import') ? i : -1)).reduce((a, b) => Math.max(a, b), -1);
+    expect(lastImport).toBeLessThan(firstRule);
+  });
+});

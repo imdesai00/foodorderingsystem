@@ -21,6 +21,8 @@ const schema = z.object({
   /** Aborts any single statement running longer than this (0 disables). A runaway query must not hold a pooled connection forever. */
   DB_STATEMENT_TIMEOUT_MS: z.coerce.number().int().min(0).max(600_000).default(15_000),
   /** Where the strict rate limiters (login, register, orders...) keep their counters. `postgres` is shared by every API instance; `memory` is per process. */
+  /** Turns every rate limiter off. For load tests and end-to-end runs only; refused in production. */
+  RATE_LIMIT_DISABLED: bool.default(false),
   RATE_LIMIT_STORE: z.enum(['memory', 'postgres']).optional(),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
   SETUP_TOKEN: z.string().min(16, 'SETUP_TOKEN must be at least 16 characters').optional(),
@@ -58,6 +60,7 @@ export interface Config {
   dbSsl: boolean;
   dbStatementTimeoutMs: number;
   rateLimitStore: 'memory' | 'postgres';
+  rateLimitEnabled: boolean;
   jwtSecret: string;
   setupToken?: string;
   frontendUrl: string;
@@ -88,6 +91,7 @@ export function loadConfig(source: Record<string, string | undefined> = process.
   const prod = e.NODE_ENV === 'production';
   const problems: string[] = [];
 
+  if (prod && e.RATE_LIMIT_DISABLED) problems.push('RATE_LIMIT_DISABLED must not be set in production');
   if (prod) {
     const host = new URL(e.FRONTEND_URL).hostname;
     const local = host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
@@ -120,6 +124,7 @@ export function loadConfig(source: Record<string, string | undefined> = process.
     dbPoolMax: e.DB_POOL_MAX,
     dbSsl: e.DB_SSL,
     dbStatementTimeoutMs: e.DB_STATEMENT_TIMEOUT_MS,
+    rateLimitEnabled: !e.RATE_LIMIT_DISABLED,
     rateLimitStore: e.RATE_LIMIT_STORE ?? (prod ? 'postgres' : 'memory'),
     jwtSecret: e.JWT_SECRET,
     setupToken: e.SETUP_TOKEN,

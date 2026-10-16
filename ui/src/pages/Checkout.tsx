@@ -133,8 +133,8 @@ export default function Checkout() {
         <div className="min-w-0 space-y-8">
           <Stepper steps={STEPS} current={step} />
           <h2 ref={headingRef} tabIndex={-1} className="text-2xl outline-none">{step === 0 ? 'Review your cart' : step === 1 ? 'Your details' : 'Review and place your order'}</h2>
-          {!s.ordersOpen && <p role="alert" className="rounded-lg border border-warning/40 bg-warning/10 p-4 font-medium text-warning">{s.closedMessage || 'We are not taking orders right now.'}</p>}
-          {failure && <p role="alert" className="rounded-lg border border-error/40 bg-error/5 p-4 font-medium text-error">{failure}</p>}
+          {!s.ordersOpen && <p role="alert" className="rounded-lg border border-warning/40 bg-warning/10 p-4 font-medium text-warning-ink">{s.closedMessage || 'We are not taking orders right now.'}</p>}
+          {failure && <p role="alert" className="rounded-lg border border-error/40 bg-error/5 p-4 font-medium text-error-ink">{failure}</p>}
 
           {step === 0 && (
             <section aria-label="Cart review">
@@ -204,8 +204,8 @@ export default function Checkout() {
                     <Button variant="secondary" loading={check.status === 'checking'} loadingLabel="Checking" onClick={() => void runCheck()}>Check</Button>
                   </div>
                   <div aria-live="polite">
-                    {check.status === 'ok' && <p className="flex flex-wrap items-center gap-2 rounded-lg bg-success/10 p-3 text-success"><CheckIcon size={18} />We deliver to {check.info.zoneName}. Delivery {money(check.info.feeCents, check.info.currency, s.locale)}, minimum order {money(check.info.minOrderCents, check.info.currency, s.locale)}.</p>}
-                    {check.status === 'error' && <p role="alert" className="rounded-lg bg-error/5 p-3 text-error">{check.message}</p>}
+                    {check.status === 'ok' && <p className="flex flex-wrap items-center gap-2 rounded-lg bg-success/10 p-3 text-success-ink"><CheckIcon size={18} />We deliver to {check.info.zoneName}. Delivery {money(check.info.feeCents, check.info.currency, s.locale)}, minimum order {money(check.info.minOrderCents, check.info.currency, s.locale)}.</p>}
+                    {check.status === 'error' && <p role="alert" className="rounded-lg bg-error/5 p-3 text-error-ink">{check.message}</p>}
                   </div>
                   {check.status === 'ok' && (
                     <>

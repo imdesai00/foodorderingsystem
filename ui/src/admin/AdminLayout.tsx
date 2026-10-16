@@ -50,7 +50,7 @@ function Sidebar({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: (
         const count = n.badge ? counts[n.badge] : 0;
         return (
           <NavLink key={n.to} to={n.to} end={n.end} onClick={onNavigate} title={collapsed ? n.label : undefined}
-            className={({ isActive }) => cx('flex min-h-touch items-center gap-3 rounded-md px-3 text-sm font-medium no-underline hover:no-underline', collapsed && 'justify-center px-0', isActive ? 'bg-primary/10 text-primary' : 'text-text hover:bg-surface')}>
+            className={({ isActive }) => cx('flex min-h-touch items-center gap-3 rounded-md px-3 text-sm font-medium no-underline hover:no-underline', collapsed && 'justify-center px-0', isActive ? 'bg-primary/10 text-primary-ink' : 'text-text hover:bg-surface')}>
             <n.icon size={20} className="shrink-0" />
             {!collapsed && <span className="flex-1 truncate">{n.label}</span>}
             {count > 0 && (collapsed ? <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" /> : <Badge tone="primary">{count > 99 ? '99+' : count}</Badge>)}
@@ -194,8 +194,8 @@ function Shell() {
             { label: 'Keyboard shortcuts', onSelect: () => setHelp(true), icon: <HelpIcon size={16} /> },
             { label: 'Log out', danger: true, icon: <LogoutIcon size={16} />, onSelect: () => { void logout().then(() => navigate('/login')); } },
           ]} trigger={(p) => (
-            <button type="button" {...p} className="inline-flex min-h-touch items-center gap-2 rounded-full px-2 hover:bg-surface" aria-label={`Account menu for ${user?.name ?? ''}`}>
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground" aria-hidden="true">{(user?.name ?? '?').slice(0, 1).toUpperCase()}</span>
+            <button type="button" {...p} className="inline-flex min-h-touch items-center gap-2 rounded-full px-2 hover:bg-surface" aria-label={`${user?.name ?? ''}, account menu`}>
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground" aria-hidden="true"><UserIcon size={18} /></span>
               <span className="hidden text-sm font-medium sm:inline">{user?.name}</span>
             </button>
           )} />

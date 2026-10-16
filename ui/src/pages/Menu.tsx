@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useCart } from '@/cart/CartContext';
 import { DishCard, DishCardSkeleton, Price } from '@/components/DishCard';
-import { Badge, Button, EmptyState, ErrorState, FormField, GridIcon, IconButton, ImageWithPlaceholder, Input, ListIcon, Modal, Pagination, QuantityStepper, SearchIcon, Select, UtensilsIcon } from '@/components/ui';
+import { Badge, Button, EmptyState, ErrorState, FormField, GridIcon, IconButton, ImageWithPlaceholder, Input, ListIcon, Modal, Pagination, QuantityStepper, SearchIcon, Select, Skeleton, UtensilsIcon } from '@/components/ui';
 import { useSettings } from '@/context/SettingsContext';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useQuery } from '@/hooks/useQuery';
@@ -45,7 +45,7 @@ function DishDialog({ slug, onClose }: { slug: string; onClose: () => void }) {
             {d.tags.length > 0 && <div><h3 className="mb-2 font-sans text-sm font-semibold">Dietary</h3><ul className="flex flex-wrap gap-2">{d.tags.map((t) => <li key={t.id}><Badge className="border-secondary/30 bg-secondary/10 text-secondary">{t.name}</Badge></li>)}</ul></div>}
             {d.allergens.length > 0 && <div><h3 className="mb-2 font-sans text-sm font-semibold">Allergens</h3><ul className="flex flex-wrap gap-2">{d.allergens.map((t) => <li key={t.id}><Badge tone="warning">{t.name}</Badge></li>)}</ul></div>}
             {d.ingredients.length > 0 && <div><h3 className="mb-2 font-sans text-sm font-semibold">Ingredients</h3><p className="text-text-muted">{d.ingredients.join(', ')}</p></div>}
-            {!s.ordersOpen && <p role="status" className="rounded bg-warning/10 p-3 text-sm font-medium text-warning">{s.closedMessage || 'We are not taking orders right now.'}</p>}
+            {!s.ordersOpen && <p role="status" className="rounded bg-warning/10 p-3 text-sm font-medium text-warning-ink">{s.closedMessage || 'We are not taking orders right now.'}</p>}
           </div>
         ) : null}
     </Modal>
@@ -92,9 +92,14 @@ export default function Menu() {
 
   return (
     <div>
-      <div className="border-b border-border bg-surface"><div className="container-page py-10"><h1>Our menu</h1>{!s.ordersOpen && <p role="status" className="mt-4 inline-block rounded-lg bg-warning/10 px-4 py-3 font-medium text-warning">{s.closedMessage || 'We are not taking orders right now. You can still browse the menu.'}</p>}</div></div>
+      <div className="border-b border-border bg-surface"><div className="container-page py-10"><h1>Our menu</h1>{!s.ordersOpen && <p role="status" className="mt-4 inline-block rounded-lg bg-warning/10 px-4 py-3 font-medium text-warning-ink">{s.closedMessage || 'We are not taking orders right now. You can still browse the menu.'}</p>}</div></div>
 
-      {(categories.data?.length ?? 0) > 0 && (
+      {/* While the categories load the bar keeps its height with placeholder chips, so the page below does not jump when they arrive. */}
+      {categories.loading && !categories.data ? (
+        <div className="sticky top-16 z-30 border-b border-border bg-background/90 backdrop-blur-md" aria-hidden="true">
+          <div className="container-page flex gap-2 py-3">{['w-16', 'w-24', 'w-20', 'w-28'].map((w) => <Skeleton key={w} className={`h-11 rounded-full ${w}`} />)}</div>
+        </div>
+      ) : (categories.data?.length ?? 0) > 0 && (
         <div className="sticky top-16 z-30 border-b border-border bg-background/90 backdrop-blur-md">
           <nav aria-label="Menu categories" className="container-page flex gap-2 overflow-x-auto py-3">
             <Chip active={!category} onClick={() => update({ category: null })}>All</Chip>
@@ -115,6 +120,7 @@ export default function Menu() {
           </div>
         </div>
 
+        {tags.loading && !tags.data && <div className="flex items-center gap-2" aria-hidden="true"><Skeleton className="h-4 w-16" /><Skeleton className="h-11 w-24 rounded-full" /><Skeleton className="h-11 w-20 rounded-full" /></div>}
         {dietary.length > 0 && (
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Dietary filters">
             <span className="text-sm font-medium text-text-muted">Dietary:</span>
@@ -132,8 +138,9 @@ export default function Menu() {
               : <EmptyState icon={<UtensilsIcon size={32} />} title="Our menu is being prepared" description="Check back soon. We are getting everything ready." />
           ) : (
             <>
+              <h2 className="sr-only">Dishes</h2>
               <div className={cx('grid gap-5 transition-opacity', view === 'grid' ? 'sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4' : 'grid-cols-1', items.loading && 'opacity-60')} aria-busy={items.loading || undefined}>
-                {items.data!.items.map((it) => <DishCard key={it.id} item={it} view={view} onOpen={(slug) => update({ dish: slug }, false)} />)}
+                {items.data!.items.map((it, i) => <DishCard key={it.id} item={it} view={view} priority={i < 2} onOpen={(slug) => update({ dish: slug }, false)} />)}
               </div>
               <Pagination page={page} pageCount={items.data!.totalPages} onPageChange={(p) => { update({ page: p > 1 ? String(p) : null }, false); window.scrollTo(0, 0); }} />
             </>

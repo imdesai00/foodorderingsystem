@@ -25,7 +25,7 @@ const api = spawn(process.execPath, ['--import', 'tsx', 'src/server.ts'], {
   stdio: 'inherit',
   env: {
     ...process.env, NODE_ENV: 'development', PORT: '4000', DATABASE_URL: withDb(dbName), FRONTEND_URL: E2E.ui, UPLOAD_DIR: uploads,
-    JWT_SECRET: 'e2e-jwt-secret-that-is-at-least-32-chars-long', SETUP_TOKEN: E2E.setupToken, EXPOSE_AUTH_TOKENS_IN_API: 'true',
+    JWT_SECRET: 'e2e-jwt-secret-that-is-at-least-32-chars-long', SETUP_TOKEN: E2E.setupToken, EXPOSE_AUTH_TOKENS_IN_API: 'true', RATE_LIMIT_DISABLED: 'true',
   },
 });
 
