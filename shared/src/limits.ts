@@ -1,4 +1,4 @@
-/** Single source of truth for field limits; used by Mongoose models now and Zod schemas in Phase 2. */
+/** Single source of truth for field limits; used by the database schema (server/src/db/schema.ts) and the Zod schemas. */
 export const LIMITS = {
   name: 120,
   shortText: 200,

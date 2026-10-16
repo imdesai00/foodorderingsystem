@@ -5,9 +5,9 @@ export const SETTINGS = { currency: 'USD', locale: 'en-US', timezone: 'UTC', bus
 
 export function makeOrder(over: Partial<AdminOrder> = {}): AdminOrder {
   return {
-    id: '507f1f77bcf86cd799439011', orderNumber: 'GL-1001', customerName: 'Ada Lovelace', customerEmail: 'ada@example.com', customerPhone: '+1 555 0100',
+    id: '00000000-0000-4000-8000-000000000011', orderNumber: 'GL-1001', customerName: 'Ada Lovelace', customerEmail: 'ada@example.com', customerPhone: '+1 555 0100',
     fulfillment: 'pickup', pickupSlot: { date: '2026-10-16', start: '12:00', end: '12:30' }, addressNotes: '',
-    items: [{ dishId: '507f1f77bcf86cd799439012', name: 'Dal', quantity: 2, unitPriceCents: 900, lineTotalCents: 1800 }],
+    items: [{ dishId: '00000000-0000-4000-8000-000000000012', name: 'Dal', quantity: 2, unitPriceCents: 900, lineTotalCents: 1800 }],
     subtotalCents: 1800, deliveryFeeCents: 0, taxCents: 0, totalCents: 1800, currency: 'USD', status: 'pending',
     statusHistory: [{ status: 'pending', at: '2026-10-15T10:00:00.000Z' }], createdAt: '2026-10-15T10:00:00.000Z', updatedAt: '2026-10-15T10:00:00.000Z',
     internalNotes: '', source: 'web', ...over,

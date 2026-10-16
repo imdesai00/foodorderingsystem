@@ -1,13 +1,13 @@
 # @gl/server
 
-Express 5 + MongoDB API for Gathered Ladle. Contract: [`docs/API.md`](../docs/API.md) / [`docs/openapi.json`](../docs/openapi.json), served live at `/api/docs`.
+Express 5 + PostgreSQL (Drizzle ORM) API for Gathered Ladle. Contract: [`docs/API.md`](../docs/API.md) / [`docs/openapi.json`](../docs/openapi.json), served live at `/api/docs`.
 
 ```
 src/config      env validation (fails fast)
 src/http        middleware (CSRF, auth, validation, rate limits, errors) and the route registrar
 src/routes      controllers: HTTP only
 src/services    business logic (pricing, orders, slots, auth, media, stats, agent ...)
-src/models      Mongoose models  (docs/DATABASE.md)
+src/db          Drizzle schema, client, SQL migrations in ../drizzle  (docs/DATABASE.md)
 ```
 
 Every route is mounted **from the shared endpoint registry** (`@gl/shared`), so the path, method, auth level, CSRF rule, validation schema and rate limit that run are exactly the ones documented. Startup throws if an endpoint has no handler.
@@ -15,7 +15,7 @@ Every route is mounted **from the shared endpoint registry** (`@gl/shared`), so 
 ## Run
 
 ```bash
-cp .env.example .env        # edit MONGO_URL, JWT_SECRET, SETUP_TOKEN
+cp .env.example .env        # edit DATABASE_URL, JWT_SECRET, SETUP_TOKEN
 npm install                 # from the repo root
 npm run dev -w server       # tsx watch
 npm run build -w server && npm run start -w server
@@ -29,8 +29,9 @@ All variables are read in one place, `src/config/env.ts` (validated with Zod; th
 
 | Variable | Default | Notes |
 |---|---|---|
-| `MONGO_URL` | none, **required** | MongoDB connection string |
-| `DB_NAME` | `gathered_ladle` | |
+| `DATABASE_URL` | none, **required** | PostgreSQL connection string (`postgres://user:pass@host:5432/db`). Migrations are applied automatically at startup |
+| `DB_POOL_MAX` | `10` | Maximum pooled connections |
+| `DB_SSL` | `false` | Use TLS (with certificate verification) to the database |
 | `JWT_SECRET` | none, **required** | min 32 chars, in every environment. Also signs CSRF tokens and derives guest tracking links; changing it logs everyone out and invalidates guest links |
 | `SETUP_TOKEN` | none | min 16 chars; required to start while no admin exists |
 | `NODE_ENV` | `development` | `production` enables Secure cookies, requires SMTP, forces `EXPOSE_AUTH_TOKENS_IN_API` off, hides error details |
@@ -45,7 +46,7 @@ All variables are read in one place, `src/config/env.ts` (validated with Zod; th
 | `UPLOAD_DIR` | `./uploads` | local driver only |
 | `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_URL`, `S3_FORCE_PATH_STYLE` | see Storage drivers | s3 driver only |
 
-Test and tooling only (not part of the app config): `LOG_LEVEL=debug` re-enables logging under `NODE_ENV=test`; `MONGOMS_SYSTEM_BINARY` / `MONGOMS_VERSION` configure `mongodb-memory-server`.
+Test and tooling only (not part of the app config): `LOG_LEVEL=debug` re-enables logging under `NODE_ENV=test`; `TEST_DATABASE_URL` points the server tests at your own PostgreSQL (see Tests); `PG_CLUSTER_DIR` / `PG_CLUSTER_PORT` / `PG_BIN` tune the throw-away local cluster.
 
 ## Setup wizard and SETUP_TOKEN
 
@@ -96,13 +97,14 @@ Sent: order confirmation (with tracking link), every order status change, email 
 - Run behind exactly one proxy (`trust proxy` is `1`); the real client IP drives rate limiting.
 - **UI and API must be same-site** (same registrable domain, e.g. `app.example.com` + `api.example.com` with `COOKIE_DOMAIN=.example.com`). The session cookie is `SameSite=Lax`, which browsers will not send on cross-site XHR/fetch.
 - `FRONTEND_URL` must exactly equal the UI origin: it is the CORS origin, the CSRF `Origin` check, and the base for email links.
-- Indexes are created at startup (`createIndexes`, never dropping). For large deployments build them during deploy and remove the call.
-- Give the MongoDB user insert + find only on `auditlogs` if you want insert-only to be enforced by the database rather than by the application.
+- Migrations in `server/drizzle/` are applied at startup (`runMigrations`), or ahead of time with `npm run db:migrate`. They only move forward; the generated SQL is committed. Change the schema by editing `src/db/schema.ts`, then `npm run db:generate -w server -- --name <what>` and commit the new SQL (hand-written SQL such as extensions and triggers goes in a `--custom` migration).
+- The audit log is insert-only at the database level (trigger), independent of the application's database role.
+- Use `DB_SSL=true` for managed PostgreSQL that requires TLS; size `DB_POOL_MAX` below the database's connection limit divided by the number of API instances.
 - `SIGTERM` stops accepting connections, finishes in-flight requests and closes the database (forced exit after 10 s).
 - Set `OPENAI_API_KEY` to enable the assistant; without it `/api/agent/chat` returns `503 AI_DISABLED` and settings report `features.aiAssistant: false`.
 
 ## Tests
 
-`npm test -w server` (builds `shared/` first) runs against a real `mongod` through `mongodb-memory-server` (downloaded on first run). Behind a firewall that blocks the download, point `MONGOMS_SYSTEM_BINARY` at a local `mongod`.
+`npm test -w server` (builds `shared/` first) runs against real PostgreSQL. `test/globalSetup.ts` makes sure a server is available (your `TEST_DATABASE_URL`, a superuser URL, or else a throw-away local cluster started from the installed PostgreSQL binaries by `scripts/pg-cluster.mjs`, port 54329, which also works when you are root), builds one migrated template database per run, and every test file clones it (`CREATE DATABASE ... TEMPLATE`), so files are isolated and the real constraints, triggers and locks are exercised. Nothing is downloaded. `npm run db:pg:start -w server` / `db:pg:stop` control the local cluster by hand.
 
-For `MONGOMS_VERSION`, use the version of that binary (for example `7.0.14`). The security checklist, with the test that proves each item, is in [`docs/SECURITY.md`](../docs/SECURITY.md).
+The security checklist, with the test that proves each item, is in [`docs/SECURITY.md`](../docs/SECURITY.md).

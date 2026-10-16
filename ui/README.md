@@ -7,7 +7,7 @@ Every piece of business content (name, hours, menu, services, FAQs, announcement
 ## Run
 
 ```bash
-cp server/.env.example server/.env      # set MONGO_URL, JWT_SECRET, SETUP_TOKEN
+cp server/.env.example server/.env      # set DATABASE_URL, JWT_SECRET, SETUP_TOKEN
 npm run dev                             # API on :4000, UI on :5173
 ```
 
@@ -32,7 +32,7 @@ On a fresh database `GET /api/setup/status` returns `{needsSetup: true}`, public
 | `src/cart/` | Cart reducer + provider. Stores dish ids and quantities only; prices come from `/api/cart/quote` |
 | `src/lib/` | API client (CSRF retry, friendly errors), checkout validation, formatting |
 | `src/pages/` | Route components, lazy-loaded |
-| `e2e/` | Playwright specs against the real API and an in-memory MongoDB |
+| `e2e/` | Playwright specs against the real API and a throw-away PostgreSQL database |
 
 ## Test
 
@@ -41,7 +41,7 @@ npx vitest run --root ui                # unit and component tests
 cd ui && npx playwright test            # e2e (uses the pre-installed Chromium; never run `playwright install`)
 ```
 
-Playwright starts its own API and Vite server (`e2e/stack.mjs`) and creates all fixtures through the public API. Set `MONGOMS_SYSTEM_BINARY` (path to a local `mongod`) and `MONGOMS_VERSION` (its version) if your network blocks the MongoDB download. `PW_CHROMIUM` overrides the Chromium path. Ports 4000 and 5173 must be free: the e2e stack starts its own API and Vite.
+Playwright starts its own API and Vite server (`e2e/stack.mjs`, which also creates an empty throw-away PostgreSQL database per run on a local cluster, or on `E2E_DATABASE_URL`'s server) and creates all fixtures through the public API. `npx tsx e2e/dev-seed.ts` fills a running stack with realistic demo data for manual audits.
 
 ## Admin panel
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { bodyFingerprint, buildOrderBody, emptyCheckout, firstErrorField, validateCheckout, type CheckoutValues } from './checkout';
 import { friendlyIssue, passwordStrength, issuesToErrors } from './form';
 
-const A = 'a'.repeat(24);
+const A = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const lines = [{ dishId: A, quantity: 2 }];
 const pickup: CheckoutValues = { ...emptyCheckout, name: 'Pat Guest', email: 'pat@example.test', phone: '+15550100', slotDate: '2026-07-02', slotStart: '12:00' };
 const delivery: CheckoutValues = { ...emptyCheckout, name: 'Pat Guest', email: 'pat@example.test', phone: '+15550100', fulfillment: 'delivery', postalCode: '10001', line1: '1 Main St', city: 'New York' };

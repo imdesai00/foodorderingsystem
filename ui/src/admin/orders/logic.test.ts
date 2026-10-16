@@ -92,7 +92,7 @@ describe('small helpers', () => {
 });
 
 describe('new order form logic', () => {
-  const dish = { dishId: '507f1f77bcf86cd799439012', name: 'Dal', unitPriceCents: 900 };
+  const dish = { dishId: '00000000-0000-4000-8000-000000000012', name: 'Dal', unitPriceCents: 900 };
   it('merges repeated dishes and caps at 99', () => {
     const once = addLine([], dish);
     expect(addLine(once, dish, 2)[0]!.quantity).toBe(3);

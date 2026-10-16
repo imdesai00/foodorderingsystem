@@ -5,7 +5,7 @@ A web app for a small family kitchen that sells home-cooked meals for pickup and
 - **Storefront (Part A):** browse the menu, cart, checkout (pickup slots or delivery zones), guest order tracking, customer accounts, catering and contact forms, and an AI ordering assistant that drafts a cart but can never place an order.
 - **Admin panel (Part B, `/admin`):** role-protected (staff and admin). Orders board and table, menu, categories and tags, media library, homepage and content, catering and contact inbox, customers, users, settings and an audit log.
 
-All business data and storefront content comes from MongoDB and is edited in the admin panel. There is no seed script and no static content in the UI: a fresh install starts at a first-run Setup Wizard.
+All business data and storefront content comes from PostgreSQL and is edited in the admin panel. There is no seed script and no static content in the UI: a fresh install starts at a first-run Setup Wizard.
 
 ## Architecture
 
@@ -14,13 +14,13 @@ npm workspaces monorepo:
 | Workspace | Package | What |
 | --- | --- | --- |
 | `shared/` | `@gl/shared` | Zod schemas, the endpoint registry, enums (roles, order statuses, fulfillment), money / tax / slot / zone rules and the OpenAPI builder. Imported by both server and UI, so no validation rule is duplicated. Server consumes the compiled `dist/`; the UI aliases the source. |
-| `server/` | `@gl/server` | Express 5 + Mongoose API. Layering: routes (HTTP only) -> services (business logic) -> models. Every route is mounted from the shared endpoint registry, so documented = enforced. See [`server/README.md`](server/README.md). |
+| `server/` | `@gl/server` | Express 5 + PostgreSQL API (Drizzle ORM). Layering: routes (HTTP only) -> services (business logic) -> `db/schema.ts` + SQL migrations. Every route is mounted from the shared endpoint registry, so documented = enforced. See [`server/README.md`](server/README.md). |
 | `ui/` | `@gl/ui` | React 19 + Vite + React Router 7 + Tailwind 3 single-page app (storefront and a lazy-loaded admin bundle). See [`ui/README.md`](ui/README.md). |
 | `docs/` | | `DATABASE.md`, `API.md`, `openapi.json`, `SECURITY.md`. |
 
 ## Quick start
 
-Requirements: Node 20+, a MongoDB you can reach (local `mongod`, Docker, or Atlas).
+Requirements: Node 20+ and PostgreSQL 14+ you can reach (local install, Docker, or a managed service such as RDS, Neon or Supabase). The `pg_trgm` extension must be available (it ships with PostgreSQL's contrib package and with every managed service).
 
 ```bash
 npm install                          # installs all workspaces
@@ -34,11 +34,11 @@ Minimum `server/.env` values:
 
 | Variable | Notes |
 | --- | --- |
-| `MONGO_URL` | e.g. `mongodb://localhost:27017` |
+| `DATABASE_URL` | e.g. `postgres://postgres:postgres@localhost:5432/gathered_ladle` (create the empty database first: `createdb gathered_ladle`). Migrations run automatically at startup |
 | `JWT_SECRET` | at least 32 random characters, e.g. `openssl rand -base64 48` |
 | `SETUP_TOKEN` | at least 16 characters; needed until the first admin exists |
 
-A local Mongo in Docker: `docker run -d -p 27017:27017 --name gl-mongo mongo:7`.
+A local PostgreSQL in Docker: `docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=gathered_ladle --name gl-pg postgres:16`. No Docker? `npm run db:pg:start -w server` starts a throw-away cluster from the PostgreSQL binaries already installed on the machine (`postgres://postgres@127.0.0.1:54329/postgres`; `db:pg:stop` ends it).
 
 ### First run: the Setup Wizard
 
@@ -62,15 +62,15 @@ In development, emails are logged instead of sent. Set `EXPOSE_AUTH_TOKENS_IN_AP
 | `server` | `dev`, `build`, `start`, `typecheck`, `lint`, `test` | `tsx watch`, `tsc` to `dist/`, `node dist/server.js`, ... |
 | `server` | `docs:api` | regenerate `docs/API.md` and `docs/openapi.json` (a test fails when they are stale) |
 | `ui` | `dev`, `build`, `preview`, `lint`, `typecheck`, `test` | Vite dev server, production build to `ui/dist`, preview, ... |
-| `ui` | `test:e2e` | Playwright against the real API and an in-memory MongoDB |
+| `ui` | `test:e2e` | Playwright against the real API and a throw-away PostgreSQL database |
 
 Run a workspace script from the root with `npm run <script> -w server` (or `-w ui`).
 
 ## Testing
 
-- **Vitest:** `npm test`. Shared: schemas and money rules. Server: supertest integration tests against a real `mongod` started by `mongodb-memory-server` (factories create the data; there is no seed data). UI: React Testing Library component and logic tests.
+- **Vitest:** `npm test`. Shared: schemas and money rules. Server: supertest integration tests against real PostgreSQL (one migrated template database is cloned per test file; factories create the data; there is no seed data). UI: React Testing Library component and logic tests.
 - **Playwright:** `npm run test:e2e -w ui`. `ui/e2e/stack.mjs` starts its own API (port 4000) and Vite (port 5173), so stop any dev servers first. Tests create their own data through the API. Uses the pre-installed Chromium (`PW_CHROMIUM` overrides the path); never run `playwright install`.
-- **Offline or firewalled Mongo:** `mongodb-memory-server` downloads a `mongod` binary on first use. If that is blocked, install MongoDB and set `MONGOMS_SYSTEM_BINARY=/path/to/mongod` (and `MONGOMS_VERSION=<its version, e.g. 7.0.14>` so the version check passes) before running either test suite.
+- **Test database:** the server tests and Playwright need a PostgreSQL server. By default they start a throw-away local cluster from the installed PostgreSQL binaries (`server/scripts/pg-cluster.mjs`, port 54329, data in `/var/tmp/gl-pg`; running as root is handled). To use your own server instead set `TEST_DATABASE_URL` (a superuser URL; the tests create and drop their own `gl_test_*` databases) and `E2E_DATABASE_URL` for Playwright. Nothing is downloaded.
 
 ## Documentation
 
@@ -100,6 +100,6 @@ Run a workspace script from the root with `npm run <script> -w server` (or `-w u
 
 **Crawlers, manifest and service worker.** `/admin` and the private customer pages set `noindex, nofollow` at runtime. The sitemap is generated live by the API at `/sitemap.xml` from available dishes and published services; if the UI host serves the site root, proxy `/sitemap.xml` to the API or reference the API URL in `robots.txt`. The rule for any service worker is fixed by the spec: it may cache **only static assets** (hashed JS/CSS, fonts, icons); menu data, prices, API responses and anything under `/admin` must never be served from cache. See the status of `robots.txt`, the web manifest and the service worker in [`docs/SECURITY.md`](docs/SECURITY.md) (sections 9.5-9.8 and Gaps) and in [`ui/README.md`](ui/README.md).
 
-**Database.** Indexes are created at startup. Give the API's MongoDB user only `insert` and `find` on `auditlogs` if you want the audit log to be insert-only at the database level as well.
+**Database.** Migrations (`server/drizzle/*.sql`) are applied at startup, or explicitly with `npm run db:migrate -w server`. The audit log is insert-only at the database level (a trigger rejects `UPDATE` and `DELETE`), so a compromised application account cannot rewrite history. Use a role that owns the schema only for migrations if you want to go further, and set `DB_SSL=true` for managed databases that require TLS. Back up with `pg_dump`; there is no other state except uploaded images (see storage).
 
-**Process.** `SIGTERM` stops accepting connections, finishes in-flight requests and closes MongoDB (forced exit after 10 s). `GET /health` is liveness; `GET /ready` pings the database.
+**Process.** `SIGTERM` stops accepting connections, finishes in-flight requests and closes the connection pool (forced exit after 10 s). `GET /health` is liveness; `GET /ready` pings the database.

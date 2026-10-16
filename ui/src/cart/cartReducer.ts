@@ -11,7 +11,7 @@ export type CartAction =
   | { type: 'clear' }
   | { type: 'replace'; lines: CartLine[] };
 
-const ID = /^[a-f0-9]{24}$/i;
+const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const MAX_QTY = LIMITS.maxLineQuantity;
 export const emptyCart: CartState = { lines: [] };
 
