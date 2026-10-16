@@ -42,7 +42,7 @@ describe('configuration (fails fast)', () => {
       expect(() => loadConfig(env({ ...prod, NODE_ENV: nodeEnv, JWT_SECRET: undefined }))).toThrow(/JWT_SECRET/);
     }
     expect(() => loadConfig(env({ DATABASE_URL: undefined }))).toThrow(/DATABASE_URL/);
-    expect(() => loadConfig(env({ DATABASE_URL: 'mongodb://localhost/gl' }))).toThrow(/postgres/);
+    expect(() => loadConfig(env({ DATABASE_URL: 'mysql://localhost/gl' }))).toThrow(/postgres/);
     expect(() => loadConfig(env({ DATABASE_URL: 'localhost:5432/gl' }))).toThrow(/postgres/);
     expect(() => loadConfig(env({ SETUP_TOKEN: 'tooshort' }))).toThrow(/SETUP_TOKEN/);
   });
@@ -360,7 +360,7 @@ describe('process lifecycle (real child process)', () => {
   }, 30_000);
 
   it('exits 1 when DATABASE_URL is not a PostgreSQL URL', async () => {
-    const p = run({ ...testEnv({ NODE_ENV: 'development' }), DATABASE_URL: 'mongodb://127.0.0.1:27017/gl', PORT: '4870' });
+    const p = run({ ...testEnv({ NODE_ENV: 'development' }), DATABASE_URL: 'mysql://127.0.0.1:3306/gl', PORT: '4870' });
     const out = collect(p);
     const [code] = (await once(p, 'exit')) as [number];
     expect(code).toBe(1);

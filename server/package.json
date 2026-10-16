@@ -14,7 +14,9 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:pg:start": "node scripts/pg-cluster.mjs start",
-    "db:pg:stop": "node scripts/pg-cluster.mjs stop"
+    "db:pg:stop": "node scripts/pg-cluster.mjs stop",
+    "db:seed": "tsx scripts/seed.ts",
+    "db:seed:reset": "tsx scripts/seed.ts --reset"
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.94",

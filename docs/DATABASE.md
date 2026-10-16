@@ -505,7 +505,7 @@ Exactly one row per weekday: primary key `(settings_id, day)` with `CHECK (day B
 
 ### delivery_zones / delivery_zone_postal_codes
 A zone has a name (unique case-insensitively), `fee_cents`, `min_order_cents`, display `position`. Postal codes live in their own table
-with **`postal_code` as the primary key**: a code can belong to only one zone, enforced by the database (the Mongo version enforced this in a hook).
+with **`postal_code` as the primary key**: a code can belong to only one zone, enforced by the database.
 `ON DELETE CASCADE` from the zone. A zone with no postal codes is rejected by the service. Codes are normalised (upper-case, no spaces).
 
 ### settings_social_links

@@ -16,7 +16,7 @@ type Issue = { path: string[]; message: string };
 
 const invalid = (issues: Issue[]) => ApiError.of('VALIDATION_ERROR', 'Validation failed', issues);
 
-/** The business rules the Mongoose `pre('validate')` hook enforced, applied to the lists that were sent. */
+/** The business rules for the settings lists (hours, closures, zones), applied to the lists that were sent. */
 function checkPatch(b: Patch): Issue[] {
   const issues: Issue[] = [];
   if (b.currency !== undefined && !isValidCurrency(b.currency)) issues.push({ path: ['currency'], message: 'unknown ISO 4217 currency' });
