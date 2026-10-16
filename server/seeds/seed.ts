@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { count, sql } from 'drizzle-orm';
+import { count, eq, sql } from 'drizzle-orm';
 import { addDays, req, zonedParts } from '@gl/shared';
 import type { AppContext } from '../src/context.js';
 import { db } from '../src/db/client.js';
@@ -209,20 +209,20 @@ export async function runSeed(opts: SeedOptions): Promise<SeedResult> {
     // ---- optional demo accounts ----
     let staffUser: AuthUser | undefined;
     let customerUser: AuthUser | undefined;
-    if (opts.withUsers || withOrders > 0) {
+    if (opts.withUsers) {
       const staff = credential(env, 'SEED_STAFF_PASSWORD', parseEmail('SEED_STAFF_EMAIL', env.SEED_STAFF_EMAIL?.trim() || DEFAULT_STAFF_EMAIL));
       const customer = credential(env, 'SEED_CUSTOMER_PASSWORD', parseEmail('SEED_CUSTOMER_EMAIL', env.SEED_CUSTOMER_EMAIL?.trim() || DEFAULT_CUSTOMER_EMAIL));
       for (const [who, c] of [['staff', staff], ['customer', customer]] as const) {
         const r = req.SetupBody.shape.admin.shape.password.safeParse(c.secret);
         if (!r.success) throw new SeedError('INVALID_OPTIONS', `SEED_${who.toUpperCase()}_PASSWORD must be 8 to 72 characters.`);
       }
-      if (opts.withUsers) {
+      {
         staffUser = await createStaff(ctx, { name: 'Miguel Delgado', email: staff.email, role: 'staff' });
         // createStaff invites with an unusable password; set the demo one and drop the pending invite link.
-        await db.update(t.users).set({ passwordHash: await hashPassword(ctx, staff.secret), passwordResetTokenHash: null, passwordResetExpiresAt: null }).where(sql`${t.users.id} = ${staffUser.id}`);
+        await db.update(t.users).set({ passwordHash: await hashPassword(ctx, staff.secret), passwordResetTokenHash: null, passwordResetExpiresAt: null }).where(eq(t.users.id, staffUser.id));
         const reg = await register(ctx, { name: 'Casey Morgan', email: customer.email, password: customer.secret, phone: '+1 718 555 0101' });
         await verifyEmail(ctx, reg.devToken);
-        customerUser = (await db.select().from(t.users).where(sql`${t.users.id} = ${reg.user.id}`))[0] as AuthUser;
+        customerUser = reg.user;
         result.staff = { email: staff.email, generated: staff.generated, ...(staff.password ? { password: staff.password } : {}) };
         result.customer = { email: customer.email, generated: customer.generated, ...(customer.password ? { password: customer.password } : {}) };
         log(`  demo users: ${staff.email} (staff), ${customer.email} (customer)`);
