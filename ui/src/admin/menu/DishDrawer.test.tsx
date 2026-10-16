@@ -11,8 +11,9 @@ vi.mock('@/context/SettingsContext', () => ({ useSettings: () => ({ currency: 'U
 
 const CAT = '507f1f77bcf86cd799439011';
 const TAG = '507f1f77bcf86cd799439022';
+const AL = '507f1f77bcf86cd799439033';
 const categories = [{ id: CAT, name: 'Mains', slug: 'mains', sortOrder: 0, isActive: true, dishCount: 1, deletedAt: null }];
-const tags = [{ id: TAG, name: 'Vegan', slug: 'vegan', kind: 'dietary' as const }, { id: 'al', name: 'Peanuts', slug: 'peanuts', kind: 'allergen' as const }];
+const tags = [{ id: TAG, name: 'Vegan', slug: 'vegan', kind: 'dietary' as const }, { id: AL, name: 'Peanuts', slug: 'peanuts', kind: 'allergen' as const }];
 
 function open(props: Partial<React.ComponentProps<typeof DishDrawer>> = {}) {
   const onClose = vi.fn();
@@ -57,7 +58,7 @@ describe('DishDrawer (new dish)', () => {
     expect(screen.getByRole('button', { name: 'Remove ingredient goat' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Save dish' }));
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
-    expect(m.post).toHaveBeenCalledWith('/api/admin/menu', expect.objectContaining({ name: 'Pepper soup', priceCents: 1250, categoryId: CAT, tagIds: [TAG], allergenIds: ['al'], ingredients: ['goat'], available: true }));
+    expect(m.post).toHaveBeenCalledWith('/api/admin/menu', expect.objectContaining({ name: 'Pepper soup', priceCents: 1250, categoryId: CAT, tagIds: [TAG], allergenIds: [AL], ingredients: ['goat'], available: true }));
   });
 
   it('shows a slug conflict from the server on the slug field', async () => {

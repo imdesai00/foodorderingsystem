@@ -37,11 +37,16 @@ export function orderFilter(f: Filters, settings: SettingsDoc): Record<string, u
 export async function listOrders(settings: SettingsDoc, q: z.infer<typeof req.AdminOrdersQuery>) {
   const filter = orderFilter(q, settings);
   const sort = parseSort(q.sort, SORTABLE, { createdAt: -1, _id: -1 });
-  const [docs, total] = await Promise.all([
+  const { status: _status, ...withoutStatus } = q;
+  void _status;
+  const [docs, total, grouped] = await Promise.all([
     Order.find(filter).sort(sort).skip((q.page - 1) * q.limit).limit(q.limit),
     Order.countDocuments(filter),
+    Order.aggregate<{ _id: string; n: number }>([{ $match: orderFilter(withoutStatus, settings) }, { $group: { _id: '$status', n: { $sum: 1 } } }]),
   ]);
-  return pageOf(docs.map(orderAdminDto), total, q.page, q.limit);
+  const statusCounts = { pending: 0, confirmed: 0, ready: 0, completed: 0, cancelled: 0 };
+  for (const g of grouped) if (g._id in statusCounts) statusCounts[g._id as keyof typeof statusCounts] = g.n;
+  return { ...pageOf(docs.map(orderAdminDto), total, q.page, q.limit), statusCounts };
 }
 
 const decimal = (cents: number, digits: number): string => (cents / 10 ** digits).toFixed(digits);

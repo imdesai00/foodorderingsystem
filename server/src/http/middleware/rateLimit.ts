@@ -9,7 +9,8 @@ interface Rule { windowMs: number; limit: number; key: Keyed }
 const MIN = 60_000;
 
 export const RULES: Record<keyof typeof RL, Rule> = {
-  global: { windowMs: 15 * MIN, limit: 300, key: 'ip' },
+  // Generous on purpose: a kitchen's staff share one IP and the admin panel polls every 30 s. Abuse-sensitive routes have their own tight rules below.
+  global: { windowMs: 15 * MIN, limit: 1200, key: 'ip' },
   login: { windowMs: 15 * MIN, limit: 10, key: 'ipEmail' },
   register: { windowMs: 60 * MIN, limit: 10, key: 'ip' },
   forgot: { windowMs: 15 * MIN, limit: 5, key: 'ipEmail' },

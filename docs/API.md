@@ -35,7 +35,7 @@ Limits marked *proposed* are not in the original spec and are for review.
 
 | Name | Limit |
 |---|---|
-| global | Global: 300 / 15 min per IP |
+| global | Global: 1200 / 15 min per IP |
 | login | 10 / 15 min per IP + email |
 | register *(proposed)* | 10 / hour per IP |
 | forgot *(proposed)* | 5 / 15 min per IP + email |
@@ -148,7 +148,7 @@ Limits marked *proposed* are not in the original spec and are for review.
 ADDED (not in the original spec). Sets the readable `gl_csrf` cookie and returns the same value; the client sends it back as `X-CSRF-Token` on every non-GET. Required before the first POST (login, setup, guest checkout).
 
 - **Auth:** Public
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `system_csrf`
 - **Response 200** `data` [`Csrf`]:
   - `csrfToken`: string
@@ -161,7 +161,7 @@ ADDED (not in the original spec). Sets the readable `gl_csrf` cookie and returns
 `needsSetup` is true while zero admin users exist.
 
 - **Auth:** Public
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `system_setupStatus`
 - **Response 200** `data` [`SetupStatus`]:
   - `needsSetup`: boolean
@@ -192,7 +192,7 @@ Requires `setupToken` equal to SETUP_TOKEN. Works only while zero admins exist (
 ADDED (spec Phase 6 requires a generated sitemap).
 
 - **Auth:** Public
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `system_sitemap`
 - **Response 200:** application/xml
 - **Errors:** `RATE_LIMITED`, `INTERNAL_ERROR`
@@ -204,7 +204,7 @@ ADDED (spec Phase 6 requires a generated sitemap).
 ADDED. Not mounted when STORAGE_DRIVER=s3. Immutable cache headers; keys are random.
 
 - **Auth:** Public
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `system_uploads`
 - **Path params:** `key`: string (len 1..300)
 - **Response 200:** image/*
@@ -253,7 +253,7 @@ Every failure (including inactive accounts) is the same 401 AUTH_INVALID_CREDENT
 **Log out (clears cookies)**
 
 - **Auth:** Public + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `auth_logout`
 - **Response 200** `data` [`MessageData`]:
   - `message`: string
@@ -266,7 +266,7 @@ Every failure (including inactive accounts) is the same 401 AUTH_INVALID_CREDENT
 Role and isActive are read from the database on every call. Returns 401 AUTH_REQUIRED for anonymous callers.
 
 - **Auth:** Signed in
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `auth_me`
 - **Response 200** `data` [`AuthSession`]:
   - `user`: [User]
@@ -280,7 +280,7 @@ Role and isActive are read from the database on every call. Returns 401 AUTH_REQ
 Email cannot be changed (out of scope).
 
 - **Auth:** Signed in + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `auth_profile`
 - **Body** (application/json) [`ProfileBody`]:
   - `name?`: string (len 1..120)
@@ -369,7 +369,7 @@ Token: 32 random bytes, SHA-256 at rest, 30 min, single use. Bumps tokenVersion.
 **List saved addresses**
 
 - **Auth:** Signed in
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `auth_addresses_list`
 - **Response 200** `data` [`AddressList`]:
   - _[Address][]_
@@ -380,7 +380,7 @@ Token: 32 random bytes, SHA-256 at rest, 30 min, single use. Bumps tokenVersion.
 **Add a saved address (max 10)**
 
 - **Auth:** Signed in + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `auth_addresses_create`
 - **Body** (application/json) [`AddressBody`]:
   - `line1`: string (len 1..200)
@@ -404,7 +404,7 @@ Token: 32 random bytes, SHA-256 at rest, 30 min, single use. Bumps tokenVersion.
 **Update a saved address**
 
 - **Auth:** Signed in + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `auth_addresses_update`
 - **Path params:** `addressId`: string
 - **Body** (application/json) [`AddressPatchBody`]:
@@ -429,7 +429,7 @@ Token: 32 random bytes, SHA-256 at rest, 30 min, single use. Bumps tokenVersion.
 **Delete a saved address**
 
 - **Auth:** Signed in + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `auth_addresses_delete`
 - **Path params:** `addressId`: string
 - **Response 200** `data` [`MessageData`]:
@@ -445,7 +445,7 @@ Token: 32 random bytes, SHA-256 at rest, 30 min, single use. Bumps tokenVersion.
 404 NOT_FOUND only before setup has run. Includes `features.aiAssistant` (ADDED so the UI can hide the assistant without probing the chat endpoint).
 
 - **Auth:** Public
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `public_settings`
 - **Response 200** `data` [`PublicSettings`]:
   - `businessName`: string
@@ -476,7 +476,7 @@ Token: 32 random bytes, SHA-256 at rest, 30 min, single use. Bumps tokenVersion.
 **Home page content**
 
 - **Auth:** Public
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `public_home`
 - **Response 200** `data` [`HomeContent`]:
   - `hero`: { eyebrow: string; headline: string; subheadline: string; image: [MediaRef] \| null; primaryCta: { label: string; href: string } \| null; secondaryCta: { label: string; href: string } \| null }
@@ -492,7 +492,7 @@ Token: 32 random bytes, SHA-256 at rest, 30 min, single use. Bumps tokenVersion.
 **Published testimonials (sorted)**
 
 - **Auth:** Public
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `public_testimonials`
 - **Response 200** `data` [`TestimonialList`]:
   - _[Testimonial][]_
@@ -503,7 +503,7 @@ Token: 32 random bytes, SHA-256 at rest, 30 min, single use. Bumps tokenVersion.
 **Published FAQs (sorted)**
 
 - **Auth:** Public
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `public_faqs`
 - **Response 200** `data` [`FaqList`]:
   - _[Faq][]_
@@ -514,7 +514,7 @@ Token: 32 random bytes, SHA-256 at rest, 30 min, single use. Bumps tokenVersion.
 **Published services (sorted)**
 
 - **Auth:** Public
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `public_services`
 - **Response 200** `data` [`ServiceList`]:
   - _[ServiceSummary][]_
@@ -525,7 +525,7 @@ Token: 32 random bytes, SHA-256 at rest, 30 min, single use. Bumps tokenVersion.
 **One published service**
 
 - **Auth:** Public
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `public_service`
 - **Path params:** `slug`: string (len 1..120)
 - **Response 200** `data` [`Service`]:
@@ -544,7 +544,7 @@ Token: 32 random bytes, SHA-256 at rest, 30 min, single use. Bumps tokenVersion.
 **Active categories that contain at least one available dish**
 
 - **Auth:** Public
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `menu_categories`
 - **Response 200** `data` [`CategoryList`]:
   - _[Category][]_
@@ -555,7 +555,7 @@ Token: 32 random bytes, SHA-256 at rest, 30 min, single use. Bumps tokenVersion.
 **Tags in use by available dishes**
 
 - **Auth:** Public
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `menu_tags`
 - **Response 200** `data` [`TagList`]:
   - _[Tag][]_
@@ -568,7 +568,7 @@ Token: 32 random bytes, SHA-256 at rest, 30 min, single use. Bumps tokenVersion.
 Unavailable and deleted dishes are never returned. `sort=popular` orders by orderCount.
 
 - **Auth:** Public
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `menu_items`
 - **Query:** `category?`: string (len 1..120); `tag?`: string (len 1..120); `q?`: string (len 0..100); `sort?`: `popular` \| `price_asc` \| `price_desc` \| `newest`; `featured?`: `true` \| `false`; `page?`: integer (1.., default 1); `limit?`: integer (1..100, default 20)
 - **Response 200** `data` [`MenuPage`]:
@@ -584,7 +584,7 @@ Unavailable and deleted dishes are never returned. `sort=popular` orders by orde
 **One dish by slug**
 
 - **Auth:** Public
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `menu_item`
 - **Path params:** `slug`: string (len 1..120)
 - **Response 200** `data` [`MenuItem`]:
@@ -616,7 +616,7 @@ Unavailable and deleted dishes are never returned. `sort=popular` orders by orde
 Only slots passing every rule (hours, closures, lead time, daysAhead, grid) are listed; full slots appear with `remaining: 0`.
 
 - **Auth:** Public
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `fulfillment_slots`
 - **Query:** `date`: string (date)
 - **Response 200** `data` [`Slots`]:
@@ -630,7 +630,7 @@ Only slots passing every rule (hours, closures, lead time, daysAhead, grid) are 
 **Delivery zone, fee and minimum for a postal code**
 
 - **Auth:** Public + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `fulfillment_checkDelivery`
 - **Body** (application/json) [`CheckDeliveryBody`]:
   - `postalCode`: string (len 2..20)
@@ -648,7 +648,7 @@ Only slots passing every rule (hours, closures, lead time, daysAhead, grid) are 
 Unknown/unavailable/deleted dishes are returned as flagged lines, not errors, so the cart can show them. Also used by checkout and the AI assistant.
 
 - **Auth:** Public + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `cart_quote`
 - **Body** (application/json) [`CartQuoteBody`]:
   - `items`: { dishId: string; quantity: integer (1..99) }[] (items 1..50)
@@ -700,7 +700,7 @@ Requires `Idempotency-Key`. Same key + same body returns the original order (200
 **My orders**
 
 - **Auth:** Signed in + verified email
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `orders_mine`
 - **Query:** `status?`: `pending` \| `confirmed` \| `ready` \| `completed` \| `cancelled`; `page?`: integer (1.., default 1); `limit?`: integer (1..100, default 20)
 - **Response 200** `data` [`OrdersPage`]:
@@ -716,7 +716,7 @@ Requires `Idempotency-Key`. Same key + same body returns the original order (200
 **One of my orders**
 
 - **Auth:** Signed in + verified email
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `orders_mineOne`
 - **Path params:** `orderId`: string
 - **Response 200** `data` [`Order`]:
@@ -748,7 +748,7 @@ Requires `Idempotency-Key`. Same key + same body returns the original order (200
 **Cancel my order (pending only)**
 
 - **Auth:** Signed in + verified email + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `orders_mineCancel`
 - **Path params:** `orderId`: string
 - **Body** (application/json) [`CancelBody`]:
@@ -782,7 +782,7 @@ Requires `Idempotency-Key`. Same key + same body returns the original order (200
 **Cart lines for the still-available dishes of a past order**
 
 - **Auth:** Signed in + verified email + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `orders_mineReorder`
 - **Path params:** `orderId`: string
 - **Response 200** `data` [`Reorder`]:
@@ -933,7 +933,7 @@ Middleware order: rate limit, slow-down, optionalAuth. Tools: get_menu, get_hour
 Revenue = sum of totalCents of non-cancelled orders in the range, bucketed in the business timezone, with previous-period values.
 
 - **Auth:** Staff or Admin
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_stats`
 - **Query:** `range?`: `today` \| `7d` \| `30d` \| `custom`; `from?`: string (date); `to?`: string (date)
 - **Response 200** `data` [`Stats`]:
@@ -954,7 +954,7 @@ Revenue = sum of totalCents of non-cancelled orders in the range, bucketed in th
 **Global search: orders, customers, dishes**
 
 - **Auth:** Staff or Admin
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_search`
 - **Query:** `q`: string (len 2..100)
 - **Response 200** `data` [`SearchResults`]:
@@ -968,7 +968,7 @@ Revenue = sum of totalCents of non-cancelled orders in the range, bucketed in th
 **Counts since notificationsSeenAt**
 
 - **Auth:** Staff or Admin
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_notifications`
 - **Response 200** `data` [`NotificationSummary`]:
   - `since`: string (date-time) \| null
@@ -983,7 +983,7 @@ Revenue = sum of totalCents of non-cancelled orders in the range, bucketed in th
 **Mark notifications seen**
 
 - **Auth:** Staff or Admin + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_notificationsSeen`
 - **Response 200** `data` [`MessageData`]:
   - `message`: string
@@ -996,7 +996,7 @@ Revenue = sum of totalCents of non-cancelled orders in the range, bucketed in th
 ADDED. The dashboard checklist needs server-side counts that no other endpoint exposes.
 
 - **Auth:** Staff or Admin
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_onboarding`
 - **Response 200** `data` [`Onboarding`]:
   - `steps`: { key: `categories` \| `dishes` \| `hours` \| `deliveryZones` \| `heroImage` \| `openOrdering`; done: boolean }[]
@@ -1010,7 +1010,7 @@ ADDED. The dashboard checklist needs server-side counts that no other endpoint e
 **List orders**
 
 - **Auth:** Staff or Admin
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_orders_list`
 - **Query:** `page?`: integer (1.., default 1); `limit?`: integer (1..100, default 20); `q?`: string (len 0..100); `sort?`: string (len 0..40); `status?`: `pending` \| `confirmed` \| `ready` \| `completed` \| `cancelled`; `fulfillment?`: `pickup` \| `delivery`; `source?`: `web` \| `agent` \| `admin`; `from?`: string (date); `to?`: string (date); `slotDate?`: string (date)
 - **Response 200** `data` [`AdminOrdersPage`]:
@@ -1019,6 +1019,7 @@ ADDED. The dashboard checklist needs server-side counts that no other endpoint e
   - `limit`: integer
   - `total`: integer
   - `totalPages`: integer
+  - `statusCounts`: { pending: integer; confirmed: integer; ready: integer; completed: integer; cancelled: integer }
 - **Errors:** `VALIDATION_ERROR`, `AUTH_REQUIRED`, `FORBIDDEN`, `RATE_LIMITED`, `INTERNAL_ERROR`
 
 ### `GET /api/admin/orders/export.csv`
@@ -1039,7 +1040,7 @@ Same filters as the list. Cells starting with = + - @ are prefixed to defuse for
 **Order detail**
 
 - **Auth:** Staff or Admin
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_orders_get`
 - **Path params:** `id`: string
 - **Response 200** `data` [`OrderAdmin`]:
@@ -1076,7 +1077,7 @@ Same filters as the list. Cells starting with = + - @ are prefixed to defuse for
 Uses the same PricingService. `Idempotency-Key` is optional here. `skipAvailabilityChecks` is ADDED: walk-ins routinely fall inside the lead time.
 
 - **Auth:** Staff or Admin + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_orders_create`
 - **Body** (application/json) [`AdminCreateOrderBody`]:
   - `customer`: { name: string (len 1..120); email: string (email, len 0..254); phone: string (len 5..40) }
@@ -1124,7 +1125,7 @@ Uses the same PricingService. `Idempotency-Key` is optional here. `skipAvailabil
 Validated against the single transition table. Appends statusHistory, emails the customer, releases the slot on cancel, increments dish orderCount on completion.
 
 - **Auth:** Staff or Admin + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_orders_status`
 - **Path params:** `id`: string
 - **Body** (application/json) [`OrderStatusBody`]:
@@ -1165,7 +1166,7 @@ Validated against the single transition table. Appends statusHistory, emails the
 Per-order outcome: invalid transitions are reported in `failed`, not by failing the whole call.
 
 - **Auth:** Staff or Admin + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_orders_bulk`
 - **Body** (application/json) [`BulkStatusBody`]:
   - `ids`: string[] (items 1..100)
@@ -1181,7 +1182,7 @@ Per-order outcome: invalid transitions are reported in `failed`, not by failing 
 **Set internal notes**
 
 - **Auth:** Staff or Admin + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_orders_notes`
 - **Path params:** `id`: string
 - **Body** (application/json) [`OrderNotesBody`]:
@@ -1222,7 +1223,7 @@ Per-order outcome: invalid transitions are reported in `failed`, not by failing 
 Read-only for staff so they can find a dish and mark it unavailable mid-service.
 
 - **Auth:** Staff or Admin
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_menu_list`
 - **Query:** `page?`: integer (1.., default 1); `limit?`: integer (1..100, default 20); `q?`: string (len 0..100); `sort?`: string (len 0..40); `category?`: string; `available?`: `true` \| `false`; `deleted?`: `true` \| `false`
 - **Response 200** `data` [`AdminMenuPage`]:
@@ -1238,7 +1239,7 @@ Read-only for staff so they can find a dish and mark it unavailable mid-service.
 **Create dish**
 
 - **Auth:** Admin only + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_menu_create`
 - **Body** (application/json) [`MenuCreateBody`]:
   - `slug?`: string (len 1..120)
@@ -1288,7 +1289,7 @@ Read-only for staff so they can find a dish and mark it unavailable mid-service.
 Declared before `/:id`.
 
 - **Auth:** Admin only + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_menu_reorder`
 - **Body** (application/json) [`ReorderBody`]:
   - `ids`: string[] (items 1..500)
@@ -1301,7 +1302,7 @@ Declared before `/:id`.
 **Get dish**
 
 - **Auth:** Admin only
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_menu_get`
 - **Path params:** `id`: string
 - **Response 200** `data` [`MenuItemAdmin`]:
@@ -1334,7 +1335,7 @@ Declared before `/:id`.
 **Update dish**
 
 - **Auth:** Admin only + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_menu_update`
 - **Path params:** `id`: string
 - **Body** (application/json) [`MenuPatchBody`]:
@@ -1342,15 +1343,15 @@ Declared before `/:id`.
   - `name?`: string (len 1..120)
   - `description?`: string (len 0..2000)
   - `priceCents?`: integer (0..)
-  - `compareAtPriceCents?`: integer (0..)
+  - `compareAtPriceCents?`: integer (0..) \| null
   - `categoryId?`: string
   - `tagIds?`: string[] (items 0..30)
   - `allergenIds?`: string[] (items 0..30)
   - `ingredients?`: (string (len 1..60))[] (items 0..60)
   - `imageIds?`: string[] (items 0..10)
-  - `badge?`: string (len 0..30)
-  - `servesMin?`: integer (1..100)
-  - `servesMax?`: integer (1..100)
+  - `badge?`: string (len 0..30) \| null
+  - `servesMin?`: integer (1..100) \| null
+  - `servesMax?`: integer (1..100) \| null
   - `available?`: boolean
   - `featured?`: boolean
 - **Response 200** `data` [`MenuItemAdmin`]:
@@ -1383,7 +1384,7 @@ Declared before `/:id`.
 **Soft-delete dish**
 
 - **Auth:** Admin only + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_menu_delete`
 - **Path params:** `id`: string
 - **Response 200** `data` [`MessageData`]:
@@ -1395,7 +1396,7 @@ Declared before `/:id`.
 **Restore a soft-deleted dish**
 
 - **Auth:** Admin only + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_menu_restore`
 - **Path params:** `id`: string
 - **Response 200** `data` [`MenuItemAdmin`]:
@@ -1430,7 +1431,7 @@ Declared before `/:id`.
 Staff may use this one write on the menu ("we ran out of X"); everything else on the menu is admin only.
 
 - **Auth:** Staff or Admin + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_menu_availability`
 - **Path params:** `id`: string
 - **Body** (application/json) [`AvailabilityBody`]:
@@ -1465,7 +1466,7 @@ Staff may use this one write on the menu ("we ran out of X"); everything else on
 **Toggle featured**
 
 - **Auth:** Admin only + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_menu_featured`
 - **Path params:** `id`: string
 - **Body** (application/json) [`FeaturedBody`]:
@@ -1502,7 +1503,7 @@ Staff may use this one write on the menu ("we ran out of X"); everything else on
 **List categories with dish counts**
 
 - **Auth:** Admin only
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_categories_list`
 - **Response 200** `data` [`AdminCategoryList`]:
   - _[CategoryAdmin][]_
@@ -1513,7 +1514,7 @@ Staff may use this one write on the menu ("we ran out of X"); everything else on
 **Create category**
 
 - **Auth:** Admin only + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_categories_create`
 - **Body** (application/json) [`CategoryBody`]:
   - `name`: string (len 1..120)
@@ -1536,7 +1537,7 @@ Staff may use this one write on the menu ("we ran out of X"); everything else on
 **Reorder categories**
 
 - **Auth:** Admin only + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_categories_reorder`
 - **Body** (application/json) [`ReorderBody`]:
   - `ids`: string[] (items 1..500)
@@ -1549,7 +1550,7 @@ Staff may use this one write on the menu ("we ran out of X"); everything else on
 **Update category**
 
 - **Auth:** Admin only + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_categories_update`
 - **Path params:** `id`: string
 - **Body** (application/json) [`CategoryPatchBody`]:
@@ -1573,7 +1574,7 @@ Staff may use this one write on the menu ("we ran out of X"); everything else on
 **Delete category (blocked while dishes reference it)**
 
 - **Auth:** Admin only + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_categories_delete`
 - **Path params:** `id`: string
 - **Response 200** `data` [`MessageData`]:
@@ -1585,7 +1586,7 @@ Staff may use this one write on the menu ("we ran out of X"); everything else on
 **List tags**
 
 - **Auth:** Admin only
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_tags_list`
 - **Query:** `kind?`: `dietary` \| `allergen` \| `general`
 - **Response 200** `data` [`AdminTagList`]:
@@ -1597,7 +1598,7 @@ Staff may use this one write on the menu ("we ran out of X"); everything else on
 **Create tag**
 
 - **Auth:** Admin only + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_tags_create`
 - **Body** (application/json) [`TagBody`]:
   - `name`: string (len 1..60)
@@ -1615,7 +1616,7 @@ Staff may use this one write on the menu ("we ran out of X"); everything else on
 **Update tag**
 
 - **Auth:** Admin only + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_tags_update`
 - **Path params:** `id`: string
 - **Body** (application/json) [`TagPatchBody`]:
@@ -1634,7 +1635,7 @@ Staff may use this one write on the menu ("we ran out of X"); everything else on
 **Delete tag (removed from dishes)**
 
 - **Auth:** Admin only + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_tags_delete`
 - **Path params:** `id`: string
 - **Response 200** `data` [`MessageData`]:
@@ -1674,7 +1675,7 @@ multipart/form-data. jpeg/png/webp, max 5 MB, magic-byte check, random storage k
 **List media**
 
 - **Auth:** Admin only
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_media_list`
 - **Query:** `page?`: integer (1.., default 1); `limit?`: integer (1..100, default 20); `q?`: string (len 0..100)
 - **Response 200** `data` [`MediaPage`]:
@@ -1690,7 +1691,7 @@ multipart/form-data. jpeg/png/webp, max 5 MB, magic-byte check, random storage k
 **Edit alt text**
 
 - **Auth:** Admin only + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_media_update`
 - **Path params:** `id`: string
 - **Body** (application/json) [`MediaPatchBody`]:
@@ -1714,7 +1715,7 @@ multipart/form-data. jpeg/png/webp, max 5 MB, magic-byte check, random storage k
 **Delete media (409 when referenced)**
 
 - **Auth:** Admin only + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_media_delete`
 - **Path params:** `id`: string
 - **Response 200** `data` [`MessageData`]:
@@ -1728,7 +1729,7 @@ multipart/form-data. jpeg/png/webp, max 5 MB, magic-byte check, random storage k
 **Get home content (editable form)**
 
 - **Auth:** Admin only
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_content_homeGet`
 - **Response 200** `data` [`HomeContentAdmin`]:
   - `hero`: { eyebrow: string; headline: string; subheadline: string; imageMediaId: string \| null; primaryCta: { label: string; href: string } \| null; secondaryCta: { label: string; href: string } \| null }
@@ -1745,7 +1746,7 @@ multipart/form-data. jpeg/png/webp, max 5 MB, magic-byte check, random storage k
 **Replace home content**
 
 - **Auth:** Admin only + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_content_homePut`
 - **Body** (application/json) [`HomeContentBody`]:
   - `hero`: { eyebrow: string (len 0..200); headline: string (len 0..200); subheadline: string (len 0..2000); imageMediaId: string \| null; primaryCta: { label: string (len 1..60); href: string (len 0..2048) } \| null; secondaryCta: { label: string (len 1..60); href: string (len 0..2048) } \| null }
@@ -1769,7 +1770,7 @@ multipart/form-data. jpeg/png/webp, max 5 MB, magic-byte check, random storage k
 **List testimonials (including unpublished)**
 
 - **Auth:** Admin only
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_testimonials_list`
 - **Response 200** `data` [`testimonialsList`]:
   - _[TestimonialAdmin][]_
@@ -1780,7 +1781,7 @@ multipart/form-data. jpeg/png/webp, max 5 MB, magic-byte check, random storage k
 **Create testimonial**
 
 - **Auth:** Admin only + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_testimonials_create`
 - **Body** (application/json) [`TestimonialBody`]:
   - `quote`: string (len 1..2000)
@@ -1807,7 +1808,7 @@ multipart/form-data. jpeg/png/webp, max 5 MB, magic-byte check, random storage k
 Declared before `/:id` so "reorder" is never parsed as an id.
 
 - **Auth:** Admin only + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_testimonials_reorder`
 - **Body** (application/json) [`ReorderBody`]:
   - `ids`: string[] (items 1..500)
@@ -1820,14 +1821,14 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 **Update testimonial (including publish toggle)**
 
 - **Auth:** Admin only + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_testimonials_update`
 - **Path params:** `id`: string
 - **Body** (application/json) [`TestimonialPatchBody`]:
   - `quote?`: string (len 1..2000)
   - `authorName?`: string (len 1..120)
   - `authorDetail?`: string (len 0..200)
-  - `rating?`: integer (1..5)
+  - `rating?`: integer (1..5) \| null
   - `avatarMediaId?`: string \| null
   - `published?`: boolean
 - **Response 200** `data` [`TestimonialAdmin`]:
@@ -1846,7 +1847,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 **Delete testimonial**
 
 - **Auth:** Admin only + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_testimonials_delete`
 - **Path params:** `id`: string
 - **Response 200** `data` [`MessageData`]:
@@ -1858,7 +1859,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 **List FAQs (including unpublished)**
 
 - **Auth:** Admin only
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_faqs_list`
 - **Response 200** `data` [`faqsList`]:
   - _[FaqAdmin][]_
@@ -1869,7 +1870,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 **Create FAQ**
 
 - **Auth:** Admin only + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_faqs_create`
 - **Body** (application/json) [`FaqBody`]:
   - `question`: string (len 1..200)
@@ -1890,7 +1891,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 Declared before `/:id` so "reorder" is never parsed as an id.
 
 - **Auth:** Admin only + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_faqs_reorder`
 - **Body** (application/json) [`ReorderBody`]:
   - `ids`: string[] (items 1..500)
@@ -1903,7 +1904,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 **Update FAQ (including publish toggle)**
 
 - **Auth:** Admin only + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_faqs_update`
 - **Path params:** `id`: string
 - **Body** (application/json) [`FaqPatchBody`]:
@@ -1923,7 +1924,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 **Delete FAQ**
 
 - **Auth:** Admin only + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_faqs_delete`
 - **Path params:** `id`: string
 - **Response 200** `data` [`MessageData`]:
@@ -1935,7 +1936,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 **List services (including unpublished)**
 
 - **Auth:** Admin only
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_services_list`
 - **Response 200** `data` [`servicesList`]:
   - _[ServiceAdmin][]_
@@ -1946,7 +1947,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 **Create service**
 
 - **Auth:** Admin only + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_services_create`
 - **Body** (application/json) [`ServiceBody`]:
   - `title`: string (len 1..120)
@@ -1973,7 +1974,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 Declared before `/:id` so "reorder" is never parsed as an id.
 
 - **Auth:** Admin only + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_services_reorder`
 - **Body** (application/json) [`ReorderBody`]:
   - `ids`: string[] (items 1..500)
@@ -1986,7 +1987,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 **Update service (including publish toggle)**
 
 - **Auth:** Admin only + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_services_update`
 - **Path params:** `id`: string
 - **Body** (application/json) [`ServicePatchBody`]:
@@ -2012,7 +2013,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 **Delete service**
 
 - **Auth:** Admin only + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_services_delete`
 - **Path params:** `id`: string
 - **Response 200** `data` [`MessageData`]:
@@ -2026,7 +2027,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 **List catering requests**
 
 - **Auth:** Staff or Admin
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_catering_list`
 - **Query:** `page?`: integer (1.., default 1); `limit?`: integer (1..100, default 20); `q?`: string (len 0..100); `sort?`: string (len 0..40); `status?`: `new` \| `contacted` \| `quoted` \| `booked` \| `declined` \| `read` \| `replied` \| `archived`
 - **Response 200** `data` [`CateringPage`]:
@@ -2042,7 +2043,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 **Catering request detail**
 
 - **Auth:** Staff or Admin
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_catering_get`
 - **Path params:** `id`: string
 - **Response 200** `data` [`CateringRequest`]:
@@ -2069,7 +2070,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 **Update status / quote / notes**
 
 - **Auth:** Staff or Admin + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_catering_update`
 - **Path params:** `id`: string
 - **Body** (application/json) [`CateringPatchBody`]:
@@ -2100,7 +2101,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 **Reply by email (stored in replies)**
 
 - **Auth:** Staff or Admin + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_catering_reply`
 - **Path params:** `id`: string
 - **Body** (application/json) [`ReplyBody`]:
@@ -2132,7 +2133,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 **List contact messages**
 
 - **Auth:** Staff or Admin
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_contact_list`
 - **Query:** `page?`: integer (1.., default 1); `limit?`: integer (1..100, default 20); `q?`: string (len 0..100); `sort?`: string (len 0..40); `status?`: `new` \| `contacted` \| `quoted` \| `booked` \| `declined` \| `read` \| `replied` \| `archived`
 - **Response 200** `data` [`ContactPage`]:
@@ -2148,7 +2149,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 **Message detail (marks as read)**
 
 - **Auth:** Staff or Admin
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_contact_get`
 - **Path params:** `id`: string
 - **Response 200** `data` [`ContactMessage`]:
@@ -2168,7 +2169,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 **Change status**
 
 - **Auth:** Staff or Admin + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_contact_update`
 - **Path params:** `id`: string
 - **Body** (application/json) [`ContactPatchBody`]:
@@ -2190,7 +2191,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 **Reply by email**
 
 - **Auth:** Staff or Admin + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_contact_reply`
 - **Path params:** `id`: string
 - **Body** (application/json) [`ReplyBody`]:
@@ -2215,7 +2216,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 **Customers (registered + guests grouped by email)**
 
 - **Auth:** Staff or Admin
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_customers_list`
 - **Query:** `page?`: integer (1.., default 1); `limit?`: integer (1..100, default 20); `q?`: string (len 0..100); `sort?`: string (len 0..40); `registered?`: `true` \| `false`; `vip?`: `true` \| `false`
 - **Response 200** `data` [`CustomersPage`]:
@@ -2231,7 +2232,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 **Customer detail with order history**
 
 - **Auth:** Staff or Admin
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_customers_get`
 - **Path params:** `key`: string (len 3..300)
 - **Response 200** `data` [`CustomerDetail`]:
@@ -2247,7 +2248,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 **List users**
 
 - **Auth:** Admin only
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_users_list`
 - **Query:** `page?`: integer (1.., default 1); `limit?`: integer (1..100, default 20); `q?`: string (len 0..100); `sort?`: string (len 0..40); `role?`: `customer` \| `staff` \| `admin`; `active?`: `true` \| `false`
 - **Response 200** `data` [`UsersPage`]:
@@ -2263,7 +2264,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 **Create a staff/admin user (emails a set-password link)**
 
 - **Auth:** Admin only + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_users_create`
 - **Body** (application/json) [`CreateStaffBody`]:
   - `name`: string (len 1..120)
@@ -2290,7 +2291,7 @@ Declared before `/:id` so "reorder" is never parsed as an id.
 Bumps tokenVersion when role or isActive changes.
 
 - **Auth:** Admin only + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_users_update`
 - **Path params:** `id`: string
 - **Body** (application/json) [`UserPatchBody`]:
@@ -2318,7 +2319,7 @@ Bumps tokenVersion when role or isActive changes.
 **Get full settings**
 
 - **Auth:** Admin only
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_settings_get`
 - **Response 200** `data` [`AdminSettings`]:
   - `businessName`: string
@@ -2349,7 +2350,7 @@ Bumps tokenVersion when role or isActive changes.
 **Update settings**
 
 - **Auth:** Admin only + CSRF
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_settings_patch`
 - **Body** (application/json) [`SettingsPatchBody`]:
   - `businessName?`: string (len 1..120)
@@ -2403,7 +2404,7 @@ Bumps tokenVersion when role or isActive changes.
 **Audit log (read-only)**
 
 - **Auth:** Admin only
-- **Rate limit:** Global: 300 / 15 min per IP
+- **Rate limit:** Global: 1200 / 15 min per IP
 - **operationId:** `admin_audit`
 - **Query:** `page?`: integer (1.., default 1); `limit?`: integer (1..100, default 20); `q?`: string (len 0..100); `sort?`: string (len 0..40); `actor?`: string; `action?`: string (len 0..80); `entityType?`: string (len 0..60); `from?`: string (date); `to?`: string (date)
 - **Response 200** `data` [`AuditPage`]:

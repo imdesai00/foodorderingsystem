@@ -38,6 +38,21 @@ describe('menu management', () => {
     expect(ok.body.data).toMatchObject({ compareAtPriceCents: 1200, tags: [{ slug: 'vegan', kind: 'dietary' }], allergens: [{ slug: 'nuts', kind: 'allergen' }], ingredients: ['rice'], badge: 'New' });
   });
 
+  it('PATCH can clear compare-at price, badge and serves by sending null', async () => {
+    const cat = (await shop.admin.post('/api/admin/categories', { name: 'Mains' })).body.data.id;
+    const d = (await shop.admin.post('/api/admin/menu', { name: 'Dal', priceCents: 900, categoryId: cat, compareAtPriceCents: 1200, badge: 'New', servesMin: 2, servesMax: 3 }).expect(201)).body.data;
+    const r = await shop.admin.patch(`/api/admin/menu/${d.id}`, { compareAtPriceCents: null, badge: null, servesMin: null, servesMax: null }).expect(200);
+    expect(r.body.data.compareAtPriceCents).toBeUndefined();
+    expect(r.body.data.badge || undefined).toBeUndefined(); // the model stores an empty badge as ""
+    expect(r.body.data.servesMin).toBeUndefined();
+    const stored = await MenuItem.findById(d.id).lean();
+    expect(stored?.compareAtPriceCents ?? null).toBeNull();
+    // clearing one field leaves the others alone
+    await shop.admin.patch(`/api/admin/menu/${d.id}`, { badge: 'Hot' }).expect(200);
+    expect((await shop.admin.patch(`/api/admin/menu/${d.id}`, { badge: null }).expect(200)).body.data.badge || undefined).toBeUndefined();
+    await shop.admin.patch(`/api/admin/menu/${d.id}`, { priceCents: null }).expect(400);
+  });
+
   it('availability toggle removes a dish from the storefront and the order flow immediately', async () => {
     const m = await seedMenu(shop.admin);
     expect((await publicItems()).total).toBe(3);

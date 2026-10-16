@@ -61,6 +61,10 @@ describe('order list, search and export', () => {
     expect((await q('')).total).toBe(2);
     expect((await q('status=confirmed')).items.map((o: { id: string }) => o.id)).toEqual([bob.id]);
     expect((await q('fulfillment=pickup')).total).toBe(1);
+    // tab counts ignore the status filter but honour every other one, so one request feeds all tabs
+    expect((await q('')).statusCounts).toEqual({ pending: 1, confirmed: 1, ready: 0, completed: 0, cancelled: 0 });
+    expect((await q('status=confirmed')).statusCounts).toEqual({ pending: 1, confirmed: 1, ready: 0, completed: 0, cancelled: 0 });
+    expect((await q('fulfillment=pickup')).statusCounts).toEqual({ pending: 1, confirmed: 0, ready: 0, completed: 0, cancelled: 0 });
     expect((await q('q=ann%40example')).total).toBe(1);
     expect((await q('q=GL-000002')).items[0].id).toBe(bob.id);
     expect((await q('q=%2B15552222')).total).toBe(1);

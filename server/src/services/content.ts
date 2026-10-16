@@ -36,8 +36,9 @@ export async function updateTestimonial(id: string, b: z.infer<typeof req.Testim
   if (!t) throw notFound('Testimonial');
   await assertMedia(b.avatarMediaId);
   const before = t.toObject();
-  const { avatarMediaId, ...rest } = b;
+  const { avatarMediaId, rating, ...rest } = b;
   t.set(rest);
+  if (rating !== undefined) t.rating = rating ?? undefined;
   if (avatarMediaId !== undefined) t.avatarMediaId = (avatarMediaId ?? undefined) as never;
   await t.save();
   return { before, after: t };

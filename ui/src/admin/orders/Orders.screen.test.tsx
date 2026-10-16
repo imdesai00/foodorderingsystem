@@ -18,8 +18,8 @@ const listApi = (extra: Parameters<typeof stubApi>[0] = () => undefined) => stub
   if (r) return r;
   if (url.pathname === '/api/admin/orders' && init.method === 'GET') {
     const limit = url.searchParams.get('limit');
-    if (limit === '1') return { data: { ...pageOfOrders([a]), total: totals[url.searchParams.get('status') ?? 'pending'] ?? 0 } };
-    return { data: pageOfOrders([a, b], 2) };
+    if (limit === '1') return { data: { ...pageOfOrders([a]), statusCounts: totals } };
+    return { data: { ...pageOfOrders([a, b], 2), statusCounts: totals } };
   }
   return undefined;
 });

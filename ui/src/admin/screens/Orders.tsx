@@ -30,12 +30,9 @@ export default function Orders() {
   const board = f.view === 'board';
 
   const list = usePolledQuery((signal) => api.get<Page<AdminOrder>>('/api/admin/orders', { query: buildListQuery(filters, page), signal }), [JSON.stringify(buildListQuery(filters, page))], { enabled: !board });
-  // The list endpoint returns no per-status totals, so each tab count is a one-row query (limit=1) read from `total`, honouring every other filter.
+  // One row is enough: the response carries per-status totals under every filter except status, so the tabs cost a single request.
   const countsKey = JSON.stringify(buildFilterQuery(filters, { withStatus: false }));
-  const counts = usePolledQuery(async (signal) => {
-    const totals = await Promise.all(ORDER_STATUSES.map((status) => api.get<Page<AdminOrder>>('/api/admin/orders', { query: { ...buildFilterQuery(filters, { withStatus: false }), status, page: 1, limit: 1 }, signal }).then((p) => p.total)));
-    return Object.fromEntries(ORDER_STATUSES.map((st, i) => [st, totals[i]!])) as StatusCounts;
-  }, [countsKey]);
+  const counts = usePolledQuery(async (signal) => (await api.get<Page<AdminOrder> & { statusCounts: StatusCounts }>('/api/admin/orders', { query: { ...buildFilterQuery(filters, { withStatus: false }), page: 1, limit: 1 }, signal })).statusCounts, [countsKey]);
 
   const [boardVersion, setBoardVersion] = useState(0);
   const changed = () => { list.refetch(); counts.refetch(); setBoardVersion((v) => v + 1); void refreshSummary(); };

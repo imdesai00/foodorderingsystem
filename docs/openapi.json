@@ -208,7 +208,7 @@
         "summary": "Issue the CSRF double-submit cookie",
         "description": "ADDED (not in the original spec). Sets the readable `gl_csrf` cookie and returns the same value; the client sends it back as `X-CSRF-Token` on every non-GET. Required before the first POST (login, setup, guest checkout).",
         "x-auth-level": "public",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [],
         "responses": {
           "200": {
@@ -280,7 +280,7 @@
         "summary": "Is first-run setup still needed?",
         "description": "`needsSetup` is true while zero admin users exist.",
         "x-auth-level": "public",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [],
         "responses": {
           "200": {
@@ -486,7 +486,7 @@
         "summary": "Sitemap from live menu and services",
         "description": "ADDED (spec Phase 6 requires a generated sitemap).",
         "x-auth-level": "public",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [],
         "responses": {
           "200": {
@@ -543,7 +543,7 @@
         "summary": "Serve an uploaded image (local storage driver only)",
         "description": "ADDED. Not mounted when STORAGE_DRIVER=s3. Immutable cache headers; keys are random.",
         "x-auth-level": "public",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [],
         "parameters": [
           {
@@ -912,7 +912,7 @@
         ],
         "summary": "Log out (clears cookies)",
         "x-auth-level": "public",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "csrfToken": []
@@ -1004,7 +1004,7 @@
         "summary": "Current user",
         "description": "Role and isActive are read from the database on every call. Returns 401 AUTH_REQUIRED for anonymous callers.",
         "x-auth-level": "user",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": []
@@ -1096,7 +1096,7 @@
         "summary": "Update name / phone",
         "description": "Email cannot be changed (out of scope).",
         "x-auth-level": "user",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -1826,7 +1826,7 @@
         ],
         "summary": "List saved addresses",
         "x-auth-level": "user",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": []
@@ -1915,7 +1915,7 @@
         ],
         "summary": "Add a saved address (max 10)",
         "x-auth-level": "user",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -2049,7 +2049,7 @@
         ],
         "summary": "Update a saved address",
         "x-auth-level": "user",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -2209,7 +2209,7 @@
         ],
         "summary": "Delete a saved address",
         "x-auth-level": "user",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -2362,7 +2362,7 @@
         "summary": "Business info, hours, ordersOpen, banner, currency, zone names, minimums, SEO",
         "description": "404 NOT_FOUND only before setup has run. Includes `features.aiAssistant` (ADDED so the UI can hide the assistant without probing the chat endpoint).",
         "x-auth-level": "public",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [],
         "responses": {
           "200": {
@@ -2449,7 +2449,7 @@
         ],
         "summary": "Home page content",
         "x-auth-level": "public",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [],
         "responses": {
           "200": {
@@ -2520,7 +2520,7 @@
         ],
         "summary": "Published testimonials (sorted)",
         "x-auth-level": "public",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [],
         "responses": {
           "200": {
@@ -2591,7 +2591,7 @@
         ],
         "summary": "Published FAQs (sorted)",
         "x-auth-level": "public",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [],
         "responses": {
           "200": {
@@ -2662,7 +2662,7 @@
         ],
         "summary": "Published services (sorted)",
         "x-auth-level": "public",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [],
         "responses": {
           "200": {
@@ -2733,7 +2733,7 @@
         ],
         "summary": "One published service",
         "x-auth-level": "public",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [],
         "parameters": [
           {
@@ -2849,7 +2849,7 @@
         ],
         "summary": "Active categories that contain at least one available dish",
         "x-auth-level": "public",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [],
         "responses": {
           "200": {
@@ -2920,7 +2920,7 @@
         ],
         "summary": "Tags in use by available dishes",
         "x-auth-level": "public",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [],
         "responses": {
           "200": {
@@ -2992,7 +2992,7 @@
         "summary": "List dishes",
         "description": "Unavailable and deleted dishes are never returned. `sort=popular` orders by orderCount.",
         "x-auth-level": "public",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [],
         "parameters": [
           {
@@ -3159,7 +3159,7 @@
         ],
         "summary": "One dish by slug",
         "x-auth-level": "public",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [],
         "parameters": [
           {
@@ -3276,7 +3276,7 @@
         "summary": "Pickup slots for a date with remaining capacity",
         "description": "Only slots passing every rule (hours, closures, lead time, daysAhead, grid) are listed; full slots appear with `remaining: 0`.",
         "x-auth-level": "public",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [],
         "parameters": [
           {
@@ -3375,7 +3375,7 @@
         ],
         "summary": "Delivery zone, fee and minimum for a postal code",
         "x-auth-level": "public",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "csrfToken": []
@@ -3509,7 +3509,7 @@
         "summary": "Price a cart (the only source of prices)",
         "description": "Unknown/unavailable/deleted dishes are returned as flagged lines, not errors, so the cart can show them. Also used by checkout and the AI assistant.",
         "x-auth-level": "public",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "csrfToken": []
@@ -3834,7 +3834,7 @@
         ],
         "summary": "My orders",
         "x-auth-level": "verified",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": []
@@ -3995,7 +3995,7 @@
         ],
         "summary": "One of my orders",
         "x-auth-level": "verified",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": []
@@ -4146,7 +4146,7 @@
         ],
         "summary": "Cancel my order (pending only)",
         "x-auth-level": "verified",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -4324,7 +4324,7 @@
         ],
         "summary": "Cart lines for the still-available dishes of a past order",
         "x-auth-level": "verified",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -5152,7 +5152,7 @@
         "summary": "Dashboard stats",
         "description": "Revenue = sum of totalCents of non-cancelled orders in the range, bucketed in the business timezone, with previous-period values.",
         "x-auth-level": "staff",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": []
@@ -5312,7 +5312,7 @@
         ],
         "summary": "Global search: orders, customers, dishes",
         "x-auth-level": "staff",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": []
@@ -5447,7 +5447,7 @@
         ],
         "summary": "Counts since notificationsSeenAt",
         "x-auth-level": "staff",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": []
@@ -5554,7 +5554,7 @@
         ],
         "summary": "Mark notifications seen",
         "x-auth-level": "staff",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -5663,7 +5663,7 @@
         "summary": "Onboarding checklist state",
         "description": "ADDED. The dashboard checklist needs server-side counts that no other endpoint exposes.",
         "x-auth-level": "staff",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": []
@@ -5770,7 +5770,7 @@
         ],
         "summary": "List orders",
         "x-auth-level": "staff",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": []
@@ -6004,7 +6004,7 @@
         "summary": "Create a phone / walk-in order",
         "description": "Uses the same PricingService. `Idempotency-Key` is optional here. `skipAvailabilityChecks` is ADDED: walk-ins routinely fall inside the lead time.",
         "x-auth-level": "staff",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -6354,7 +6354,7 @@
         ],
         "summary": "Order detail",
         "x-auth-level": "staff",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": []
@@ -6506,7 +6506,7 @@
         "summary": "Change status",
         "description": "Validated against the single transition table. Appends statusHistory, emails the customer, releases the slot on cancel, increments dish orderCount on completion.",
         "x-auth-level": "staff",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -6685,7 +6685,7 @@
         "summary": "Bulk status change",
         "description": "Per-order outcome: invalid transitions are reported in `failed`, not by failing the whole call.",
         "x-auth-level": "staff",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -6819,7 +6819,7 @@
         ],
         "summary": "Set internal notes",
         "x-auth-level": "staff",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -6982,7 +6982,7 @@
         "summary": "List dishes (optionally deleted)",
         "description": "Read-only for staff so they can find a dish and mark it unavailable mid-service.",
         "x-auth-level": "staff",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": []
@@ -7179,7 +7179,7 @@
         ],
         "summary": "Create dish",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -7346,7 +7346,7 @@
         "summary": "Reorder dishes",
         "description": "Declared before `/:id`.",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -7480,7 +7480,7 @@
         ],
         "summary": "Get dish",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": []
@@ -7629,7 +7629,7 @@
         ],
         "summary": "Update dish",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -7805,7 +7805,7 @@
         ],
         "summary": "Soft-delete dish",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -7957,7 +7957,7 @@
         ],
         "summary": "Restore a soft-deleted dish",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -8126,7 +8126,7 @@
         "summary": "Toggle availability",
         "description": "Staff may use this one write on the menu (\"we ran out of X\"); everything else on the menu is admin only.",
         "x-auth-level": "staff",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -8288,7 +8288,7 @@
         ],
         "summary": "Toggle featured",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -8450,7 +8450,7 @@
         ],
         "summary": "List categories with dish counts",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": []
@@ -8555,7 +8555,7 @@
         ],
         "summary": "Create category",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -8705,7 +8705,7 @@
         ],
         "summary": "Reorder categories",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -8839,7 +8839,7 @@
         ],
         "summary": "Update category",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -9015,7 +9015,7 @@
         ],
         "summary": "Delete category (blocked while dishes reference it)",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -9183,7 +9183,7 @@
         ],
         "summary": "List tags",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": []
@@ -9319,7 +9319,7 @@
         ],
         "summary": "Create tag",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -9469,7 +9469,7 @@
         ],
         "summary": "Update tag",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -9645,7 +9645,7 @@
         ],
         "summary": "Delete tag (removed from dishes)",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -9962,7 +9962,7 @@
         ],
         "summary": "List media",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": []
@@ -10117,7 +10117,7 @@
         ],
         "summary": "Edit alt text",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -10277,7 +10277,7 @@
         ],
         "summary": "Delete media (409 when referenced)",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -10445,7 +10445,7 @@
         ],
         "summary": "Get home content (editable form)",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": []
@@ -10550,7 +10550,7 @@
         ],
         "summary": "Replace home content",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -10684,7 +10684,7 @@
         ],
         "summary": "List testimonials (including unpublished)",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": []
@@ -10789,7 +10789,7 @@
         ],
         "summary": "Create testimonial",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -10940,7 +10940,7 @@
         "summary": "Reorder testimonials",
         "description": "Declared before `/:id` so \"reorder\" is never parsed as an id.",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -11074,7 +11074,7 @@
         ],
         "summary": "Update testimonial (including publish toggle)",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -11250,7 +11250,7 @@
         ],
         "summary": "Delete testimonial",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -11402,7 +11402,7 @@
         ],
         "summary": "List FAQs (including unpublished)",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": []
@@ -11507,7 +11507,7 @@
         ],
         "summary": "Create FAQ",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -11658,7 +11658,7 @@
         "summary": "Reorder FAQs",
         "description": "Declared before `/:id` so \"reorder\" is never parsed as an id.",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -11792,7 +11792,7 @@
         ],
         "summary": "Update FAQ (including publish toggle)",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -11968,7 +11968,7 @@
         ],
         "summary": "Delete FAQ",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -12120,7 +12120,7 @@
         ],
         "summary": "List services (including unpublished)",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": []
@@ -12225,7 +12225,7 @@
         ],
         "summary": "Create service",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -12376,7 +12376,7 @@
         "summary": "Reorder services",
         "description": "Declared before `/:id` so \"reorder\" is never parsed as an id.",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -12510,7 +12510,7 @@
         ],
         "summary": "Update service (including publish toggle)",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -12686,7 +12686,7 @@
         ],
         "summary": "Delete service",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -12838,7 +12838,7 @@
         ],
         "summary": "List catering requests",
         "x-auth-level": "staff",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": []
@@ -13021,7 +13021,7 @@
         ],
         "summary": "Catering request detail",
         "x-auth-level": "staff",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": []
@@ -13170,7 +13170,7 @@
         ],
         "summary": "Update status / quote / notes",
         "x-auth-level": "staff",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -13332,7 +13332,7 @@
         ],
         "summary": "Reply by email (stored in replies)",
         "x-auth-level": "staff",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -13494,7 +13494,7 @@
         ],
         "summary": "List contact messages",
         "x-auth-level": "staff",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": []
@@ -13677,7 +13677,7 @@
         ],
         "summary": "Message detail (marks as read)",
         "x-auth-level": "staff",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": []
@@ -13826,7 +13826,7 @@
         ],
         "summary": "Change status",
         "x-auth-level": "staff",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -13988,7 +13988,7 @@
         ],
         "summary": "Reply by email",
         "x-auth-level": "staff",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -14150,7 +14150,7 @@
         ],
         "summary": "Customers (registered + guests grouped by email)",
         "x-auth-level": "staff",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": []
@@ -14339,7 +14339,7 @@
         ],
         "summary": "Customer detail with order history",
         "x-auth-level": "staff",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": []
@@ -14490,7 +14490,7 @@
         ],
         "summary": "List users",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": []
@@ -14678,7 +14678,7 @@
         ],
         "summary": "Create a staff/admin user (emails a set-password link)",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -14829,7 +14829,7 @@
         "summary": "Change role / active / VIP",
         "description": "Bumps tokenVersion when role or isActive changes.",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -15007,7 +15007,7 @@
         ],
         "summary": "Get full settings",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": []
@@ -15112,7 +15112,7 @@
         ],
         "summary": "Update settings",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": [],
@@ -15246,7 +15246,7 @@
         ],
         "summary": "Audit log (read-only)",
         "x-auth-level": "admin",
-        "x-rate-limit": "Global: 300 / 15 min per IP",
+        "x-rate-limit": "Global: 1200 / 15 min per IP",
         "security": [
           {
             "cookieAuth": []
@@ -20484,9 +20484,16 @@
             "description": "Integer minor currency units"
           },
           "compareAtPriceCents": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "Integer minor currency units"
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Integer minor currency units"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "categoryId": {
             "type": "string",
@@ -20530,18 +20537,39 @@
             }
           },
           "badge": {
-            "type": "string",
-            "maxLength": 30
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 30
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "servesMin": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 100
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "servesMax": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 100
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "available": {
             "type": "boolean"
@@ -21076,9 +21104,16 @@
             "maxLength": 200
           },
           "rating": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 5
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "avatarMediaId": {
             "anyOf": [
@@ -21854,6 +21889,35 @@
           },
           "totalPages": {
             "type": "integer"
+          },
+          "statusCounts": {
+            "type": "object",
+            "properties": {
+              "pending": {
+                "type": "integer"
+              },
+              "confirmed": {
+                "type": "integer"
+              },
+              "ready": {
+                "type": "integer"
+              },
+              "completed": {
+                "type": "integer"
+              },
+              "cancelled": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "pending",
+              "confirmed",
+              "ready",
+              "completed",
+              "cancelled"
+            ],
+            "additionalProperties": false,
+            "description": "Orders per status under every filter EXCEPT status, so tabs can show counts from one request."
           }
         },
         "required": [
@@ -21861,7 +21925,8 @@
           "page",
           "limit",
           "total",
-          "totalPages"
+          "totalPages",
+          "statusCounts"
         ],
         "additionalProperties": false
       },

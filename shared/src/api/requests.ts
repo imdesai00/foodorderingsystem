@@ -117,7 +117,10 @@ const dishFields = {
   available: opt(z.boolean()), featured: opt(z.boolean()),
 };
 export const MenuCreateBody = named('MenuCreateBody', z.object(dishFields));
-export const MenuPatchBody = named('MenuPatchBody', z.object(dishFields).partial().refine((v) => Object.keys(v).length > 0, 'Nothing to update'));
+/** In a PATCH these four can be cleared by sending null (JSON has no way to send "undefined"). */
+const dishPatchFields = { ...dishFields, compareAtPriceCents: cents.nullable().optional(), badge: freeText(30).nullable().optional(),
+  servesMin: z.number().int().min(1).max(100).nullable().optional(), servesMax: z.number().int().min(1).max(100).nullable().optional() };
+export const MenuPatchBody = named('MenuPatchBody', z.object(dishPatchFields).partial().refine((v) => Object.keys(v).length > 0, 'Nothing to update'));
 export const AdminMenuQuery = named('AdminMenuQuery', pageQuery.extend({ category: opt(objectId), available: opt(queryBool), deleted: opt(queryBool) }));
 export const AvailabilityBody = named('AvailabilityBody', z.object({ available: z.boolean() }));
 export const FeaturedBody = named('FeaturedBody', z.object({ featured: z.boolean() }));
@@ -146,7 +149,7 @@ export const TestimonialBody = named('TestimonialBody', z.object({
   quote: freeText(LIMITS.description).min(1), authorName: freeText(LIMITS.name).min(1), authorDetail: opt(freeText(LIMITS.shortText)),
   rating: opt(z.number().int().min(1).max(5)), avatarMediaId: z.union([objectId, z.null()]).optional(), published: opt(z.boolean()),
 }));
-export const TestimonialPatchBody = named('TestimonialPatchBody', TestimonialBody.partial().refine((v) => Object.keys(v).length > 0, 'Nothing to update'));
+export const TestimonialPatchBody = named('TestimonialPatchBody', TestimonialBody.partial().extend({ rating: z.number().int().min(1).max(5).nullable().optional() }).refine((v) => Object.keys(v).length > 0, 'Nothing to update'));
 export const FaqBody = named('FaqBody', z.object({ question: freeText(LIMITS.shortText).min(1), answer: freeText(LIMITS.markdown).min(1), published: opt(z.boolean()) }));
 export const FaqPatchBody = named('FaqPatchBody', FaqBody.partial().refine((v) => Object.keys(v).length > 0, 'Nothing to update'));
 export const ServiceBody = named('ServiceBody', z.object({

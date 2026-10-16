@@ -36,7 +36,7 @@ export interface Endpoint {
 }
 
 export const RL = {
-  global: 'Global: 300 / 15 min per IP',
+  global: 'Global: 1200 / 15 min per IP',
   login: '10 / 15 min per IP + email',
   register: '10 / hour per IP',
   forgot: '5 / 15 min per IP + email',
@@ -55,7 +55,10 @@ const list = <T extends z.ZodType>(name: string, item: T) => named(name, pageOf(
 const arr = <T extends z.ZodType>(name: string, item: T) => named(name, z.array(item));
 
 const OrdersPage = list('OrdersPage', D.OrderDto);
-const AdminOrdersPage = list('AdminOrdersPage', D.OrderAdminDto);
+const AdminOrdersPage = named('AdminOrdersPage', pageOf(D.OrderAdminDto).extend({
+  statusCounts: z.object({ pending: z.number().int(), confirmed: z.number().int(), ready: z.number().int(), completed: z.number().int(), cancelled: z.number().int() })
+    .meta({ description: 'Orders per status under every filter EXCEPT status, so tabs can show counts from one request.' }),
+}));
 const MenuPage = list('MenuPage', D.MenuItemDto);
 const AdminMenuPage = list('AdminMenuPage', D.MenuItemAdminDto);
 const CustomersPage = list('CustomersPage', D.CustomerDto);

@@ -54,15 +54,19 @@ export async function createDish(b: DishInput): Promise<MenuItemDoc> {
   return MenuItem.create({ ...b, slug, sortOrder: await nextSort(sortable(MenuItem), { categoryId: b.categoryId, deletedAt: null }) });
 }
 
-export async function updateDish(id: string, b: Partial<DishInput>): Promise<{ before: MenuItemDoc; after: MenuItemDoc }> {
+export async function updateDish(id: string, b: z.infer<typeof req.MenuPatchBody>): Promise<{ before: MenuItemDoc; after: MenuItemDoc }> {
   const dish = await MenuItem.findOne({ _id: id, deletedAt: null });
   if (!dish) throw notFound('Dish');
-  await assertRefs(b);
+  await assertRefs(b as Partial<DishInput>);
   const before = dish.toObject() as unknown as MenuItemDoc;
   if (b.slug && b.slug !== dish.slug && (await MenuItem.exists({ slug: b.slug, deletedAt: null, _id: op({ $ne: dish._id }) }))) throw ApiError.of('CONFLICT', 'A dish with that slug already exists');
-  const { compareAtPriceCents, ...rest } = b;
+  // null means "clear it": Mongoose unsets a path set to undefined.
+  const { compareAtPriceCents, badge, servesMin, servesMax, ...rest } = b;
   dish.set(rest);
-  if ('compareAtPriceCents' in b) dish.compareAtPriceCents = compareAtPriceCents;
+  if (compareAtPriceCents !== undefined) dish.compareAtPriceCents = compareAtPriceCents ?? undefined;
+  if (badge !== undefined) dish.badge = badge ?? undefined;
+  if (servesMin !== undefined) dish.servesMin = servesMin ?? undefined;
+  if (servesMax !== undefined) dish.servesMax = servesMax ?? undefined;
   await dish.save();
   return { before, after: dish };
 }
