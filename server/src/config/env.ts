@@ -6,8 +6,9 @@ const optional = z.string().trim().min(1).optional();
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
-  MONGO_URL: z.string().trim().min(1, 'MONGO_URL is required'),
-  DB_NAME: z.string().trim().min(1).default('gathered_ladle'),
+  DATABASE_URL: z.string().trim().min(1, 'DATABASE_URL is required').refine((v) => /^postgres(ql)?:\/\//.test(v), 'DATABASE_URL must be a postgres:// or postgresql:// URL'),
+  DB_POOL_MAX: z.coerce.number().int().min(1).max(200).default(10),
+  DB_SSL: bool.default(false),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
   SETUP_TOKEN: z.string().min(16, 'SETUP_TOKEN must be at least 16 characters').optional(),
   FRONTEND_URL: z.url({ protocol: /^https?$/ }).default('http://localhost:5173'),
@@ -36,8 +37,9 @@ export interface Config {
   isProduction: boolean;
   isTest: boolean;
   port: number;
-  mongoUrl: string;
-  dbName: string;
+  databaseUrl: string;
+  dbPoolMax: number;
+  dbSsl: boolean;
   jwtSecret: string;
   setupToken?: string;
   frontendUrl: string;
@@ -85,8 +87,9 @@ export function loadConfig(source: Record<string, string | undefined> = process.
     isProduction: prod,
     isTest: e.NODE_ENV === 'test',
     port: e.PORT,
-    mongoUrl: e.MONGO_URL,
-    dbName: e.DB_NAME,
+    databaseUrl: e.DATABASE_URL,
+    dbPoolMax: e.DB_POOL_MAX,
+    dbSsl: e.DB_SSL,
     jwtSecret: e.JWT_SECRET,
     setupToken: e.SETUP_TOKEN,
     frontendUrl: e.FRONTEND_URL.replace(/\/$/, ''),

@@ -6,7 +6,7 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import type { AppContext } from './context.js';
 import { docsRouter } from './docs/router.js';
-import { sanitizeInput, requestId } from './http/middleware/basics.js';
+import { requestId } from './http/middleware/basics.js';
 import { errorHandler, notFoundHandler } from './http/middleware/errors.js';
 import { createLimiters, type LimiterOptions } from './http/middleware/rateLimit.js';
 import { Handlers } from './http/route.js';
@@ -51,7 +51,6 @@ export function createApp(ctx: AppContext, options: AppOptions = {}): Express {
   app.use(cookieParser());
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: false, limit: '1mb' }));
-  app.use(sanitizeInput);
 
   const limiters = createLimiters({ enabled: options.enabled ?? true, slowDownDelayMs: options.slowDownDelayMs });
   app.use(limiters.global);

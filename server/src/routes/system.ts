@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import { pingDb } from '../db/client.js';
 import { CSRF_COOKIE } from '@gl/shared';
 import { MenuItem, ServiceOffering } from '../models/index.js';
 import { ApiError } from '../lib/ApiError.js';
@@ -16,7 +16,7 @@ export function registerSystem(h: Handlers): void {
 
   h.add('system.ready', async () => {
     try {
-      await mongoose.connection.db!.admin().ping();
+      await pingDb();
     } catch {
       throw ApiError.of('SERVICE_UNAVAILABLE', 'Database is not reachable');
     }

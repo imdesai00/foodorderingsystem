@@ -1,11 +1,10 @@
 import type { Server } from 'node:http';
 import { createOpenAI } from '@ai-sdk/openai';
-import mongoose from 'mongoose';
 import { createApp } from './app.js';
 import { ConfigError, loadConfig, type Config } from './config/env.js';
 import type { AppContext } from './context.js';
+import { connectDb, disconnectDb, pingDb, runMigrations } from './db/client.js';
 import { logger } from './lib/logger.js';
-import { ensureIndexes } from './models/index.js';
 import { createMailer } from './services/mail.js';
 import { reconcileSlotUsage } from './services/slots.js';
 import { needsSetup } from './services/setup.js';
@@ -20,8 +19,10 @@ async function main(): Promise<void> {
   const config = loadConfig();
   const ctx = buildContext(config);
 
-  await mongoose.connect(config.mongoUrl, { dbName: config.dbName, serverSelectionTimeoutMS: 10_000 });
-  await ensureIndexes();
+  const handle = connectDb({ url: config.databaseUrl, max: config.dbPoolMax, ssl: config.dbSsl });
+  await pingDb();
+  // Pending migrations are applied before the first request so a deploy can never serve a schema the code does not match.
+  await runMigrations(handle);
   if ((await needsSetup()) && !config.setupToken) throw new ConfigError(['SETUP_TOKEN is required until the first admin has been created via /setup']);
   if (!config.openaiApiKey) logger.info('OPENAI_API_KEY is not set: the AI ordering assistant is disabled');
   if (config.storage.driver === 'local' && config.isProduction) logger.warn('STORAGE_DRIVER=local: uploads live on this machine\'s disk, which is lost on serverless/ephemeral hosts. Use s3 there.');
@@ -39,7 +40,7 @@ async function main(): Promise<void> {
     clearInterval(reconcile);
     const force = setTimeout(() => { logger.error('forced shutdown after timeout'); process.exit(1); }, 10_000);
     force.unref();
-    server.close(() => { mongoose.disconnect().finally(() => process.exit(0)); });
+    server.close(() => { disconnectDb().finally(() => process.exit(0)); });
   };
   process.on('SIGTERM', () => shutdown('SIGTERM'));
   process.on('SIGINT', () => shutdown('SIGINT'));

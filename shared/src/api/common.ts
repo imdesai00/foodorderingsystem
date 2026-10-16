@@ -3,7 +3,7 @@ import { LIMITS, PATTERNS } from '../limits.js';
 import { isValidDateString } from '../time.js';
 import { named } from './registry.js';
 
-export const objectId = z.string().regex(/^[a-f0-9]{24}$/i, 'Invalid id').meta({ description: 'MongoDB ObjectId (24 hex chars)' });
+export const entityId = z.uuid('Invalid id').meta({ description: 'UUID of the entity (opaque to clients)', format: 'uuid' });
 export const emailSchema = z.string().trim().toLowerCase().max(LIMITS.email).pipe(z.email()).meta({ format: 'email' });
 export const passwordSchema = z.string().min(LIMITS.passwordMin).max(LIMITS.passwordMax);
 export const nameSchema = z.string().trim().min(1).max(LIMITS.name);
@@ -17,7 +17,7 @@ export const cents = z.number().int().min(0).meta({ description: 'Integer minor 
 export const bps = z.number().int().min(0).max(10_000).meta({ description: 'Basis points (825 = 8.25%)' });
 export const currencyCode = z.string().regex(PATTERNS.currency);
 export const token = z.string().min(20).max(200);
-export const idParam = named('IdParam', z.object({ id: objectId }));
+export const idParam = named('IdParam', z.object({ id: entityId }));
 
 /** Query-string booleans arrive as text. */
 export const queryBool = z.enum(['true', 'false']);
@@ -44,4 +44,4 @@ export const addressInput = named(
   }),
 );
 
-export const reorderBody = named('ReorderBody', z.object({ ids: z.array(objectId).min(1).max(500) }).meta({ description: 'All ids in their new order' }));
+export const reorderBody = named('ReorderBody', z.object({ ids: z.array(entityId).min(1).max(500) }).meta({ description: 'All ids in their new order' }));

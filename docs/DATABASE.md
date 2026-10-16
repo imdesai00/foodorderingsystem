@@ -462,7 +462,7 @@ and `tax_delivery_fee` are **snapshots** so historical tax stays explainable aft
 `idempotency_request_hash` distinguishes "same key, same body" (replay) from "same key, different body" (409).
 Indexes: unique `(order_number)`, unique `(idempotency_key) WHERE idempotency_key IS NOT NULL`, `(user_id, created_at DESC)`,
 `(customer_email, created_at DESC)`, `(status, created_at DESC)`, `(pickup_date, pickup_start)`, `(created_at DESC)`, and a trigram GIN index on
-`lower(concat_ws(' ', order_number, customer_name, customer_email, customer_phone))` used by the admin search.
+`lower(order_number || ' ' || customer_name || ' ' || customer_email || ' ' || customer_phone)` used by the admin search.
 
 ### order_items
 Snapshot of each line (`name`, `unit_price_cents`) so later menu edits never change history. Primary key `(order_id, position)`,
