@@ -82,3 +82,16 @@ describe('api client', () => {
     expect(assetUrl('data:image/png;base64,AAA')).toBe('data:image/png;base64,AAA');
   });
 });
+
+describe('same-origin deployment (VITE_API_URL empty)', () => {
+  it('builds absolute URLs against the page origin and leaves asset URLs relative', async () => {
+    vi.stubEnv('VITE_API_URL', '');
+    vi.resetModules();
+    const mod = await import('./api');
+    queue.push(json(200, { success: true, data: 1 }));
+    await mod.api.get('/api/x', { query: { a: '1' } });
+    expect(calls.at(-1)!.url).toBe(`${window.location.origin}/api/x?a=1`);
+    expect(mod.assetUrl('/uploads/a.jpg')).toBe('/uploads/a.jpg');
+    vi.unstubAllEnvs();
+  });
+});

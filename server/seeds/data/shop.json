@@ -1,0 +1,48 @@
+{
+  "admin": { "name": "Rosa Delgado" },
+  "business": {
+    "businessName": "Gathered Ladle",
+    "currency": "USD",
+    "timezone": "America/New_York",
+    "locale": "en-US",
+    "phone": "(718) 555-0142",
+    "email": "hello@gatheredladle.example",
+    "address": "214 Wythe Avenue, Brooklyn, NY 11249"
+  },
+  "settings": {
+    "socialLinks": [
+      { "platform": "Instagram", "url": "https://www.instagram.com/gatheredladle" },
+      { "platform": "Facebook", "url": "https://www.facebook.com/gatheredladle" },
+      { "platform": "Google Maps", "url": "https://maps.google.com/?q=214+Wythe+Avenue+Brooklyn+NY" }
+    ],
+    "weeklyHours": [
+      { "day": 0, "open": "10:00", "close": "14:00", "closed": true },
+      { "day": 1, "open": "11:00", "close": "20:00", "closed": false },
+      { "day": 2, "open": "11:00", "close": "20:00", "closed": false },
+      { "day": 3, "open": "11:00", "close": "20:00", "closed": false },
+      { "day": 4, "open": "11:00", "close": "20:00", "closed": false },
+      { "day": 5, "open": "11:00", "close": "21:00", "closed": false },
+      { "day": 6, "open": "10:00", "close": "21:00", "closed": false }
+    ],
+    "deliveryZones": [
+      { "name": "Williamsburg & Greenpoint", "postalCodes": ["11211", "11249", "11222"], "feeCents": 400, "minOrderCents": 2500 },
+      { "name": "East Williamsburg & Bushwick", "postalCodes": ["11206", "11237", "11221"], "feeCents": 600, "minOrderCents": 3500 },
+      { "name": "Bed-Stuy & Clinton Hill", "postalCodes": ["11205", "11216", "11238"], "feeCents": 800, "minOrderCents": 4500 }
+    ],
+    "pickupMinOrderCents": 1000,
+    "taxRateBps": 888,
+    "taxDeliveryFee": false,
+    "pickupSlots": { "slotLengthMinutes": 15, "leadTimeMinutes": 90, "daysAhead": 14, "capacityPerSlot": 4 },
+    "ordersOpen": true,
+    "closedMessage": "We are not taking online orders right now. Call us on (718) 555-0142 or check back soon.",
+    "announcementBanner": { "text": "Pre-order a family tray by Thursday for Saturday pickup and skip the weekend rush.", "active": true, "tone": "info" },
+    "seo": {
+      "defaultTitle": "Gathered Ladle | Home-Cooked Family Kitchen in Brooklyn",
+      "defaultDescription": "Slow-simmered soups, comforting mains and family trays made from scratch in our Williamsburg kitchen. Order online for pickup or neighborhood delivery."
+    }
+  },
+  "relativeClosures": [
+    { "daysFromToday": 19, "reason": "Closed for a family wedding" },
+    { "daysFromToday": 40, "reason": "Kitchen deep clean and inspection" }
+  ]
+}

@@ -1,8 +1,9 @@
 import type { RequestHandler } from 'express';
-import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
+import rateLimit, { ipKeyGenerator, type Store } from 'express-rate-limit';
 import { slowDown } from 'express-slow-down';
 import { RL } from '@gl/shared';
 import { ApiError } from '../../lib/ApiError.js';
+import { PgRateLimitStore } from './rateLimitStore.js';
 
 type Keyed = 'ip' | 'ipEmail' | 'user';
 interface Rule { windowMs: number; limit: number; key: Keyed }
@@ -24,15 +25,16 @@ export const RULES: Record<keyof typeof RL, Rule> = {
   export: { windowMs: 15 * MIN, limit: 10, key: 'user' },
 };
 
-export interface LimiterOptions { enabled: boolean; slowDownDelayMs?: number }
+export interface LimiterOptions { enabled: boolean; slowDownDelayMs?: number; /** Where strict limiters keep counters. The global limiter always stays in memory (it is loose and runs on every request). */ store?: 'memory' | 'postgres' }
 
 const emailOf = (req: { body?: unknown }): string => {
   const e = (req.body as { email?: unknown } | undefined)?.email;
   return typeof e === 'string' ? e.trim().toLowerCase().slice(0, 254) : '';
 };
 
-function build(rule: Rule): RequestHandler {
+function build(rule: Rule, store?: Store): RequestHandler {
   return rateLimit({
+    ...(store ? { store, passOnStoreError: true } : {}),
     windowMs: rule.windowMs, limit: rule.limit, standardHeaders: 'draft-7', legacyHeaders: false,
     keyGenerator: (req) => {
       const ip = ipKeyGenerator(req.ip ?? '0.0.0.0');
@@ -66,7 +68,7 @@ export function createLimiters(opts: LimiterOptions): Limiters {
     forEndpoint(text) {
       const key = byText.get(text);
       if (!key || key === 'global') return [];
-      if (!built.has(key)) built.set(key, build(RULES[key]));
+      if (!built.has(key)) built.set(key, build(RULES[key], opts.store === 'postgres' ? new PgRateLimitStore(key) : undefined));
       const chain = [built.get(key)!];
       // spec order for the assistant: rate limit -> slow-down -> optionalAuth -> controller
       if (key === 'agent') chain.push(slowDown({ windowMs: MIN, delayAfter: 4, delayMs: (used) => (used - 4) * (opts.slowDownDelayMs ?? 400), maxDelayMs: 8_000 }));

@@ -1,0 +1,177 @@
+{
+  "home": {
+    "hero": {
+      "eyebrow": "Family kitchen in Williamsburg, Brooklyn",
+      "headline": "Home-cooked comfort, ladled fresh every day",
+      "subheadline": "Soups simmered for hours, braises that fall off the bone and trays big enough for the whole table. Order for pickup or neighborhood delivery.",
+      "imageMediaId": null,
+      "primaryCta": {
+        "label": "Order online",
+        "href": "/menu"
+      },
+      "secondaryCta": {
+        "label": "Plan an event",
+        "href": "/catering"
+      }
+    },
+    "trustItems": [
+      {
+        "icon": "leaf",
+        "label": "Made from scratch daily"
+      },
+      {
+        "icon": "heart",
+        "label": "Family recipes since 1974"
+      },
+      {
+        "icon": "truck",
+        "label": "Delivery across North Brooklyn"
+      },
+      {
+        "icon": "shield",
+        "label": "Allergens clearly labeled"
+      }
+    ],
+    "howItWorks": [
+      {
+        "icon": "utensils",
+        "title": "Pick your dishes",
+        "body": "Browse the menu, filter by dietary needs and add what you like. Prices include everything except tax and delivery."
+      },
+      {
+        "icon": "calendar",
+        "title": "Choose a time",
+        "body": "Select a 15-minute pickup window, or enter your postal code to see if we deliver to your block."
+      },
+      {
+        "icon": "bag",
+        "title": "We cook it fresh",
+        "body": "Your order is packed hot as your window opens. Track it from the confirmation email at any time."
+      }
+    ],
+    "whyUs": [
+      {
+        "icon": "heart",
+        "title": "Recipes with history",
+        "body": "Rosa and Miguel Delgado still cook from the index cards Grandma Rose filled in the seventies. Nothing has been simplified for convenience."
+      },
+      {
+        "icon": "leaf",
+        "title": "Honest ingredients",
+        "body": "We buy produce from the Saturday farmers market, bake our own bread and make stock from real bones. No bases, no shortcuts."
+      },
+      {
+        "icon": "shield",
+        "title": "Careful with allergies",
+        "body": "Every dish lists its allergens and ingredients up front, and we pack allergy orders separately with clean utensils."
+      },
+      {
+        "icon": "package",
+        "title": "Packed to travel",
+        "body": "Soups and trays go home in leak-proof, oven-safe containers that reheat beautifully."
+      }
+    ],
+    "cateringBanner": {
+      "active": true,
+      "title": "Feeding a crowd? Let us cook.",
+      "body": "From office lunches to graduation parties, we cater groups of 10 to 150 with family-style trays, setup and serving staff if you need them.",
+      "imageMediaId": null
+    },
+    "finalCta": {
+      "title": "Dinner is handled",
+      "body": "Place your order in about two minutes and pick up something warm that tastes like someone cooked it for you. Because we did."
+    }
+  },
+  "testimonials": [
+    {
+      "quote": "The chicken noodle soup tastes exactly like the one my grandmother made. I ordered it for my husband when he had the flu and he asked if I had been cooking again.",
+      "authorName": "Priya Natarajan",
+      "authorDetail": "Greenpoint, regular since 2022",
+      "rating": 5,
+      "published": true
+    },
+    {
+      "quote": "We had Gathered Ladle cater our daughter's graduation party for 40 people. Everything arrived hot and on time, and there was not a single biscuit left.",
+      "authorName": "Marcus Whitfield",
+      "authorDetail": "Catering customer",
+      "rating": 5,
+      "published": true
+    },
+    {
+      "quote": "As someone with a tree nut allergy, I love how clearly every dish is labeled. They even called to double-check my order. That kind of care is rare.",
+      "authorName": "Elena Kowalczyk",
+      "authorDetail": "Bushwick",
+      "rating": 5,
+      "published": true
+    },
+    {
+      "quote": "The short rib over mash is the best thing I have eaten in the neighborhood. It reheated perfectly the next day, too.",
+      "authorName": "Daniel Okafor",
+      "authorDetail": "Williamsburg",
+      "rating": 5,
+      "published": true
+    },
+    {
+      "quote": "Pickup is easy, the team is friendly and the lemonade is dangerously good. Wish the portions were smaller so I could try more of the menu.",
+      "authorName": "Hannah Lindqvist",
+      "authorDetail": "Clinton Hill",
+      "rating": 4,
+      "published": true
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does pickup work?",
+      "answer": "Choose a **15-minute pickup window** at checkout. Your order will be packed and hot when the window opens.\n\n- Come to the counter at 214 Wythe Avenue and give your name or order number.\n- Orders are held for 30 minutes after your window.\n- You can track your order with the link in your confirmation email.",
+      "published": true
+    },
+    {
+      "question": "Where do you deliver and how much does it cost?",
+      "answer": "We deliver to parts of **Williamsburg, Greenpoint, Bushwick and Bed-Stuy**. Enter your postal code at checkout to see your fee and minimum order.\n\n| Area | Fee | Minimum |\n| --- | --- | --- |\n| Williamsburg & Greenpoint | $4.00 | $25 |\n| East Williamsburg & Bushwick | $6.00 | $35 |\n| Bed-Stuy & Clinton Hill | $8.00 | $45 |",
+      "published": true
+    },
+    {
+      "question": "How do you handle food allergies?",
+      "answer": "Every dish lists its **allergens** and full ingredients. We cook in a kitchen that handles wheat, dairy, eggs, peanuts, tree nuts and sesame, so we cannot promise a completely allergen-free environment.\n\nIf you have a severe allergy, add a note at checkout or call us on (718) 555-0142 and a family member will go through your order with you.",
+      "published": true
+    },
+    {
+      "question": "Can I change or cancel my order?",
+      "answer": "You can cancel while your order is still **pending** using the link in your confirmation email. Once we start cooking, please call us and we will do our best.\n\nTo change an order, cancel it and place a new one, or call us before your pickup window.",
+      "published": true
+    },
+    {
+      "question": "How far ahead should I book catering?",
+      "answer": "We recommend **at least two weeks** for groups over 40 and one week for smaller events. Send a request on the [catering page](/catering) with your date, guest count and any dietary needs, and we will reply within one business day with a quote.",
+      "published": true
+    },
+    {
+      "question": "How do I reheat soups and trays?",
+      "answer": "All containers are **microwave and oven safe**.\n\n1. Soups: warm on the stove over medium heat, or microwave in 90-second bursts, stirring between.\n2. Trays: cover with foil and heat at 350°F for 20 to 30 minutes.\n3. Biscuits and cornbread: 5 minutes at 350°F brings back the crust.\n\nEverything keeps for three days in the fridge.",
+      "published": true
+    }
+  ],
+  "services": [
+    {
+      "title": "Event Catering",
+      "slug": "event-catering",
+      "published": true,
+      "summary": "Family-style trays, setup and optional serving staff for groups of 10 to 150, from office lunches to weddings.",
+      "body": "## Food that feels like a family dinner\n\nWe cook everything in our own kitchen and deliver it hot, ready to serve. Choose from our regular menu or let us build a menu around your event.\n\n### What is included\n\n- Menu planning call with a family member\n- Delivery and setup within North Brooklyn\n- Chafing dishes, serving utensils and compostable plates on request\n- Vegetarian, vegan and allergen-aware options\n\n### Good to know\n\nCatering starts at **$18 per guest**. Book at least two weeks ahead for groups over 40. [Send us a request](/catering) and we will reply within one business day."
+    },
+    {
+      "title": "Family Meal Trays",
+      "slug": "family-meal-trays",
+      "published": true,
+      "summary": "Oven-ready trays that feed four to six, available for Saturday pickup or neighborhood delivery.",
+      "body": "## Sunday dinner, solved\n\nOur trays are sized for four to six people and come in oven-safe containers with simple reheating instructions on the lid.\n\n### Popular trays\n\n1. **Chicken pot pie** with a flaky all-butter crust\n2. **Baked mac & cheese** with a golden crumb\n3. **Sunday meatballs & spaghetti** with slow-cooked sauce\n\nPre-order by **Thursday** for Saturday pickup. Ask about add-ons like biscuits, green beans or a crumble for dessert."
+    },
+    {
+      "title": "Weekly Meal Prep",
+      "slug": "weekly-meal-prep",
+      "published": true,
+      "summary": "A rotating box of soups, mains and sides for the week, cooked fresh each Monday and Thursday.",
+      "body": "## Cook less, eat well\n\nOur meal prep boxes bring you five dinners a week so a busy schedule does not mean takeout again.\n\n### How it works\n\n- Pick a size: **two, four or six servings** per meal\n- Tell us your dietary needs and anything you do not eat\n- Collect on Monday or Thursday, or choose delivery\n\nPlans are flexible. Pause or skip any week with 48 hours notice. Call us on (718) 555-0142 to get started."
+    }
+  ]
+}

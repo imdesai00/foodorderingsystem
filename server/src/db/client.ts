@@ -18,13 +18,17 @@ export type Db = NodePgDatabase<typeof schema>;
 export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
 export type DbOrTx = Db | Tx;
 
-export interface DbOptions { url: string; max?: number; ssl?: boolean }
+export interface DbOptions { url: string; max?: number; ssl?: boolean; statementTimeoutMs?: number; onError?: (err: Error) => void }
 export interface DbHandle { db: Db; pool: pg.Pool; close(): Promise<void> }
 
 export function createDb(opts: DbOptions): DbHandle {
-  const pool = new pg.Pool({ connectionString: opts.url, max: opts.max ?? 10, ssl: opts.ssl ? { rejectUnauthorized: true } : undefined, idleTimeoutMillis: 30_000 });
+  const pool = new pg.Pool({
+    connectionString: opts.url, max: opts.max ?? 10, ssl: opts.ssl ? { rejectUnauthorized: true } : undefined, idleTimeoutMillis: 30_000, connectionTimeoutMillis: 10_000,
+    // Server-side guards: a stuck statement or an abandoned transaction must not pin a pooled connection (and its locks) forever.
+    ...(opts.statementTimeoutMs ? { statement_timeout: opts.statementTimeoutMs, idle_in_transaction_session_timeout: 60_000 } : {}),
+  });
   // An idle client dropped by the server must not crash the process; the pool replaces it on the next checkout.
-  pool.on('error', () => undefined);
+  pool.on('error', (err) => opts.onError?.(err));
   return { db: drizzle(pool, { schema }), pool, close: () => pool.end() };
 }
 
@@ -65,7 +69,17 @@ export const MIGRATIONS_DIR = fileURLToPath(new URL('../../drizzle', import.meta
 
 /** Applies every pending migration in server/drizzle. Idempotent. */
 export async function runMigrations(handle: DbHandle = active()): Promise<void> {
-  await migrate(handle.db, { migrationsFolder: MIGRATIONS_DIR });
+  // Several instances can start together (rolling deploy, autoscaling). A session-level advisory lock on its own connection makes
+  // them take turns: the first applies the migrations, the rest wait and then find nothing left to do.
+  const lock = new pg.Client(handle.pool.options as pg.ClientConfig);
+  await lock.connect();
+  try {
+    await lock.query('select pg_advisory_lock(7436120951)');
+    await migrate(handle.db, { migrationsFolder: MIGRATIONS_DIR });
+  } finally {
+    await lock.query('select pg_advisory_unlock(7436120951)').catch(() => undefined);
+    await lock.end();
+  }
 }
 
 export async function pingDb(): Promise<void> {

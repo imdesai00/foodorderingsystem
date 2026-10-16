@@ -18,7 +18,13 @@
     "build:shared": "npm run build -w shared",
     "typecheck": "npm run typecheck -w shared && npm run typecheck -w server && npm run typecheck -w ui",
     "lint": "eslint .",
-    "test": "npm run test -w shared && npm run test -w server && npm run test -w ui"
+    "test": "npm run test -w shared && npm run test -w server && npm run test -w ui",
+    "predev": "npm run build:shared",
+    "build": "npm run build -w shared && npm run build -w server && npm run build -w ui",
+    "test:e2e": "npm run test:e2e -w ui",
+    "db:migrate": "npm run db:migrate -w server",
+    "db:seed": "npm run db:seed -w server",
+    "db:pg:start": "npm run db:pg:start -w server"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -31,6 +31,28 @@ function fromPostgres(code: string, err: { constraint?: string }): ApiError {
   }
 }
 
+const NET_CODES = new Set(['ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT', 'EPIPE', 'ENOTFOUND', 'EAI_AGAIN']);
+/** Connection-level failures: server down/restarting, pool exhausted, network cut. Retrying later is the right response, not a 500. */
+function isConnectionError(err: unknown): boolean {
+  const inner = pgError(err) as { code?: string; message?: string };
+  const code = inner.code ?? '';
+  return NET_CODES.has(code) || code.startsWith('08') || code === '57P01' || code === '57P02' || code === '57P03' || /timeout exceeded when trying to connect|Connection terminated|server closed the connection/i.test(inner.message ?? '');
+}
+
+/**
+ * What is safe to log for an unexpected error. Drizzle's `Failed query: <sql> params: <values>` message embeds bound values
+ * (emails, names, tokens), so database errors are reduced to SQLSTATE, constraint and table; the stack is only added outside production.
+ */
+function safeDescription(err: unknown, withStack = false): string {
+  const inner = pgError(err) as { code?: string; constraint?: string; table?: string; message?: string };
+  if (inner.code && /^[0-9A-Z]{5}$/.test(inner.code)) return `postgres ${inner.code}${inner.constraint ? ` constraint=${inner.constraint}` : ''}${inner.table ? ` table=${inner.table}` : ''}`;
+  if (err instanceof Error) {
+    const first = err.message.split('\n')[0] ?? '';
+    return withStack ? (err.stack ?? first) : first.replace(/params:.*$/i, '').slice(0, 300);
+  }
+  return String(err).slice(0, 300);
+}
+
 export const notFoundHandler: RequestHandler = (_req, _res, next) => next(ApiError.of('NOT_FOUND', 'Route not found'));
 
 export const errorHandler = (ctx: AppContext): ErrorRequestHandler => (err, req, res, _next) => {
@@ -41,10 +63,15 @@ export const errorHandler = (ctx: AppContext): ErrorRequestHandler => (err, req,
   else if (err instanceof multer.MulterError) e = err.code === 'LIMIT_FILE_SIZE' ? ApiError.of('UPLOAD_TOO_LARGE', 'File is larger than 5 MB') : ApiError.of('UPLOAD_INVALID', 'Upload was not accepted');
   else if (anyErr.type === 'entity.too.large') e = ApiError.of('PAYLOAD_TOO_LARGE', 'Request body is too large');
   else if (anyErr.type === 'entity.parse.failed' || anyErr.type === 'encoding.unsupported' || anyErr.type === 'charset.unsupported') e = ApiError.of('BAD_REQUEST', 'Malformed request body');
-  else if (pgCode(err)) e = fromPostgres(pgCode(err)!, pgError(err));
-  else {
+  else if (isConnectionError(err)) {
+    e = ApiError.of('SERVICE_UNAVAILABLE', 'The database is temporarily unavailable, please try again');
+    logger.error('database unavailable', { requestId: req.requestId, path: req.path, error: safeDescription(err) });
+  } else if (pgCode(err)) {
+    e = fromPostgres(pgCode(err)!, pgError(err));
+    if (e.code === 'INTERNAL_ERROR') logger.error('unmapped database error', { requestId: req.requestId, path: req.path, error: safeDescription(err) });
+  } else {
     e = ApiError.of('INTERNAL_ERROR', 'Something went wrong');
-    logger.error('unhandled error', { requestId: req.requestId, path: req.path, error: err instanceof Error ? (ctx.config.isProduction ? err.message : err.stack) : String(err) });
+    logger.error('unhandled error', { requestId: req.requestId, path: req.path, error: safeDescription(err, !ctx.config.isProduction) });
   }
 
   if (e.status >= 500 && e.code !== 'INTERNAL_ERROR') logger.error('server error', { requestId: req.requestId, code: e.code });

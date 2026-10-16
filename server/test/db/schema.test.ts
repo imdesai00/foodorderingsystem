@@ -17,7 +17,7 @@ describe('migrations', () => {
     expect(rows.map((r) => r.tablename)).toEqual([
       'audit_logs', 'business_hours', 'categories', 'catering_replies', 'catering_requests', 'closures', 'contact_messages', 'contact_replies',
       'delivery_zone_postal_codes', 'delivery_zones', 'faqs', 'home_blocks', 'home_content', 'home_trust_items', 'media', 'media_variants', 'menu_item_images',
-      'menu_item_tags', 'menu_items', 'order_items', 'order_status_history', 'orders', 'services', 'settings', 'settings_social_links', 'slot_usage',
+      'menu_item_tags', 'menu_items', 'order_items', 'order_status_history', 'orders', 'rate_limits', 'services', 'settings', 'settings_social_links', 'slot_usage',
       'tags', 'testimonials', 'user_addresses', 'users',
     ]);
   });
