@@ -23,6 +23,26 @@ On a fresh database `GET /api/setup/status` returns `{needsSetup: true}`, public
 - Email (order confirmations, tracking links, verification, password reset) is sent by the API; configure `SMTP_*` there. In development emails are only logged, so use `EXPOSE_AUTH_TOKENS_IN_API=true` on the server to get verification/reset tokens in responses.
 - Customers must verify their email before they can see order history; the Orders page says so and offers to resend. Guest tracking links keep working without it.
 
+## Design: "Kitchen Ticket"
+
+The visual language is a working kitchen: printed bills of fare, order tickets, rubber stamps, a chalkboard pass. The signature
+elements are functional, not decoration: the cart is an order ticket that prints out of the drawer, order status is a pass rail,
+the menu is a bill of fare with leader dots, the admin order board holds paper tickets on rails.
+
+| Token / primitive | Where |
+| --- | --- |
+| Palettes: paper (light) and chalkboard (dark), designed separately | `src/styles/tokens.css`, checked at WCAG AA by `tokens.test.ts` |
+| `.scheme-paper` / `.scheme-ink` / `.scheme-invert` (re-declare the tokens on an element; invert = opposite of the page) | `tokens.css` |
+| Type: Instrument Serif (display, one weight, never faux-bold), JetBrains Mono (prices, labels, order numbers), Inter (body); metric-matched fallbacks so the font swap moves nothing | `src/styles/index.css`, `tailwind.config.ts` |
+| Scale: `text-5xl` to `text-mega` for oversized display type | `tailwind.config.ts` |
+| Motion: `--dur-*`, `--ease-*` (out, snap, stamp), `--stagger`; mirrored for GSAP | `tokens.css`, `src/motion/tokens.ts` |
+| Layers `z-raised` to `z-toast`; radii stay small (paper is cut, not moulded) | `tailwind.config.ts` |
+| `.ticket` + `.ticket-edge-t/b/y` (zig-zag torn edges, CSS mask), `.ticket-lift` (shadow on a wrapper), `.perforation`, `.leader`, `.stamp`, `.pinned`, `.label-mono`, `.rule-double` | `index.css` components layer; shown on `/styleguide` |
+
+Motion uses transform and opacity only; everything is off under `prefers-reduced-motion`. The first page load is never animated
+(it is the LCP); later route changes slide in. The kitchen status line (`src/lib/kitchenStatus.ts`) is computed from the owner's
+hours, closures and time zone. `node scripts/audit-stack.mjs --dev` serves the seeded stack with the Vite dev server for design work.
+
 ## Layout
 
 | Path | What |
