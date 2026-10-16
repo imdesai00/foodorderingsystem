@@ -24,7 +24,7 @@ export async function createTestDatabase(): Promise<TestDatabase> {
   try {
     // Concurrent clones of one template briefly conflict ("source database is being accessed"); retry.
     for (let i = 0; ; i++) {
-      try { await admin.query(`CREATE DATABASE ${name} TEMPLATE gl_template`); break; }
+      try { await admin.query(`CREATE DATABASE ${name} TEMPLATE ${process.env.GL_TEST_TEMPLATE}`); break; }
       catch (e) { if (i >= 20 || (e as { code?: string }).code !== '55006') throw e; await new Promise((r) => setTimeout(r, 100)); }
     }
   } finally { await admin.end(); }

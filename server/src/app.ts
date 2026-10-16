@@ -12,7 +12,9 @@ import { createLimiters, type LimiterOptions } from './http/middleware/rateLimit
 import { Handlers } from './http/route.js';
 import { registerAdminCatalog } from './routes/adminCatalog.js';
 import { registerAdminContent } from './routes/adminContent.js';
+import { registerAdminInquiries } from './routes/adminInquiries.js';
 import { registerAdminOps } from './routes/adminOps.js';
+import { registerAdminPeople } from './routes/adminPeople.js';
 import { registerAuth } from './routes/auth.js';
 import { registerOrders } from './routes/orders.js';
 import { registerPublic } from './routes/public.js';
@@ -63,6 +65,8 @@ export function createApp(ctx: AppContext, options: AppOptions = {}): Express {
   registerPublic(handlers);
   registerOrders(handlers);
   registerAdminOps(handlers);
+  registerAdminPeople(handlers);
+  registerAdminInquiries(handlers);
   registerAdminCatalog(handlers);
   registerAdminContent(handlers);
   const router = express.Router();

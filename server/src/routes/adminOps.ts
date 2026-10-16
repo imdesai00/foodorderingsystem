@@ -23,7 +23,6 @@ export function registerAdminOps(h: Handlers): void {
     await User.updateOne({ _id: user!._id }, { $set: { notificationsSeenAt: new Date() } });
     return { message: 'Marked as seen' };
   });
-  h.add('admin.onboarding', async () => settingsAdmin.onboarding());
 
   // ---------------- orders ----------------
   h.add('admin.orders.list', async ({ query }) => {
@@ -80,34 +79,6 @@ export function registerAdminOps(h: Handlers): void {
     return { customer: d.row, orders: d.orders.map(orderAdminDto), savedAddresses: d.addresses.map((a) => ({ id: String(a._id), label: a.label, line1: a.line1, line2: a.line2 ?? undefined, city: a.city, postalCode: a.postalCode, notes: a.notes ?? undefined })) };
   });
 
-  // ---------------- users ----------------
-  h.add('admin.users.list', async ({ query }) => {
-    const p = await people.listUsers(query as z.infer<typeof req.UsersQuery>);
-    return pageOf(p.items.map(adminUserDto), p.total, p.page, p.limit);
-  });
-  h.add('admin.users.create', async ({ ctx, body, audit }) => {
-    const u = await people.createStaff(ctx, body as z.infer<typeof req.CreateStaffBody>);
-    await audit({ action: 'user.create', entityType: 'User', entityId: String(u._id), summary: `Invited ${u.role} ${u.email}`, after: { email: u.email, role: u.role } });
-    return new Reply(adminUserDto(u), 201);
-  });
-  h.add('admin.users.update', async ({ user, params, body, audit }) => {
-    const { before, after } = await people.updateUser(user!, params.id, body as z.infer<typeof req.UserPatchBody>);
-    await audit({ action: 'user.update', entityType: 'User', entityId: params.id, summary: `Updated ${after.email}`, before: { role: before.role, isActive: before.isActive, isVip: before.isVip }, after: { role: after.role, isActive: after.isActive, isVip: after.isVip } });
-    return adminUserDto(after);
-  });
-
-  // ---------------- settings / audit ----------------
-  h.add('admin.settings.get', async () => adminSettingsDto(await requireSettings()));
-  h.add('admin.settings.patch', async ({ body, audit }) => {
-    const { before, after } = await settingsAdmin.patchSettings(body as z.infer<typeof req.SettingsPatchBody>);
-    await audit({ action: 'settings.update', entityType: 'Settings', entityId: 'settings', summary: `Updated settings: ${Object.keys(body).join(', ')}`, before: pick(before, Object.keys(body)), after: pick(after.toObject(), Object.keys(body)) });
-    return adminSettingsDto(after);
-  });
-  h.add('admin.audit', async ({ query }) => {
-    const s = await requireSettings();
-    const p = await settingsAdmin.listAudit(query as z.infer<typeof req.AuditQuery>, s.timezone);
-    return pageOf(p.items.map(auditDtoOf), p.total, p.page, p.limit);
-  });
 }
 
 const pick = (o: object, keys: string[]) => Object.fromEntries(keys.filter((k) => k in o).map((k) => [k, (o as Record<string, unknown>)[k]]));

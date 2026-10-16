@@ -4,7 +4,7 @@ import { Order } from '../models/index.js';
 import { ApiError, notFound } from '../lib/ApiError.js';
 import { pageOf } from '../lib/pagination.js';
 import { Reply, type Handlers } from '../http/route.js';
-import { orderDto } from '../services/dto.js';
+import { orderDto } from '../services/dto/index.js';
 import * as agent from '../services/agent.js';
 import * as inquiries from '../services/inquiries.js';
 import * as orders from '../services/orders.js';

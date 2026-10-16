@@ -24,14 +24,21 @@ export default async function setup(): Promise<() => Promise<void>> {
 
   const admin = new pg.Client({ connectionString: dbUrl(adminUrl, 'postgres') });
   await admin.connect();
-  await admin.query('DROP DATABASE IF EXISTS gl_template WITH (FORCE)');
-  await admin.query('CREATE DATABASE gl_template');
-  const handle = createDb({ url: dbUrl(adminUrl, 'gl_template'), max: 2 });
+  // One template per run (named by pid) so several vitest runs can share a server without dropping each other's template.
+  const template = `gl_template_${process.pid}`;
+  process.env.GL_TEST_TEMPLATE = template;
+  await admin.query(`DROP DATABASE IF EXISTS ${template} WITH (FORCE)`);
+  await admin.query(`CREATE DATABASE ${template}`);
+  const handle = createDb({ url: dbUrl(adminUrl, template), max: 2 });
   await runMigrations(handle);
   await handle.close();
   await admin.end();
 
   return async () => {
-    void started; // the throw-away cluster is left running so the next run starts instantly; `node scripts/pg-cluster.mjs stop` ends it
+    // The throw-away cluster is left running so the next run starts instantly (`node scripts/pg-cluster.mjs stop` ends it).
+    void started;
+    const a = new pg.Client({ connectionString: dbUrl(adminUrl!, 'postgres') });
+    await a.connect();
+    try { await a.query(`DROP DATABASE IF EXISTS ${template} WITH (FORCE)`); } finally { await a.end(); }
   };
 }

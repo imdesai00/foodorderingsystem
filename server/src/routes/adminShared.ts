@@ -1,4 +1,4 @@
-import { adminSettingsDto, adminUserDto, orderAdminDto } from '../services/dto.js';
+import { adminSettingsDto, adminUserDto, orderAdminDto } from '../services/dto/index.js';
 import type { AuditAttrs } from '../models/types.js';
 
 export { adminSettingsDto, adminUserDto, orderAdminDto };

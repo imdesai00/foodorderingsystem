@@ -8,7 +8,7 @@ import { op } from '../models/_shared.js';
 import { Reply, type Handlers } from '../http/route.js';
 import { Category, MenuItem, Tag } from '../models/index.js';
 import * as catalog from '../services/catalog.js';
-import { categoryAdminDto, mediaDto, menuItemDtos, tagDto } from '../services/dto.js';
+import { categoryAdminDto, mediaDto, menuItemDtos, tagDto } from '../services/dto/index.js';
 import { deleteMedia, processUpload } from '../services/media.js';
 import { requireSettings } from '../services/settings.js';
 

@@ -2,7 +2,7 @@ import type { z } from 'zod';
 import type { req } from '@gl/shared';
 import { Reply, type Handlers } from '../http/route.js';
 import * as auth from '../services/auth.js';
-import { addressDto, userDto } from '../services/dto.js';
+import { addressDto, userDto } from '../services/dto/index.js';
 
 const GENERIC_FORGOT = 'If an account exists for that email, a reset link is on its way.';
 

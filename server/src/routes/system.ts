@@ -6,7 +6,7 @@ import { Reply, SENT, type Handlers } from '../http/route.js';
 import { issueCsrf } from '../http/middleware/csrf.js';
 import { setSessionCookie } from '../services/auth.js';
 import { needsSetup, runSetup } from '../services/setup.js';
-import { userDto } from '../services/dto.js';
+import { userDto } from '../services/dto/index.js';
 import { escapeHtml } from '../services/mail.js';
 
 const xml = (s: string) => escapeHtml(s);

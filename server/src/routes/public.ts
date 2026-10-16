@@ -7,7 +7,7 @@ import { op } from '../models/_shared.js';
 import { ApiError, notFound } from '../lib/ApiError.js';
 import { pageOf } from '../lib/pagination.js';
 import type { Handlers } from '../http/route.js';
-import { categoryDto, homePublicDto, loadMedia, menuItemDtos, publicSettingsDto, tagDto, toPublicItem } from '../services/dto.js';
+import { categoryDto, homePublicDto, loadMedia, menuItemDtos, publicSettingsDto, tagDto, toPublicItem } from '../services/dto/index.js';
 import { priceCart } from '../services/pricing.js';
 import { requireSettings } from '../services/settings.js';
 import { listSlots } from '../services/slots.js';
