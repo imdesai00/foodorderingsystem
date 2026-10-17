@@ -1,33 +1,90 @@
-@import '@fontsource-variable/fraunces/index.css';
+@import '@fontsource/instrument-serif/400.css';
+@import '@fontsource/instrument-serif/400-italic.css';
 @import '@fontsource-variable/inter/index.css';
+@import '@fontsource-variable/jetbrains-mono/index.css';
 @import './tokens.css';
+
+/* Metric-matched stand-ins for the web fonts: until the real font arrives, a system font scaled to the same average width and line
+   box is used, so swapping it in moves nothing (no layout shift). Values are measured from each font's own metrics against the
+   metric-compatible Arial / Times New Roman / Courier New (scripts in the commit that introduced them, fontTools). */
+@font-face { font-family: 'Inter Fallback'; src: local('Arial'); size-adjust: 107.47%; ascent-override: 90.14%; descent-override: 22.44%; line-gap-override: 0%; }
+@font-face { font-family: 'Instrument Serif Fallback'; src: local('Times New Roman'); size-adjust: 83.41%; ascent-override: 118.69%; descent-override: 37.17%; line-gap-override: 0%; }
+@font-face { font-family: 'JetBrains Mono Fallback'; src: local('Courier New'); size-adjust: 99.98%; ascent-override: 102.02%; descent-override: 30%; line-gap-override: 0%; }
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
-  body { @apply bg-background font-sans text-base text-text antialiased; font-feature-settings: 'cv11', 'ss01'; }
-  h1, h2, h3, h4 { @apply font-display font-semibold tracking-tight text-text; }
-  h1 { @apply text-4xl; } h2 { @apply text-3xl; } h3 { @apply text-xl; }
-  a { @apply text-primary underline-offset-4; }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 6rem; }
+  body {
+    @apply bg-background font-sans text-base text-text antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+    /* Paper grain: an 80px tile under 2 KB, inlined by Vite. Painted as the body background, so it costs nothing per frame. */
+    background-image: url('../assets/grain-dark.png');
+  }
+  [data-theme='dark'] body, .scheme-ink, .scheme-invert { background-image: url('../assets/grain-light.png'); }
+  .scheme-paper, [data-theme='dark'] .scheme-invert { background-image: url('../assets/grain-dark.png'); }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) body { background-image: url('../assets/grain-light.png'); }
+    :root:not([data-theme='light']) .scheme-invert { background-image: url('../assets/grain-dark.png'); }
+  }
+
+  /* Display serif has one weight: never let the browser fake a bold. h3/h4 switch to the sans for small, dense headings. */
+  h1, h2 { @apply font-display font-normal text-text; font-synthesis: none; letter-spacing: -0.01em; }
+  h3, h4 { @apply font-sans font-semibold tracking-tight text-text; }
+  h1 { @apply text-5xl; } h2 { @apply text-4xl; } h3 { @apply text-xl; } h4 { @apply text-base; }
+  /* Links read as ink with a tomato underline: the printed-menu voice, and never colour alone (WCAG 1.4.1). */
+  a { @apply text-text underline-offset-4; text-decoration-color: rgb(var(--color-primary)); text-decoration-thickness: 2px; }
   a:hover { @apply underline; }
-  /* ONE focus style for every interactive element */
-  :focus-visible { outline: 3px solid rgb(var(--color-focus)); outline-offset: 2px; border-radius: 4px; }
+  p a:not([class*='no-underline']), li > a:not([class]), .prose a { @apply underline; }
+  /* ONE focus style for every interactive element: ink on paper, ticket-yellow on the chalkboard */
+  :focus-visible { outline: 3px solid rgb(var(--color-focus)); outline-offset: 3px; border-radius: 2px; }
   :focus:not(:focus-visible) { outline: none; }
-  ::selection { background: rgb(var(--color-primary) / 0.25); }
+  ::selection { background: rgb(var(--color-accent)); color: rgb(var(--color-accent-foreground)); }
   [hidden] { display: none !important; }
+  .tabular { font-variant-numeric: tabular-nums; }
 }
 
 @layer components {
-  .container-page { @apply mx-auto w-full max-w-page px-4 sm:px-6 lg:px-8; }
-  .skeleton { @apply relative overflow-hidden rounded bg-surface; }
+  .container-page { @apply mx-auto w-full max-w-page px-4 sm:px-6 lg:px-10; }
+  .skeleton { @apply relative overflow-hidden rounded-sm bg-surface; }
   .skeleton::after { content: ''; @apply absolute inset-0 -translate-x-full animate-shimmer; background: linear-gradient(90deg, transparent, rgb(var(--color-surface-raised) / 0.7), transparent); }
   .sr-only-focusable:not(:focus):not(:focus-within) { @apply sr-only; }
+
+  /* The receipt voice: small monospace capitals. Used for labels, prices, order numbers, section numbers. */
+  .label-mono { @apply font-mono text-xs font-medium uppercase; letter-spacing: 0.12em; }
+
+  /* A paper ticket with zig-zag torn edges (top, bottom or both). Pure CSS mask: no images, no layout cost. */
+  .ticket { @apply relative; --tooth: 12px; }
+  .ticket-edge-b { mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--tooth) 100%; padding-bottom: calc(var(--tooth) / 2 + 1rem); }
+  .ticket-edge-t { mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--tooth) 100%; padding-top: calc(var(--tooth) / 2 + 1rem); }
+  .ticket-edge-y {
+    mask:
+      conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--tooth) 51% repeat-x,
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) 51% repeat-x;
+    padding-block: calc(var(--tooth) / 2 + 1rem);
+  }
+  /* Put on a WRAPPER around a .ticket: the mask on the ticket would clip its own shadow. One static filter, no per-frame cost. */
+  .ticket-lift { filter: drop-shadow(0 1px 1px rgb(var(--shadow) / 0.12)) drop-shadow(0 10px 18px rgb(var(--shadow) / 0.16)); }
+  /* The ledger double rule (two hairlines, 3px apart) that closes a masthead */
+  .rule-double { @apply border-y border-text; height: 5px; }
+  /* The tear-off line between the parts of a ticket */
+  .perforation { @apply border-0 border-t-2 border-dashed border-border-strong; }
+  /* Leader dots between a dish name and its price */
+  .leader { @apply min-w-6 flex-1 self-end border-b-2 border-dotted border-text/35; margin-bottom: 0.35em; }
+  /* A rubber stamp: double ring, mono capitals, set slightly askew */
+  .stamp {
+    @apply label-mono inline-flex items-center gap-1 border-2 border-current px-2 py-1 leading-none;
+    outline: 1px solid currentColor; outline-offset: 2px; transform: rotate(var(--stamp-tilt, -4deg));
+  }
+  /* A pinned photo: thin paper border and a tilt that straightens on hover (transform only) */
+  .pinned { @apply border-[6px] border-surface-raised shadow-2 transition-transform duration-base ease-snap; transform: rotate(var(--tilt, -1.5deg)); }
+  .pinned:hover { transform: rotate(0deg) scale(1.02); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
   .skeleton::after { display: none; }
+  .pinned, .pinned:hover { transform: none; }
 }

@@ -8,7 +8,7 @@ import { SETTINGS, makeOrder, pageOfOrders, stubApi } from './testkit';
 vi.mock('@/context/SettingsContext', () => ({ useSettings: () => SETTINGS }));
 afterEach(() => vi.unstubAllGlobals());
 
-const dishId = '507f1f77bcf86cd799439012';
+const dishId = '00000000-0000-4000-8000-000000000012';
 const dish = { id: dishId, slug: 'dal', name: 'Dal', description: '', priceCents: 900, currency: 'USD', category: { id: 'c', name: 'Mains', slug: 'mains' }, tags: [], allergens: [], ingredients: [], images: [], available: true, featured: false };
 const quote = { currency: 'USD', lines: [{ dishId, quantity: 1, status: 'ok' }], subtotalCents: 900, deliveryFeeCents: 300, taxCents: 0, totalCents: 1200, fulfillment: 'delivery', zoneName: 'Central', minimum: { requiredCents: 0, met: true }, ordersOpen: true, hasProblems: false };
 

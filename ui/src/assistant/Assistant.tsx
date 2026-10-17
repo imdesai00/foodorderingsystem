@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
-import Markdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
+import { Markdown } from '@/components/Markdown';
 import { useNavigate } from 'react-router';
 import { useCart } from '@/cart/CartContext';
 import { Button, ChatIcon, CloseIcon, IconButton, Input, Sheet, SendIcon, Spinner } from '@/components/ui';
@@ -109,7 +108,7 @@ function Panel({ onClose, onDisabled }: { onClose: () => void; onDisabled: () =>
           <div key={m.id} className={cx('flex flex-col', m.role === 'user' ? 'items-end' : 'items-start')}>
             <div className={cx('max-w-[90%] rounded-lg px-3 py-2', m.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-surface text-text', m.failed && 'ring-2 ring-error')}>
               {m.role === 'assistant'
-                ? <div className="prose prose-sm max-w-none text-inherit prose-p:my-1 prose-ul:my-1 prose-a:text-primary"><Markdown remarkPlugins={[remarkGfm]} components={{ a: ({ href, children }) => <a href={href} target="_blank" rel="noopener noreferrer">{children}</a> }}>{m.content}</Markdown></div>
+                ? <div className="prose prose-sm max-w-none text-inherit prose-p:my-1 prose-ul:my-1 prose-a:text-primary"><Markdown gfm components={{ a: ({ href, children }) => <a href={href} target="_blank" rel="noopener noreferrer">{children}</a> }}>{m.content}</Markdown></div>
                 : <p className="whitespace-pre-wrap break-words">{m.content}</p>}
               {m.cartDraft && m.cartDraft.lines.length > 0 && <DraftCard draft={m.cartDraft} onAdd={() => addDraft(m.cartDraft!)} onCheckout={() => checkoutDraft(m.cartDraft!)} />}
             </div>

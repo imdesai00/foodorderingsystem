@@ -10,7 +10,7 @@ const m = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), patch: vi.fn(), put: 
 vi.mock('@/lib/api', async (orig) => ({ ...(await orig<typeof import('@/lib/api')>()), api: m }));
 vi.mock('@/context/SettingsContext', () => ({ useSettings: () => ({ currency: 'USD', locale: 'en-US' }) }));
 
-const CAT = '507f1f77bcf86cd799439011';
+const CAT = '00000000-0000-4000-8000-000000000011';
 const dish = (id: string, name: string, over: Partial<Dish> = {}): Dish => ({
   id, slug: name.toLowerCase().replace(/\W+/g, '-'), name, description: '', priceCents: 1250, currency: 'USD', category: { id: CAT, name: 'Mains', slug: 'mains' },
   tags: [], allergens: [], ingredients: [], images: [], available: true, featured: false, sortOrder: 0, orderCount: 0, deletedAt: null, createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z', ...over,

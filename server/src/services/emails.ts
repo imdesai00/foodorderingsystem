@@ -1,8 +1,9 @@
 import { formatMoney } from '@gl/shared';
-import type { OrderAttrs, SettingsAttrs } from '../models/types.js';
+import type { SettingsData } from '../db/types.js';
+import type { OrderFull } from './dto/orders.js';
 import type { Mail } from './mail.js';
 
-type S = Pick<SettingsAttrs, 'businessName' | 'currency' | 'locale' | 'phone'>;
+type S = Pick<SettingsData, 'businessName' | 'currency' | 'locale' | 'phone'>;
 const money = (s: S, cents: number) => formatMoney(cents, s.currency, s.locale);
 
 const STATUS_COPY: Record<string, string> = {
@@ -13,19 +14,19 @@ const STATUS_COPY: Record<string, string> = {
   cancelled: 'Your order has been cancelled.',
 };
 
-function summary(o: OrderAttrs, s: S): string {
+function summary(o: OrderFull, s: S): string {
   const lines = o.items.map((l) => `  ${l.quantity} x ${l.name}  ${money(s, l.lineTotalCents)}`);
-  const when = o.fulfillment === 'pickup' && o.pickupSlot ? `Pickup: ${o.pickupSlot.date} ${o.pickupSlot.start}-${o.pickupSlot.end}` : `Delivery to ${o.deliveryAddress?.line1}, ${o.deliveryAddress?.city} ${o.deliveryAddress?.postalCode}`;
+  const when = o.fulfillment === 'pickup' && o.pickupDate ? `Pickup: ${o.pickupDate} ${o.pickupStart}-${o.pickupEnd}` : `Delivery to ${o.deliveryLine1}, ${o.deliveryCity} ${o.deliveryPostalCode}`;
   return [...lines, '', `Subtotal: ${money(s, o.subtotalCents)}`, ...(o.deliveryFeeCents ? [`Delivery: ${money(s, o.deliveryFeeCents)}`] : []), `Tax: ${money(s, o.taxCents)}`, `Total: ${money(s, o.totalCents)}`, '', when].join('\n');
 }
 
-export const orderConfirmationMail = (o: OrderAttrs, s: S, trackUrl: string): Mail => ({
+export const orderConfirmationMail = (o: OrderFull, s: S, trackUrl: string): Mail => ({
   to: o.customerEmail,
   subject: `${s.businessName}: order ${o.orderNumber} received`,
   text: `Hi ${o.customerName},\n\nThanks for your order ${o.orderNumber}.\n\n${summary(o, s)}\n\nTrack your order: ${trackUrl}${s.phone ? `\n\nQuestions? Call ${s.phone}.` : ''}`,
 });
 
-export const orderStatusMail = (o: OrderAttrs, s: S, trackUrl: string, note?: string): Mail => ({
+export const orderStatusMail = (o: OrderFull, s: S, trackUrl: string, note?: string): Mail => ({
   to: o.customerEmail,
   subject: `${s.businessName}: order ${o.orderNumber} is ${o.status}`,
   text: `Hi ${o.customerName},\n\n${STATUS_COPY[o.status] ?? `Status: ${o.status}`}${o.status === 'cancelled' && o.cancelReason ? `\nReason: ${o.cancelReason}` : ''}${note ? `\n\n${note}` : ''}\n\nOrder ${o.orderNumber}\nTrack: ${trackUrl}`,

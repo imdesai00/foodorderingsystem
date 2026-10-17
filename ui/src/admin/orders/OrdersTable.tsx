@@ -28,14 +28,14 @@ export function OrdersTable({ data, loading, refreshing, error, onRetry, filtere
   const columns: Column<AdminOrder>[] = [
     { key: 'orderNumber', header: 'Order', cell: (o) => (
       <span className="inline-flex items-center gap-2">
-        <button type="button" aria-label={`Open order ${o.orderNumber}`} onClick={() => onOpen(o.id)} className="inline-flex min-h-touch items-center font-medium text-primary underline-offset-2 hover:underline">{o.orderNumber}</button>
-        {isUnseen(o.createdAt, unseenSince) && <><span className="rounded-full bg-warning/20 px-2 text-xs text-text" aria-hidden="true">New</span><span className="sr-only">New</span></>}
+        <button type="button" aria-label={`Open order ${o.orderNumber}`} onClick={() => onOpen(o.id)} className="inline-flex min-h-touch items-center whitespace-nowrap font-mono font-semibold text-text underline decoration-primary decoration-2 underline-offset-4">{o.orderNumber}</button>
+        {isUnseen(o.createdAt, unseenSince) && <><span className="rounded-sm bg-accent px-1.5 font-mono text-[0.6875rem] font-semibold uppercase text-accent-foreground" aria-hidden="true">New</span><span className="sr-only">New</span></>}
       </span>) },
-    { key: 'customer', header: 'Customer', cell: (o) => <span>{o.customerName}<span className="block text-sm text-text-muted">{o.customerPhone}</span></span> },
+    { key: 'customer', header: 'Customer', cell: (o) => <span className="whitespace-nowrap">{o.customerName}<span className="block text-sm text-text-muted">{o.customerPhone}</span></span> },
     { key: 'items', header: 'Items', hideOnMobile: true, cell: (o) => <span className="text-sm">{itemsSummary(o.items)}</span> },
-    { key: 'total', header: 'Total', align: 'right', cell: (o) => <span className="tabular-nums">{money(o.totalCents, o.currency, s.locale)}</span> },
+    { key: 'total', header: 'Total', align: 'right', cell: (o) => <span className="whitespace-nowrap font-mono tabular-nums">{money(o.totalCents, o.currency, s.locale)}</span> },
     { key: 'fulfillment', header: 'Fulfillment', cell: (o) => <span className="capitalize">{o.fulfillment}</span> },
-    { key: 'slot', header: 'Slot', hideOnMobile: true, cell: (o) => o.pickupSlot ? <span className="text-sm">{formatDate(o.pickupSlot.date, s.locale, { dateStyle: 'medium' })}<span className="block text-text-muted">{formatTime(o.pickupSlot.start, s.locale)}</span></span> : <span aria-label="No slot">–</span> },
+    { key: 'slot', header: 'Slot', hideOnMobile: true, cell: (o) => o.pickupSlot ? <span className="whitespace-nowrap text-sm">{formatDate(o.pickupSlot.date, s.locale, { dateStyle: 'medium' })}<span className="block text-text-muted">{formatTime(o.pickupSlot.start, s.locale)}</span></span> : <span aria-label="No slot">–</span> },
     { key: 'status', header: 'Status', cell: (o) => <StatusPill status={o.status} /> },
     { key: 'age', header: 'Age', align: 'right', cell: (o) => <span className="whitespace-nowrap text-sm text-text-muted" title={new Date(o.createdAt).toLocaleString(s.locale)}>{age(o.createdAt)}</span> },
   ];

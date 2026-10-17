@@ -55,7 +55,7 @@ describe('Dashboard', () => {
     expect(within(screen.getByRole('region', { name: 'New customers' })).getByText(/down 50 percent/)).toBeInTheDocument();
     expect(screen.getByRole('table', { name: /revenue and orders by day/i, hidden: true })).toBeInTheDocument();
     expect(screen.getByText('Dal Makhani')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /GL-o1/ })).toHaveAttribute('href', '/admin/orders?order=o1');
+    for (const l of screen.getAllByRole('link', { name: /GL-o1/ })) expect(l).toHaveAttribute('href', '/admin/orders?order=o1');
     expect(screen.getByText(/waiting 30 min/)).toBeInTheDocument();
     expect(screen.getByText(/1 new catering request/)).toBeInTheDocument();
     expect(screen.queryByText('Get your shop ready')).not.toBeInTheDocument();

@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { cartReducer, emptyCart, itemCount, loadCart, saveCart, sanitizeLines, STORAGE_KEY, MAX_QTY, type CartState } from './cartReducer';
 
-const A = 'a'.repeat(24);
-const B = 'b'.repeat(24);
+const A = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const B = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+/** A well-formed UUID unique per i. */
+const uuidN = (i: number): string => `00000000-0000-4000-8000-${i.toString(16).padStart(12, '0')}`;
 const state = (lines: CartState['lines']): CartState => ({ lines });
 
 describe('cartReducer', () => {
@@ -39,11 +41,11 @@ describe('cartReducer', () => {
   it('replace sanitises: drops junk, merges duplicates, enforces 1..99', () => {
     expect(sanitizeLines([{ dishId: A, quantity: 2 }, { dishId: A, quantity: 3 }, { dishId: 'x', quantity: 1 }, { dishId: B, quantity: 0 }, { dishId: B, quantity: NaN }, null, 'str', { dishId: B, quantity: 1000 }])).toEqual([{ dishId: A, quantity: 5 }, { dishId: B, quantity: MAX_QTY }]);
     expect(sanitizeLines('nope')).toEqual([]);
-    expect(sanitizeLines(Array.from({ length: 80 }, (_, i) => ({ dishId: i.toString(16).padStart(24, '0'), quantity: 1 }))).length).toBe(50);
+    expect(sanitizeLines(Array.from({ length: 80 }, (_, i) => ({ dishId: uuidN(i), quantity: 1 }))).length).toBe(50);
   });
   it('stays under 50 lines when adding', () => {
     let s = emptyCart;
-    for (let i = 0; i < 60; i++) s = cartReducer(s, { type: 'add', dishId: i.toString(16).padStart(24, '0') });
+    for (let i = 0; i < 60; i++) s = cartReducer(s, { type: 'add', dishId: uuidN(i) });
     expect(s.lines).toHaveLength(50);
   });
 });

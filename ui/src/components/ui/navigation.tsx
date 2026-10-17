@@ -23,11 +23,11 @@ export function Tabs({ tabs, value, defaultValue, onValueChange, label, classNam
   };
   return (
     <div className={className}>
-      <div role="tablist" aria-label={label} onKeyDown={onKey} className="flex gap-1 overflow-x-auto border-b border-border">
+      <div role="tablist" aria-label={label} onKeyDown={onKey} className="relative flex gap-1 overflow-x-auto border-b border-border">
         {tabs.map((t) => (
           <button key={t.id} ref={(el) => { refs.current[t.id] = el; }} role="tab" type="button" id={`${base}-tab-${t.id}`} aria-selected={t.id === current} aria-controls={`${base}-panel-${t.id}`}
             tabIndex={t.id === current ? 0 : -1} disabled={t.disabled} onClick={() => select(t.id)}
-            className={cx('-mb-px inline-flex min-h-touch items-center gap-2 whitespace-nowrap border-b-2 px-4 text-base font-medium transition-colors disabled:opacity-50', t.id === current ? 'border-primary text-primary' : 'border-transparent text-text-muted hover:text-text')}>
+            className={cx('-mb-px inline-flex min-h-touch items-center gap-2 whitespace-nowrap border-b-2 px-4 text-base font-medium transition-colors disabled:opacity-50', t.id === current ? 'border-text text-text' : 'border-transparent text-text-muted hover:text-text')}>
             {t.label}{t.badge}
           </button>
         ))}
@@ -48,19 +48,19 @@ export function Accordion({ items, multiple = false, defaultOpen = [], className
   const [open, setOpen] = useState<string[]>(defaultOpen);
   const toggle = (id: string) => setOpen((o) => (o.includes(id) ? o.filter((x) => x !== id) : multiple ? [...o, id] : [id]));
   return (
-    <div className={cx('divide-y divide-border rounded-lg border border-border bg-surface-raised', className)}>
+    <div className={cx('divide-y divide-border border-y-2 border-text', className)}>
       {items.map((it) => {
         const isOpen = open.includes(it.id);
         return (
           <div key={it.id}>
             <h3 className="font-sans text-base">
               <button type="button" id={`${base}-h-${it.id}`} aria-expanded={isOpen} aria-controls={`${base}-p-${it.id}`} onClick={() => toggle(it.id)}
-                className="flex min-h-touch w-full items-center justify-between gap-4 px-5 py-4 text-left font-medium text-text hover:bg-surface">
+                className="flex min-h-touch w-full items-center justify-between gap-4 px-1 py-5 text-left text-lg font-medium text-text hover:bg-text/[0.04]">
                 {it.title}
                 <ChevronDownIcon className={cx('shrink-0 text-text-muted transition-transform motion-reduce:transition-none', isOpen && 'rotate-180')} />
               </button>
             </h3>
-            <div id={`${base}-p-${it.id}`} role="region" aria-labelledby={`${base}-h-${it.id}`} hidden={!isOpen} className="px-5 pb-5 text-text-muted">{isOpen && it.content}</div>
+            <div id={`${base}-p-${it.id}`} role="region" aria-labelledby={`${base}-h-${it.id}`} hidden={!isOpen} className="px-1 pb-6 text-text-muted">{isOpen && it.content}</div>
           </div>
         );
       })}
@@ -73,12 +73,12 @@ export interface Crumb { label: string; to?: string }
 export function Breadcrumbs({ items, className }: { items: Crumb[]; className?: string }) {
   return (
     <nav aria-label="Breadcrumb" className={className}>
-      <ol className="flex flex-wrap items-center gap-1 text-sm text-text-muted">
+      <ol className="flex flex-wrap items-center gap-1 text-text-muted">
         {items.map((c, i) => {
           const last = i === items.length - 1;
           return (
             <li key={`${c.label}-${i}`} className="flex items-center gap-1">
-              {c.to && !last ? <Link to={c.to} className="rounded px-1 py-2 text-text-muted underline-offset-4 hover:text-primary hover:underline">{c.label}</Link> : <span aria-current={last ? 'page' : undefined} className={cx('px-1', last && 'font-medium text-text')}>{c.label}</span>}
+              {c.to && !last ? <Link to={c.to} className="rounded px-1 py-3 text-text-muted no-underline underline-offset-4 hover:text-text hover:underline">{c.label}</Link> : <span aria-current={last ? 'page' : undefined} className={cx('px-1', last && 'font-medium text-text')}>{c.label}</span>}
               {!last && <ChevronRightIcon size={14} aria-hidden="true" />}
             </li>
           );
@@ -101,7 +101,7 @@ export function pageWindow(page: number, total: number): (number | 'gap')[] {
 }
 export function Pagination({ page, pageCount, onPageChange, className }: { page: number; pageCount: number; onPageChange: (p: number) => void; className?: string }) {
   if (pageCount <= 1) return null;
-  const btn = 'inline-flex h-11 min-w-11 items-center justify-center rounded-full px-3 text-sm font-medium transition-colors disabled:opacity-40';
+  const btn = 'inline-flex h-11 min-w-11 items-center justify-center rounded px-3 text-sm font-medium transition-colors disabled:opacity-40';
   return (
     <nav aria-label="Pagination" className={cx('flex flex-wrap items-center justify-center gap-1', className)}>
       <button type="button" className={cx(btn, 'hover:bg-surface')} disabled={page <= 1} onClick={() => onPageChange(page - 1)} aria-label="Previous page"><ChevronLeftIcon size={18} /></button>
@@ -121,12 +121,12 @@ export function Stepper({ steps, current, className }: { steps: string[]; curren
         const state = i < current ? 'complete' : i === current ? 'current' : 'upcoming';
         return (
           <li key={label} aria-current={state === 'current' ? 'step' : undefined} className="flex flex-1 items-center gap-2 last:flex-none">
-            <span className={cx('inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-sm font-semibold', state === 'complete' && 'border-primary bg-primary text-primary-foreground', state === 'current' && 'border-primary text-primary', state === 'upcoming' && 'border-border-strong text-text-muted')}>
+            <span className={cx('inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border-2 font-mono text-sm font-semibold', state === 'complete' && 'border-text bg-text text-background', state === 'current' && 'border-text text-text shadow-stamp-sm', state === 'upcoming' && 'border-border-strong text-text-muted')}>
               {state === 'complete' ? <CheckIcon size={16} /> : i + 1}
               <span className="sr-only">{state === 'complete' ? ' (completed)' : state === 'current' ? ' (current step)' : ''}</span>
             </span>
-            <span className={cx('text-sm font-medium', state === 'upcoming' ? 'text-text-muted' : 'text-text', i !== current && 'hidden sm:inline')}>{label}</span>
-            {i < steps.length - 1 && <span aria-hidden="true" className={cx('h-0.5 flex-1', i < current ? 'bg-primary' : 'bg-border')} />}
+            <span className={cx('font-mono text-xs font-semibold uppercase tracking-[0.08em]', state === 'upcoming' ? 'text-text-muted' : 'text-text', i !== current && 'hidden sm:inline')}>{label}</span>
+            {i < steps.length - 1 && <span aria-hidden="true" className={cx('h-0.5 flex-1', i < current ? 'bg-text' : 'border-t-2 border-dashed border-border-strong')} />}
           </li>
         );
       })}
@@ -137,11 +137,11 @@ export function Stepper({ steps, current, className }: { steps: string[]; curren
 // ---------------- QuantityStepper ----------------
 export interface QuantityStepperProps { value: number; onChange: (n: number) => void; min?: number; max?: number; label: string; className?: string }
 export function QuantityStepper({ value, onChange, min = 1, max = 99, label, className }: QuantityStepperProps) {
-  const b = 'inline-flex h-11 w-11 items-center justify-center rounded-full text-text transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40';
+  const b = 'inline-flex h-11 w-11 items-center justify-center rounded text-text transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40';
   return (
-    <div role="group" aria-label={label} className={cx('inline-flex items-center rounded-full border border-border-strong bg-surface-raised', className)}>
+    <div role="group" aria-label={label} className={cx('inline-flex items-center rounded border border-border-strong bg-surface-raised', className)}>
       <button type="button" className={b} aria-label={`Decrease ${label}`} disabled={value <= min} onClick={() => onChange(Math.max(min, value - 1))}>−</button>
-      <output aria-live="polite" aria-label={`${label}: ${value}`} className="min-w-8 text-center text-base font-semibold tabular-nums">{value}</output>
+      <output aria-live="polite" aria-label={`${label}: ${value}`} className="min-w-8 text-center font-mono text-base font-semibold tabular-nums">{value}</output>
       <button type="button" className={b} aria-label={`Increase ${label}`} disabled={value >= max} onClick={() => onChange(Math.min(max, value + 1))}>+</button>
     </div>
   );
@@ -183,7 +183,7 @@ export function DropdownMenu({ trigger, items, align = 'right', label }: { trigg
     <div className="relative inline-block">
       {trigger({ 'aria-haspopup': 'menu', 'aria-expanded': open, 'aria-controls': id, onClick: () => { setActive(enabled[0] ?? 0); setOpen((o) => !o); }, ref: setTriggerEl })}
       {open && (
-        <div ref={menuRef} id={id} role="menu" aria-label={label} onKeyDown={onKey} className={cx('absolute z-40 mt-2 min-w-48 rounded-lg border border-border bg-surface-raised py-1 shadow-3', align === 'right' ? 'right-0' : 'left-0')}>
+        <div ref={menuRef} id={id} role="menu" aria-label={label} onKeyDown={onKey} className={cx('absolute z-40 mt-2 min-w-48 rounded-md border border-text bg-surface-raised py-1 shadow-3', align === 'right' ? 'right-0' : 'left-0')}>
           {items.map((it, i) => {
             const cls = cx('flex min-h-touch w-full items-center gap-3 px-4 py-2 text-left text-base focus:bg-surface', it.danger ? 'text-error' : 'text-text', it.disabled && 'cursor-not-allowed opacity-50');
             return it.to ? (

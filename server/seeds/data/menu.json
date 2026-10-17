@@ -1,0 +1,643 @@
+{
+  "tags": [
+    {
+      "name": "Vegetarian",
+      "slug": "vegetarian",
+      "kind": "dietary"
+    },
+    {
+      "name": "Vegan",
+      "slug": "vegan",
+      "kind": "dietary"
+    },
+    {
+      "name": "Gluten-Free",
+      "slug": "gluten-free",
+      "kind": "dietary"
+    },
+    {
+      "name": "Dairy-Free",
+      "slug": "dairy-free",
+      "kind": "dietary"
+    },
+    {
+      "name": "Gluten",
+      "slug": "gluten",
+      "kind": "allergen"
+    },
+    {
+      "name": "Dairy",
+      "slug": "dairy",
+      "kind": "allergen"
+    },
+    {
+      "name": "Eggs",
+      "slug": "eggs",
+      "kind": "allergen"
+    },
+    {
+      "name": "Peanuts",
+      "slug": "peanuts",
+      "kind": "allergen"
+    },
+    {
+      "name": "Tree Nuts",
+      "slug": "tree-nuts",
+      "kind": "allergen"
+    },
+    {
+      "name": "Soy",
+      "slug": "soy",
+      "kind": "allergen"
+    },
+    {
+      "name": "Sesame",
+      "slug": "sesame",
+      "kind": "allergen"
+    },
+    {
+      "name": "Spicy",
+      "slug": "spicy",
+      "kind": "general"
+    },
+    {
+      "name": "Family Favorite",
+      "slug": "family-favorite",
+      "kind": "general"
+    },
+    {
+      "name": "Comfort Food",
+      "slug": "comfort-food",
+      "kind": "general"
+    },
+    {
+      "name": "Kid-Friendly",
+      "slug": "kid-friendly",
+      "kind": "general"
+    },
+    {
+      "name": "Seasonal",
+      "slug": "seasonal",
+      "kind": "general"
+    },
+    {
+      "name": "Serves a Crowd",
+      "slug": "serves-a-crowd",
+      "kind": "general"
+    }
+  ],
+  "categories": [
+    {
+      "name": "Soups & Stews",
+      "slug": "soups-and-stews",
+      "description": "Ladled hot from the big pots we simmer every morning. Every soup is made from scratch with real stock, never a base."
+    },
+    {
+      "name": "Mains & Bowls",
+      "slug": "mains-and-bowls",
+      "description": "Hearty plates and bowls built for dinner: braises, roasts, baked pastas and our big-batch family trays."
+    },
+    {
+      "name": "Sides & Breads",
+      "slug": "sides-and-breads",
+      "description": "The small plates that round out the table, from buttery biscuits to garlicky green beans."
+    },
+    {
+      "name": "Desserts",
+      "slug": "desserts",
+      "description": "Small-batch sweets baked in the same ovens as dinner."
+    },
+    {
+      "name": "Drinks",
+      "slug": "drinks",
+      "description": "Cold, house-made drinks to go with a warm meal."
+    }
+  ],
+  "dishes": [
+    {
+      "slug": "grandma-roses-chicken-noodle-soup",
+      "name": "Grandma Rose's Chicken Noodle Soup",
+      "category": "soups-and-stews",
+      "priceCents": 1250,
+      "description": "The soup our family has served at every sick day and celebration since 1974: slow-simmered chicken stock, tender thigh meat, carrots, celery and thick egg noodles.",
+      "ingredients": [
+        "Chicken thighs",
+        "Chicken stock",
+        "Egg noodles",
+        "Carrots",
+        "Celery",
+        "Yellow onion",
+        "Fresh dill",
+        "Black pepper"
+      ],
+      "tags": [
+        "family-favorite",
+        "comfort-food",
+        "kid-friendly"
+      ],
+      "allergens": [
+        "gluten",
+        "eggs"
+      ],
+      "badge": "Family Favorite",
+      "servesMin": 1,
+      "servesMax": 2,
+      "featured": true,
+      "imageAlt": "A steaming bowl of chicken noodle soup with carrots and dill"
+    },
+    {
+      "slug": "roasted-tomato-basil-soup",
+      "name": "Roasted Tomato Basil Soup",
+      "category": "soups-and-stews",
+      "priceCents": 1100,
+      "description": "Plum tomatoes roasted until jammy, blended with basil and a swirl of cream. Best dunked with a buttermilk biscuit.",
+      "ingredients": [
+        "Roma tomatoes",
+        "Fresh basil",
+        "Heavy cream",
+        "Garlic",
+        "Vegetable stock",
+        "Olive oil",
+        "Sea salt"
+      ],
+      "tags": [
+        "vegetarian",
+        "gluten-free",
+        "comfort-food"
+      ],
+      "allergens": [
+        "dairy"
+      ],
+      "servesMin": 1,
+      "servesMax": 2,
+      "imageAlt": "Creamy red tomato soup garnished with basil leaves"
+    },
+    {
+      "slug": "smoky-black-bean-chili",
+      "name": "Smoky Black Bean Chili",
+      "category": "soups-and-stews",
+      "priceCents": 1300,
+      "description": "Three kinds of beans, fire-roasted peppers and smoked paprika, simmered for four hours. Hearty enough that nobody asks where the meat went.",
+      "ingredients": [
+        "Black beans",
+        "Pinto beans",
+        "Fire-roasted peppers",
+        "Smoked paprika",
+        "Cumin",
+        "Tomatoes",
+        "Cilantro",
+        "Lime"
+      ],
+      "tags": [
+        "vegan",
+        "gluten-free",
+        "dairy-free",
+        "spicy"
+      ],
+      "allergens": [],
+      "badge": "Spicy",
+      "servesMin": 1,
+      "servesMax": 2,
+      "imageAlt": "Dark bean chili in a bowl topped with cilantro and lime"
+    },
+    {
+      "slug": "red-lentil-coconut-soup",
+      "name": "Red Lentil & Coconut Soup",
+      "category": "soups-and-stews",
+      "priceCents": 1150,
+      "description": "Silky red lentils cooked with ginger, turmeric and coconut milk, finished with a squeeze of lemon. Gentle, golden and filling.",
+      "ingredients": [
+        "Red lentils",
+        "Coconut milk",
+        "Fresh ginger",
+        "Turmeric",
+        "Carrots",
+        "Lemon",
+        "Vegetable stock"
+      ],
+      "tags": [
+        "vegan",
+        "gluten-free",
+        "dairy-free",
+        "seasonal"
+      ],
+      "allergens": [],
+      "servesMin": 1,
+      "servesMax": 2,
+      "imageAlt": "Golden lentil soup with a swirl of coconut milk"
+    },
+    {
+      "slug": "braised-short-rib-over-mash",
+      "name": "Braised Short Rib over Mash",
+      "category": "mains-and-bowls",
+      "priceCents": 2400,
+      "description": "Bone-in short rib braised for six hours in red wine and root vegetables until it falls apart, served over buttery whipped potatoes with the braising jus.",
+      "ingredients": [
+        "Beef short rib",
+        "Red wine",
+        "Yukon gold potatoes",
+        "Butter",
+        "Carrots",
+        "Shallots",
+        "Thyme",
+        "Beef stock"
+      ],
+      "tags": [
+        "comfort-food",
+        "gluten-free"
+      ],
+      "allergens": [
+        "dairy"
+      ],
+      "badge": "Chef's Pick",
+      "servesMin": 1,
+      "servesMax": 1,
+      "featured": true,
+      "imageAlt": "Braised short rib resting on creamy mashed potatoes"
+    },
+    {
+      "slug": "lemon-herb-roast-chicken",
+      "name": "Lemon Herb Roast Chicken",
+      "category": "mains-and-bowls",
+      "priceCents": 2000,
+      "compareAtPriceCents": 2300,
+      "description": "A half chicken roasted with lemon, garlic and rosemary until the skin crackles, with crispy potatoes and pan juices on the side.",
+      "ingredients": [
+        "Half chicken",
+        "Lemon",
+        "Garlic",
+        "Rosemary",
+        "Baby potatoes",
+        "Olive oil",
+        "Sea salt"
+      ],
+      "tags": [
+        "gluten-free",
+        "dairy-free",
+        "family-favorite"
+      ],
+      "allergens": [],
+      "badge": "Best Seller",
+      "servesMin": 1,
+      "servesMax": 2,
+      "imageAlt": "Golden roast chicken half with lemon and crispy potatoes"
+    },
+    {
+      "slug": "baked-mac-and-cheese",
+      "name": "Baked Mac & Cheese",
+      "category": "mains-and-bowls",
+      "priceCents": 1450,
+      "description": "Elbow pasta folded into a sharp three-cheese sauce, topped with buttered breadcrumbs and baked until bubbling. The tray never comes back with leftovers.",
+      "ingredients": [
+        "Elbow macaroni",
+        "Sharp cheddar",
+        "Gruyere",
+        "Parmesan",
+        "Whole milk",
+        "Butter",
+        "Panko breadcrumbs"
+      ],
+      "tags": [
+        "vegetarian",
+        "comfort-food",
+        "kid-friendly",
+        "family-favorite"
+      ],
+      "allergens": [
+        "gluten",
+        "dairy"
+      ],
+      "servesMin": 1,
+      "servesMax": 2,
+      "featured": true,
+      "imageAlt": "Baked macaroni and cheese with a golden breadcrumb crust"
+    },
+    {
+      "slug": "harvest-grain-bowl",
+      "name": "Harvest Grain Bowl",
+      "category": "mains-and-bowls",
+      "priceCents": 1600,
+      "description": "Farro and wild rice with roasted squash, kale, pickled red onion and toasted pecans, tossed in a maple-tahini dressing.",
+      "ingredients": [
+        "Farro",
+        "Wild rice",
+        "Butternut squash",
+        "Lacinato kale",
+        "Pickled red onion",
+        "Pecans",
+        "Tahini",
+        "Maple syrup"
+      ],
+      "tags": [
+        "vegan",
+        "dairy-free",
+        "seasonal"
+      ],
+      "allergens": [
+        "gluten",
+        "tree-nuts",
+        "sesame"
+      ],
+      "badge": "Seasonal",
+      "servesMin": 1,
+      "servesMax": 1,
+      "featured": true,
+      "imageAlt": "Colorful grain bowl with roasted squash, kale and pecans"
+    },
+    {
+      "slug": "sunday-meatballs-and-spaghetti",
+      "name": "Sunday Meatballs & Spaghetti",
+      "category": "mains-and-bowls",
+      "priceCents": 1850,
+      "description": "Three tender beef and pork meatballs simmered in slow-cooked tomato sauce over spaghetti, finished with grated Pecorino.",
+      "ingredients": [
+        "Ground beef",
+        "Ground pork",
+        "Spaghetti",
+        "San Marzano tomatoes",
+        "Pecorino Romano",
+        "Garlic",
+        "Fresh parsley",
+        "Breadcrumbs"
+      ],
+      "tags": [
+        "comfort-food",
+        "kid-friendly"
+      ],
+      "allergens": [
+        "gluten",
+        "dairy",
+        "eggs"
+      ],
+      "servesMin": 1,
+      "servesMax": 2,
+      "imageAlt": "Spaghetti topped with meatballs and tomato sauce"
+    },
+    {
+      "slug": "family-chicken-pot-pie",
+      "name": "Family Chicken Pot Pie",
+      "category": "mains-and-bowls",
+      "priceCents": 3800,
+      "compareAtPriceCents": 4400,
+      "description": "A deep-dish pie with an all-butter crust, packed with roast chicken, peas, carrots and a creamy thyme gravy. Bakes ready to serve four to six.",
+      "ingredients": [
+        "Roast chicken",
+        "Butter pastry",
+        "Peas",
+        "Carrots",
+        "Celery",
+        "Cream",
+        "Fresh thyme",
+        "Chicken stock"
+      ],
+      "tags": [
+        "comfort-food",
+        "family-favorite",
+        "serves-a-crowd"
+      ],
+      "allergens": [
+        "gluten",
+        "dairy",
+        "eggs"
+      ],
+      "badge": "Family Tray",
+      "servesMin": 4,
+      "servesMax": 6,
+      "featured": true,
+      "imageAlt": "A whole golden chicken pot pie with a flaky crust"
+    },
+    {
+      "slug": "buttermilk-biscuits",
+      "name": "Buttermilk Biscuits (6)",
+      "category": "sides-and-breads",
+      "priceCents": 800,
+      "description": "Tall, flaky biscuits laminated with cold butter and baked every hour. Served with honey butter.",
+      "ingredients": [
+        "Flour",
+        "Cultured butter",
+        "Buttermilk",
+        "Honey",
+        "Baking powder",
+        "Sea salt"
+      ],
+      "tags": [
+        "vegetarian",
+        "kid-friendly"
+      ],
+      "allergens": [
+        "gluten",
+        "dairy"
+      ],
+      "servesMin": 2,
+      "servesMax": 4,
+      "imageAlt": "Six golden buttermilk biscuits in a basket"
+    },
+    {
+      "slug": "garlic-green-beans",
+      "name": "Garlic Green Beans",
+      "category": "sides-and-breads",
+      "priceCents": 600,
+      "description": "Crisp-tender green beans blistered in a hot pan with plenty of garlic, lemon zest and flaky salt.",
+      "ingredients": [
+        "Green beans",
+        "Garlic",
+        "Olive oil",
+        "Lemon zest",
+        "Flaky salt"
+      ],
+      "tags": [
+        "vegan",
+        "gluten-free",
+        "dairy-free"
+      ],
+      "allergens": [],
+      "servesMin": 1,
+      "servesMax": 2,
+      "imageAlt": "Bright green beans tossed with garlic",
+      "noImage": true
+    },
+    {
+      "slug": "rosemary-roasted-potatoes",
+      "name": "Rosemary Roasted Potatoes",
+      "category": "sides-and-breads",
+      "priceCents": 650,
+      "description": "Fingerling potatoes roasted in olive oil with rosemary and sea salt until the edges turn deep golden.",
+      "ingredients": [
+        "Fingerling potatoes",
+        "Rosemary",
+        "Olive oil",
+        "Garlic",
+        "Sea salt"
+      ],
+      "tags": [
+        "vegan",
+        "gluten-free",
+        "dairy-free"
+      ],
+      "allergens": [],
+      "servesMin": 1,
+      "servesMax": 3,
+      "imageAlt": "Crispy roasted fingerling potatoes with rosemary"
+    },
+    {
+      "slug": "skillet-cornbread",
+      "name": "Skillet Cornbread",
+      "category": "sides-and-breads",
+      "priceCents": 700,
+      "compareAtPriceCents": 850,
+      "description": "A cast-iron cornbread with crisp edges and a tender, honey-sweet middle. Cut in wedges and served warm with whipped butter.",
+      "ingredients": [
+        "Stone-ground cornmeal",
+        "Flour",
+        "Buttermilk",
+        "Eggs",
+        "Honey",
+        "Butter"
+      ],
+      "tags": [
+        "vegetarian",
+        "comfort-food"
+      ],
+      "allergens": [
+        "gluten",
+        "dairy",
+        "eggs"
+      ],
+      "servesMin": 3,
+      "servesMax": 4,
+      "imageAlt": "A golden cornbread baked in a cast-iron skillet"
+    },
+    {
+      "slug": "apple-cinnamon-crumble",
+      "name": "Apple Cinnamon Crumble",
+      "category": "desserts",
+      "priceCents": 750,
+      "description": "Tart baking apples under a crisp oat and pecan crumble, served warm. Add a scoop of vanilla ice cream for an extra dollar at pickup.",
+      "ingredients": [
+        "Granny Smith apples",
+        "Rolled oats",
+        "Pecans",
+        "Brown sugar",
+        "Cinnamon",
+        "Butter"
+      ],
+      "tags": [
+        "vegetarian",
+        "seasonal",
+        "comfort-food"
+      ],
+      "allergens": [
+        "gluten",
+        "dairy",
+        "tree-nuts"
+      ],
+      "badge": "Seasonal",
+      "servesMin": 1,
+      "servesMax": 2,
+      "featured": true,
+      "imageAlt": "Warm apple crumble with a golden oat topping"
+    },
+    {
+      "slug": "dark-chocolate-pot-de-creme",
+      "name": "Dark Chocolate Pot de Crème",
+      "category": "desserts",
+      "priceCents": 700,
+      "description": "A silky, deeply chocolatey custard made with 70 percent dark chocolate, topped with whipped cream and sea salt.",
+      "ingredients": [
+        "Dark chocolate",
+        "Heavy cream",
+        "Egg yolks",
+        "Sugar",
+        "Vanilla",
+        "Sea salt"
+      ],
+      "tags": [
+        "vegetarian",
+        "gluten-free"
+      ],
+      "allergens": [
+        "dairy",
+        "eggs"
+      ],
+      "servesMin": 1,
+      "servesMax": 1,
+      "imageAlt": "A small jar of dark chocolate custard topped with cream"
+    },
+    {
+      "slug": "peanut-butter-oat-cookies",
+      "name": "Peanut Butter Oat Cookies (4)",
+      "category": "desserts",
+      "priceCents": 600,
+      "compareAtPriceCents": 700,
+      "description": "Chewy, salty-sweet cookies made with natural peanut butter and rolled oats. A lunchbox classic.",
+      "ingredients": [
+        "Natural peanut butter",
+        "Rolled oats",
+        "Brown sugar",
+        "Eggs",
+        "Butter",
+        "Flour"
+      ],
+      "tags": [
+        "vegetarian",
+        "kid-friendly"
+      ],
+      "allergens": [
+        "peanuts",
+        "gluten",
+        "eggs",
+        "dairy"
+      ],
+      "badge": "New",
+      "servesMin": 1,
+      "servesMax": 2,
+      "imageAlt": "Four peanut butter oat cookies stacked on a plate"
+    },
+    {
+      "slug": "house-lemonade",
+      "name": "House Lemonade (32 oz)",
+      "category": "drinks",
+      "priceCents": 500,
+      "description": "Fresh-squeezed lemons, cane sugar and a sprig of mint. Tart enough to keep you honest.",
+      "ingredients": [
+        "Fresh lemons",
+        "Cane sugar",
+        "Mint",
+        "Filtered water"
+      ],
+      "tags": [
+        "vegan",
+        "gluten-free",
+        "dairy-free",
+        "kid-friendly"
+      ],
+      "allergens": [],
+      "servesMin": 2,
+      "servesMax": 3,
+      "imageAlt": "A tall jar of lemonade with lemon slices and mint"
+    },
+    {
+      "slug": "iced-hibiscus-tea",
+      "name": "Iced Hibiscus Tea (32 oz)",
+      "category": "drinks",
+      "priceCents": 450,
+      "description": "Ruby-red hibiscus steeped with orange peel and a touch of honey, served over ice.",
+      "ingredients": [
+        "Dried hibiscus",
+        "Orange peel",
+        "Honey",
+        "Filtered water"
+      ],
+      "tags": [
+        "vegetarian",
+        "gluten-free",
+        "dairy-free"
+      ],
+      "allergens": [],
+      "servesMin": 2,
+      "servesMax": 3,
+      "imageAlt": "A glass jar of ruby-red iced hibiscus tea",
+      "noImage": true
+    }
+  ]
+}

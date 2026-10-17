@@ -1,19 +1,21 @@
+import { and, eq, inArray } from 'drizzle-orm';
 import type { z } from 'zod';
 import { computeTotals, findDeliveryZone, LIMITS, type dto, type DeliveryZone, type FulfillmentType } from '@gl/shared';
-import { MenuItem } from '../models/index.js';
-import type { MenuItemDoc, SettingsDoc } from '../models/index.js';
-import { op } from '../models/_shared.js';
+import { db, type DbOrTx } from '../db/client.js';
+import { menuItemImages, menuItems } from '../db/schema.js';
+import type { SettingsData } from '../db/types.js';
 import { ApiError } from '../lib/ApiError.js';
-import { loadMedia } from './dto.js';
+import { loadMedia } from './dto/media.js';
 
 export interface QuoteInput { items: { dishId: string; quantity: number }[]; fulfillment: FulfillmentType; postalCode?: string }
 export type CartQuote = z.infer<typeof dto.CartQuoteDto>;
+type Dish = typeof menuItems.$inferSelect;
 
 export interface PricedOrder {
   quote: CartQuote;
   zone?: DeliveryZone;
   /** Dishes that priced OK, keyed by id, for snapshotting into the order. */
-  dishes: Map<string, MenuItemDoc>;
+  dishes: Map<string, Dish>;
 }
 
 function mergeLines(items: QuoteInput['items']): { dishId: string; quantity: number }[] {
@@ -29,19 +31,27 @@ function mergeLines(items: QuoteInput['items']): { dishId: string; quantity: num
  * THE pricing function. /cart/quote, POST /orders, admin manual orders and the AI assistant all call this.
  * Client-supplied prices are never an input. Unknown/unavailable/deleted dishes are flagged, not thrown;
  * `assertOrderable` turns those flags into errors for the paths that must not proceed.
+ * Pass the order's transaction as `dbh` (and `withImages: false`, the snapshot does not need them) when pricing inside one.
  */
-export async function priceCart(input: QuoteInput, settings: SettingsDoc): Promise<PricedOrder> {
+export async function priceCart(input: QuoteInput, settings: SettingsData, dbh: DbOrTx = db, withImages = true): Promise<PricedOrder> {
   const wanted = mergeLines(input.items);
-  const docs = await MenuItem.find({ _id: op({ $in: wanted.map((w) => w.dishId) }) });
-  const byId = new Map(docs.map((d) => [String(d._id), d]));
-  const media = await loadMedia(docs.flatMap((d) => d.imageIds.slice(0, 1)));
+  const docs = wanted.length ? await dbh.select().from(menuItems).where(inArray(menuItems.id, wanted.map((w) => w.dishId))) : [];
+  const byId = new Map(docs.map((d) => [d.id, d]));
+  const firstImage = new Map<string, string>();
+  if (withImages && docs.length) {
+    const imgs = await dbh.select({ dishId: menuItemImages.menuItemId, mediaId: menuItemImages.mediaId }).from(menuItemImages)
+      .where(and(inArray(menuItemImages.menuItemId, docs.map((d) => d.id)), eq(menuItemImages.position, 0)));
+    for (const i of imgs) firstImage.set(i.dishId, i.mediaId);
+  }
+  const media = firstImage.size ? await loadMedia([...firstImage.values()]) : undefined;
+  const imageOf = (dishId: string) => (firstImage.has(dishId) ? (media?.get(firstImage.get(dishId)!) ?? null) : null);
 
-  const dishes = new Map<string, MenuItemDoc>();
+  const dishes = new Map<string, Dish>();
   let subtotalCents = 0;
   const lines: CartQuote['lines'] = wanted.map(({ dishId, quantity }) => {
     const d = byId.get(dishId);
     if (!d) return { dishId, quantity, status: 'unknown' as const };
-    const image = d.imageIds[0] ? (media.get(String(d.imageIds[0])) ?? null) : null;
+    const image = imageOf(dishId);
     if (d.deletedAt) return { dishId, quantity, name: d.name, image, status: 'deleted' as const };
     if (!d.available) return { dishId, quantity, name: d.name, image, status: 'unavailable' as const };
     dishes.set(dishId, d);

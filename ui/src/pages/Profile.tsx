@@ -120,13 +120,13 @@ export default function Profile() {
     <>
       <PageHeader title="Your profile" />
       <div className="container-page max-w-3xl space-y-12 py-10">
-        <section aria-labelledby="p-details" className="space-y-4"><h2 id="p-details" className="text-2xl">Your details</h2><DetailsForm user={user} /></section>
-        <section aria-labelledby="p-verify" className="space-y-3"><h2 id="p-verify" className="text-2xl">Email verification</h2>
+        <section aria-labelledby="p-details" className="space-y-4 border-t-2 border-text pt-8"><h2 id="p-details" className="text-4xl">Your details</h2><DetailsForm user={user} /></section>
+        <section aria-labelledby="p-verify" className="space-y-3 border-t-2 border-text pt-8"><h2 id="p-verify" className="text-4xl">Email verification</h2>
           {user.emailVerified ? <p className="flex items-center gap-2"><Badge tone="success">Verified</Badge>{user.email} is verified.</p>
             : <div className="space-y-3"><p className="flex items-center gap-2"><Badge tone="warning">Not verified</Badge>Verify {user.email} to see your order history.</p><Button variant="secondary" onClick={() => void resend()} loading={sending} loadingLabel="Sending">Resend verification email</Button></div>}
         </section>
-        <section aria-labelledby="p-addr" className="space-y-4"><h2 id="p-addr" className="text-2xl">Saved addresses</h2><Addresses user={user} /></section>
-        <section aria-labelledby="p-pw" className="space-y-4"><h2 id="p-pw" className="text-2xl">Password</h2><PasswordForm /></section>
+        <section aria-labelledby="p-addr" className="space-y-4 border-t-2 border-text pt-8"><h2 id="p-addr" className="text-4xl">Saved addresses</h2><Addresses user={user} /></section>
+        <section aria-labelledby="p-pw" className="space-y-4 border-t-2 border-text pt-8"><h2 id="p-pw" className="text-4xl">Password</h2><PasswordForm /></section>
       </div>
     </>
   );

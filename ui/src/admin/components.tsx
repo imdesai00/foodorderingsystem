@@ -5,11 +5,11 @@ import { Button, Input, SearchIcon, Select } from '@/components/ui';
 /** Standard screen header: title, optional description, right-aligned actions. Every admin screen starts with one h1. */
 export function AdminPage({ title, description, actions, children, className }: { title: string; description?: string; actions?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <div className={cx('space-y-5', className)}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className={cx('space-y-6', className)}>
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-text pb-4">
         <div className="min-w-0">
-          <h1 className="text-2xl">{title}</h1>
-          {description && <p className="mt-1 text-text-muted">{description}</p>}
+          <h1 className="text-5xl">{title}</h1>
+          {description && <p className="label-mono mt-2 text-text-muted">{description}</p>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>

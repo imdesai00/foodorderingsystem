@@ -26,8 +26,9 @@ export function issueCsrf(ctx: AppContext, existing: unknown, res: Response): st
 
 export const csrfProtection = (ctx: AppContext): RequestHandler => (req, _res, next) => {
   if (SAFE.has(req.method)) return next();
+  // Browsers always send Origin on unsafe cross- and same-origin requests, so a missing one is not a browser and gets no benefit of the doubt.
   const origin = req.get('origin');
-  if (origin !== undefined && origin !== ctx.config.frontendUrl) return next(ApiError.of('CSRF_INVALID', 'Origin not allowed'));
+  if (origin !== ctx.config.frontendUrl) return next(ApiError.of('CSRF_INVALID', origin === undefined ? 'Origin header is required' : 'Origin not allowed'));
   const header = req.get(CSRF_HEADER);
   const cookie = req.cookies?.[CSRF_COOKIE] as unknown;
   if (!header || typeof cookie !== 'string' || !safeEqual(header, cookie) || !valid(ctx, header)) return next(ApiError.of('CSRF_INVALID', 'Missing or invalid CSRF token'));

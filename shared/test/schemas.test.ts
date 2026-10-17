@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { req } from '../src/index.js';
 
-const oid = 'a'.repeat(24);
+const oid = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const pass = (s: { safeParse(v: unknown): { success: boolean } }, v: unknown) => expect(s.safeParse(v).success).toBe(true);
 const fail = (s: { safeParse(v: unknown): { success: boolean } }, v: unknown) => expect(s.safeParse(v).success).toBe(false);
 

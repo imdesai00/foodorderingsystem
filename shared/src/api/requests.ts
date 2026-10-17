@@ -5,7 +5,7 @@ import {
 import { LIMITS, PATTERNS } from '../limits.js';
 import { isValidCurrency, isValidTimezone } from '../time.js';
 import {
-  addressInput, bps, cents, dateString, emailSchema, freeText, nameSchema, objectId, pageQuery, passwordSchema, phoneSchema, queryBool, slugSchema, timeString, token,
+  addressInput, bps, cents, dateString, emailSchema, freeText, nameSchema, entityId, pageQuery, passwordSchema, phoneSchema, queryBool, slugSchema, timeString, token,
 } from './common.js';
 import { named } from './registry.js';
 
@@ -32,7 +32,7 @@ export const ResetPasswordBody = named('ResetPasswordBody', z.object({ token, ne
 export const VerifyEmailBody = named('VerifyEmailBody', z.object({ token }));
 export const AddressBody = named('AddressBody', addressInput.extend({ label: freeText(LIMITS.label).min(1), notes: opt(freeText()) }));
 export const AddressPatchBody = named('AddressPatchBody', AddressBody.partial().refine((v) => Object.keys(v).length > 0, 'Nothing to update'));
-export const AddressParams = named('AddressParams', z.object({ addressId: objectId }));
+export const AddressParams = named('AddressParams', z.object({ addressId: entityId }));
 
 // ---------- public / menu ----------
 export const SlugParams = named('SlugParams', z.object({ slug: slugSchema }));
@@ -45,7 +45,7 @@ export const MenuItemsQuery = named('MenuItemsQuery', z.object({
 // ---------- fulfillment / cart ----------
 export const SlotsQuery = named('SlotsQuery', z.object({ date: dateString }));
 export const CheckDeliveryBody = named('CheckDeliveryBody', z.object({ postalCode: z.string().trim().min(2).max(20) }));
-export const cartLine = z.object({ dishId: objectId, quantity: z.number().int().min(1).max(LIMITS.maxLineQuantity) });
+export const cartLine = z.object({ dishId: entityId, quantity: z.number().int().min(1).max(LIMITS.maxLineQuantity) });
 const cartLines = z.array(cartLine).min(1).max(LIMITS.maxOrderLines);
 export const CartQuoteBody = named('CartQuoteBody', z.object({
   items: cartLines, fulfillment: z.enum(FULFILLMENT_TYPES), postalCode: opt(z.string().trim().min(2).max(20)),
@@ -66,12 +66,12 @@ const fulfillmentRule = (v: { fulfillment: string; pickupSlot?: unknown; deliver
 const fulfillmentMsg = { message: 'pickup needs pickupSlot only; delivery needs delivery address only', path: ['fulfillment'] };
 export const CreateOrderBody = named('CreateOrderBody', z.object({ ...orderCore, source: opt(z.enum(['web', 'agent'])) }).refine(fulfillmentRule, fulfillmentMsg));
 export const AdminCreateOrderBody = named('AdminCreateOrderBody', z.object({
-  ...orderCore, userId: opt(objectId), internalNotes: opt(freeText()), initialStatus: opt(z.enum(['pending', 'confirmed'])),
+  ...orderCore, userId: opt(entityId), internalNotes: opt(freeText()), initialStatus: opt(z.enum(['pending', 'confirmed'])),
   skipAvailabilityChecks: opt(z.boolean()).meta({ description: 'Bypass ordersOpen, lead time and slot capacity for phone/walk-in orders. Still audited.' }),
   sendEmail: opt(z.boolean()),
 }).refine(fulfillmentRule, fulfillmentMsg));
 export const MyOrdersQuery = named('MyOrdersQuery', z.object({ status: opt(z.enum(ORDER_STATUSES)), page: pageQuery.shape.page, limit: pageQuery.shape.limit }));
-export const OrderIdParams = named('OrderIdParams', z.object({ orderId: objectId }));
+export const OrderIdParams = named('OrderIdParams', z.object({ orderId: entityId }));
 export const CancelBody = named('CancelBody', z.object({ reason: opt(freeText(500)) }));
 export const TrackParams = named('TrackParams', z.object({ orderNumber: z.string().regex(PATTERNS.orderNumber) }));
 export const TrackQuery = named('TrackQuery', z.object({ token }));
@@ -102,23 +102,26 @@ export const AdminOrdersQuery = named('AdminOrdersQuery', pageQuery.extend(order
 export const AdminOrdersExportQuery = named('AdminOrdersExportQuery', z.object({ q: pageQuery.shape.q, sort: pageQuery.shape.sort, ...orderFilters }));
 export const OrderStatusBody = named('OrderStatusBody', z.object({ status: z.enum(ORDER_STATUSES), note: opt(freeText(500)), cancelReason: opt(freeText(500)) })
   .refine((v) => v.status !== 'cancelled' || !!v.cancelReason, { message: 'cancelReason is required when cancelling', path: ['cancelReason'] }));
-export const BulkStatusBody = named('BulkStatusBody', z.object({ ids: z.array(objectId).min(1).max(100), status: z.enum(ORDER_STATUSES), cancelReason: opt(freeText(500)) })
+export const BulkStatusBody = named('BulkStatusBody', z.object({ ids: z.array(entityId).min(1).max(100), status: z.enum(ORDER_STATUSES), cancelReason: opt(freeText(500)) })
   .refine((v) => v.status !== 'cancelled' || !!v.cancelReason, { message: 'cancelReason is required when cancelling', path: ['cancelReason'] }));
 export const BulkStatusResult = named('BulkStatusResult', z.object({
-  updated: z.array(objectId), failed: z.array(z.object({ id: objectId, code: z.string(), message: z.string() })),
+  updated: z.array(entityId), failed: z.array(z.object({ id: entityId, code: z.string(), message: z.string() })),
 }));
 export const OrderNotesBody = named('OrderNotesBody', z.object({ internalNotes: freeText() }));
 
 const dishFields = {
   slug: opt(slugSchema).meta({ description: 'Generated from name when omitted' }), name: freeText(LIMITS.name).min(1), description: opt(freeText(LIMITS.description)),
-  priceCents: cents, compareAtPriceCents: opt(cents), categoryId: objectId, tagIds: opt(z.array(objectId).max(30)), allergenIds: opt(z.array(objectId).max(30)),
-  ingredients: opt(z.array(freeText(LIMITS.label).min(1)).max(LIMITS.maxIngredients)), imageIds: opt(z.array(objectId).max(LIMITS.maxImagesPerDish)),
+  priceCents: cents, compareAtPriceCents: opt(cents), categoryId: entityId, tagIds: opt(z.array(entityId).max(30)), allergenIds: opt(z.array(entityId).max(30)),
+  ingredients: opt(z.array(freeText(LIMITS.label).min(1)).max(LIMITS.maxIngredients)), imageIds: opt(z.array(entityId).max(LIMITS.maxImagesPerDish)),
   badge: opt(freeText(30)), servesMin: opt(z.number().int().min(1).max(100)), servesMax: opt(z.number().int().min(1).max(100)),
   available: opt(z.boolean()), featured: opt(z.boolean()),
 };
 export const MenuCreateBody = named('MenuCreateBody', z.object(dishFields));
-export const MenuPatchBody = named('MenuPatchBody', z.object(dishFields).partial().refine((v) => Object.keys(v).length > 0, 'Nothing to update'));
-export const AdminMenuQuery = named('AdminMenuQuery', pageQuery.extend({ category: opt(objectId), available: opt(queryBool), deleted: opt(queryBool) }));
+/** In a PATCH these four can be cleared by sending null (JSON has no way to send "undefined"). */
+const dishPatchFields = { ...dishFields, compareAtPriceCents: cents.nullable().optional(), badge: freeText(30).nullable().optional(),
+  servesMin: z.number().int().min(1).max(100).nullable().optional(), servesMax: z.number().int().min(1).max(100).nullable().optional() };
+export const MenuPatchBody = named('MenuPatchBody', z.object(dishPatchFields).partial().refine((v) => Object.keys(v).length > 0, 'Nothing to update'));
+export const AdminMenuQuery = named('AdminMenuQuery', pageQuery.extend({ category: opt(entityId), available: opt(queryBool), deleted: opt(queryBool) }));
 export const AvailabilityBody = named('AvailabilityBody', z.object({ available: z.boolean() }));
 export const FeaturedBody = named('FeaturedBody', z.object({ featured: z.boolean() }));
 
@@ -135,23 +138,23 @@ export const MediaListQuery = named('MediaListQuery', z.object({ page: pageQuery
 const ctaIn = z.object({ label: freeText(LIMITS.label).min(1), href: z.string().max(LIMITS.url).regex(/^(\/(?!\/)|https?:\/\/)\S*$/) });
 const iconKey = z.string().regex(PATTERNS.iconKey).max(40);
 export const HomeContentBody = named('HomeContentBody', z.object({
-  hero: z.object({ eyebrow: freeText(LIMITS.shortText), headline: freeText(LIMITS.shortText), subheadline: freeText(LIMITS.description), imageMediaId: z.union([objectId, z.null()]), primaryCta: z.union([ctaIn, z.null()]), secondaryCta: z.union([ctaIn, z.null()]) }),
+  hero: z.object({ eyebrow: freeText(LIMITS.shortText), headline: freeText(LIMITS.shortText), subheadline: freeText(LIMITS.description), imageMediaId: z.union([entityId, z.null()]), primaryCta: z.union([ctaIn, z.null()]), secondaryCta: z.union([ctaIn, z.null()]) }),
   trustItems: z.array(z.object({ icon: iconKey, label: freeText(LIMITS.shortText).min(1) })).max(LIMITS.maxTrustItems),
   howItWorks: z.array(z.object({ icon: iconKey, title: freeText(LIMITS.name).min(1), body: freeText(LIMITS.description).min(1) })).max(LIMITS.maxHowItWorks),
   whyUs: z.array(z.object({ icon: iconKey, title: freeText(LIMITS.name).min(1), body: freeText(LIMITS.description).min(1) })).max(LIMITS.maxWhyUs),
-  cateringBanner: z.object({ active: z.boolean(), title: freeText(LIMITS.shortText), body: freeText(LIMITS.description), imageMediaId: z.union([objectId, z.null()]) }),
+  cateringBanner: z.object({ active: z.boolean(), title: freeText(LIMITS.shortText), body: freeText(LIMITS.description), imageMediaId: z.union([entityId, z.null()]) }),
   finalCta: z.object({ title: freeText(LIMITS.shortText), body: freeText(LIMITS.description) }),
 }).meta({ description: 'Full replacement (PUT).' }));
 export const TestimonialBody = named('TestimonialBody', z.object({
   quote: freeText(LIMITS.description).min(1), authorName: freeText(LIMITS.name).min(1), authorDetail: opt(freeText(LIMITS.shortText)),
-  rating: opt(z.number().int().min(1).max(5)), avatarMediaId: z.union([objectId, z.null()]).optional(), published: opt(z.boolean()),
+  rating: opt(z.number().int().min(1).max(5)), avatarMediaId: z.union([entityId, z.null()]).optional(), published: opt(z.boolean()),
 }));
-export const TestimonialPatchBody = named('TestimonialPatchBody', TestimonialBody.partial().refine((v) => Object.keys(v).length > 0, 'Nothing to update'));
+export const TestimonialPatchBody = named('TestimonialPatchBody', TestimonialBody.partial().extend({ rating: z.number().int().min(1).max(5).nullable().optional() }).refine((v) => Object.keys(v).length > 0, 'Nothing to update'));
 export const FaqBody = named('FaqBody', z.object({ question: freeText(LIMITS.shortText).min(1), answer: freeText(LIMITS.markdown).min(1), published: opt(z.boolean()) }));
 export const FaqPatchBody = named('FaqPatchBody', FaqBody.partial().refine((v) => Object.keys(v).length > 0, 'Nothing to update'));
 export const ServiceBody = named('ServiceBody', z.object({
   title: freeText(LIMITS.name).min(1), slug: opt(slugSchema), summary: freeText(LIMITS.description).min(1), body: opt(freeText(LIMITS.markdown)),
-  imageMediaId: z.union([objectId, z.null()]).optional(), published: opt(z.boolean()),
+  imageMediaId: z.union([entityId, z.null()]).optional(), published: opt(z.boolean()),
 }));
 export const ServicePatchBody = named('ServicePatchBody', ServiceBody.partial().refine((v) => Object.keys(v).length > 0, 'Nothing to update'));
 
@@ -168,7 +171,7 @@ export const UserPatchBody = named('UserPatchBody', z.object({ role: opt(z.enum(
 
 const hours = z.object({ day: z.number().int().min(0).max(6), open: timeString, close: timeString, closed: z.boolean() });
 export const SettingsPatchBody = named('SettingsPatchBody', z.object({
-  businessName: opt(freeText(LIMITS.name).min(1)), logoMediaId: z.union([objectId, z.null()]).optional(),
+  businessName: opt(freeText(LIMITS.name).min(1)), logoMediaId: z.union([entityId, z.null()]).optional(),
   currency: opt(z.string().regex(PATTERNS.currency).refine(isValidCurrency, 'Unknown currency')), locale: opt(freeText(20).min(2)),
   timezone: opt(z.string().refine(isValidTimezone, 'Unknown timezone')), phone: opt(z.union([phoneSchema, z.literal('')])),
   email: opt(z.union([emailSchema, z.literal('')])), address: opt(freeText(LIMITS.shortText)),
@@ -183,9 +186,9 @@ export const SettingsPatchBody = named('SettingsPatchBody', z.object({
   })),
   ordersOpen: opt(z.boolean()), closedMessage: opt(freeText(LIMITS.description)),
   announcementBanner: opt(z.object({ text: freeText(LIMITS.shortText), active: z.boolean(), tone: z.enum(BANNER_TONES) })),
-  seo: opt(z.object({ defaultTitle: freeText(70), defaultDescription: freeText(320), ogImageMediaId: z.union([objectId, z.null()]).optional() })),
+  seo: opt(z.object({ defaultTitle: freeText(70), defaultDescription: freeText(320), ogImageMediaId: z.union([entityId, z.null()]).optional() })),
 }).refine((v) => Object.keys(v).length > 0, 'Nothing to update'));
 
-export const AuditQuery = named('AuditQuery', pageQuery.extend({ actor: opt(objectId), action: opt(z.string().max(80)), entityType: opt(z.string().max(60)), from: opt(dateString), to: opt(dateString) }));
+export const AuditQuery = named('AuditQuery', pageQuery.extend({ actor: opt(entityId), action: opt(z.string().max(80)), entityType: opt(z.string().max(60)), from: opt(dateString), to: opt(dateString) }));
 export const PublicListQuery = named('PublicListQuery', z.object({}));
 export { pageQuery };

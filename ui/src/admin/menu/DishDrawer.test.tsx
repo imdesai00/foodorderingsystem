@@ -9,10 +9,11 @@ const m = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), patch: vi.fn() }));
 vi.mock('@/lib/api', async (orig) => ({ ...(await orig<typeof import('@/lib/api')>()), api: m }));
 vi.mock('@/context/SettingsContext', () => ({ useSettings: () => ({ currency: 'USD', locale: 'en-US' }) }));
 
-const CAT = '507f1f77bcf86cd799439011';
-const TAG = '507f1f77bcf86cd799439022';
+const CAT = '00000000-0000-4000-8000-000000000011';
+const TAG = '00000000-0000-4000-8000-000000000022';
+const AL = '00000000-0000-4000-8000-000000000033';
 const categories = [{ id: CAT, name: 'Mains', slug: 'mains', sortOrder: 0, isActive: true, dishCount: 1, deletedAt: null }];
-const tags = [{ id: TAG, name: 'Vegan', slug: 'vegan', kind: 'dietary' as const }, { id: 'al', name: 'Peanuts', slug: 'peanuts', kind: 'allergen' as const }];
+const tags = [{ id: TAG, name: 'Vegan', slug: 'vegan', kind: 'dietary' as const }, { id: AL, name: 'Peanuts', slug: 'peanuts', kind: 'allergen' as const }];
 
 function open(props: Partial<React.ComponentProps<typeof DishDrawer>> = {}) {
   const onClose = vi.fn();
@@ -57,7 +58,7 @@ describe('DishDrawer (new dish)', () => {
     expect(screen.getByRole('button', { name: 'Remove ingredient goat' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Save dish' }));
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
-    expect(m.post).toHaveBeenCalledWith('/api/admin/menu', expect.objectContaining({ name: 'Pepper soup', priceCents: 1250, categoryId: CAT, tagIds: [TAG], allergenIds: ['al'], ingredients: ['goat'], available: true }));
+    expect(m.post).toHaveBeenCalledWith('/api/admin/menu', expect.objectContaining({ name: 'Pepper soup', priceCents: 1250, categoryId: CAT, tagIds: [TAG], allergenIds: [AL], ingredients: ['goat'], available: true }));
   });
 
   it('shows a slug conflict from the server on the slug field', async () => {
@@ -95,7 +96,7 @@ describe('DishDrawer (new dish)', () => {
 describe('DishDrawer (deep link)', () => {
   it('loads the dish by id and shows not-found for an unknown one', async () => {
     m.get.mockRejectedValue(new ApiHttpError(404, 'NOT_FOUND'));
-    open({ dishId: '507f1f77bcf86cd799439099' });
+    open({ dishId: '00000000-0000-4000-8000-000000000099' });
     expect(await screen.findByText('Dish not found')).toBeInTheDocument();
   });
 });

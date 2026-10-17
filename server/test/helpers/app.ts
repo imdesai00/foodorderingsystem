@@ -2,16 +2,15 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Express } from 'express';
-import mongoose from 'mongoose';
-import { MongoMemoryServer } from 'mongodb-memory-server';
 import request from 'supertest';
 import type { LanguageModel } from 'ai';
 import { createApp, type AppOptions } from '../../src/app.js';
 import { loadConfig, type Config } from '../../src/config/env.js';
 import type { AppContext } from '../../src/context.js';
-import { ensureIndexes } from '../../src/models/index.js';
+import { connectDb, disconnectDb } from '../../src/db/client.js';
 import { createMailer } from '../../src/services/mail.js';
 import { createStorage } from '../../src/services/storage.js';
+import { createTestDatabase, truncateAll } from './pg.js';
 
 export const FRONTEND = 'http://localhost:5173';
 export const SETUP_TOKEN = 'setup-token-0123456789';
@@ -19,7 +18,7 @@ export const SETUP_TOKEN = 'setup-token-0123456789';
 export const T0 = new Date('2026-07-01T14:00:00Z');
 
 export const testEnv = (over: Record<string, string> = {}): Record<string, string> => ({
-  NODE_ENV: 'test', MONGO_URL: 'mongodb://unused', JWT_SECRET: 'j'.repeat(40), SETUP_TOKEN, FRONTEND_URL: FRONTEND, ...over,
+  NODE_ENV: 'test', DATABASE_URL: 'postgres://unused/unused', JWT_SECRET: 'j'.repeat(40), SETUP_TOKEN, FRONTEND_URL: FRONTEND, ...over,
 });
 
 export interface Harness {
@@ -35,11 +34,10 @@ export interface Harness {
   stop(): Promise<void>;
 }
 
-/** One in-memory mongod per test file. Pass `options` to turn rate limiting on for tests that need it. */
+/** One private, migrated PostgreSQL database per test file (cloned from a template). Pass `options` to turn rate limiting on for tests that need it. */
 export async function startHarness(opts: { env?: Record<string, string>; app?: AppOptions } = {}): Promise<Harness> {
-  const server = await MongoMemoryServer.create();
-  await mongoose.connect(server.getUri(), { dbName: 'gl_test' });
-  await ensureIndexes();
+  const tdb = await createTestDatabase();
+  const handle = connectDb({ url: tdb.url, max: 8 });
   const dir = mkdtempSync(join(tmpdir(), 'gl-uploads-'));
   const config = loadConfig(testEnv({ UPLOAD_DIR: dir, ...opts.env }));
   const clock = { now: new Date(T0) };
@@ -51,14 +49,14 @@ export async function startHarness(opts: { env?: Record<string, string>; app?: A
     client: () => new Client(app),
     clientWith: (options) => new Client(createApp(ctx, options)),
     async reset() {
-      await Promise.all(Object.values(mongoose.connection.collections).map((c) => c.deleteMany({})));
+      await truncateAll(handle.pool);
       ctx.mailer.outbox.length = 0;
       clock.now = new Date(T0);
       ai.model = undefined;
     },
     async stop() {
-      await mongoose.disconnect();
-      await server.stop();
+      await disconnectDb();
+      await tdb.drop();
       rmSync(dir, { recursive: true, force: true });
     },
   };

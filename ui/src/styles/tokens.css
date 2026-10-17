@@ -1,57 +1,107 @@
 /*
- * Design tokens. Colours are space-separated RGB channels so Tailwind can apply opacity.
- * Light and dark are two separately designed palettes (not an inversion); every text/background pair is checked
- * at WCAG AA by src/styles/tokens.test.ts. The dark block appears twice on purpose: once for the OS preference
- * (unless the user forced light) and once for an explicit data-theme="dark". A test asserts they are identical.
+ * Design tokens: "Kitchen Ticket".
+ * Light = paper and ink (a printed bill of fare). Dark = a chalkboard (charcoal and chalk). Two separately designed palettes, not an
+ * inversion. Colours are space-separated RGB channels so Tailwind can apply opacity. Every text/background pair is checked at WCAG AA
+ * by src/styles/tokens.test.ts.
+ *
+ * Each palette is written once per selector that needs it and a test asserts the copies are identical:
+ *   paper:      :root / [data-theme='light'] and .scheme-paper (a ticket or receipt stays paper even on the chalkboard)
+ *   chalkboard: the OS preference block, [data-theme='dark'] and .scheme-ink (always chalkboard: the cart's pass, the mobile menu)
+ *   .scheme-invert: the opposite of the page (chalkboard bands on paper, paper bands on the chalkboard), so a band always stands out
+ * The scheme classes re-declare the tokens on an element, so every component inside them picks up the right colours untouched.
  */
 :root,
 [data-theme='light'] {
   color-scheme: light;
-  --color-background: 253 250 245;
-  --color-surface: 247 241 232;
-  --color-surface-raised: 255 255 255;
-  --color-text: 38 30 26;
-  --color-text-muted: 103 90 80;
-  --color-border: 222 210 195;
-  --color-border-strong: 138 122 106;
-  --color-primary: 188 52 28;
-  --color-primary-hover: 158 40 20;
+  --color-background: 244 239 230;
+  --color-surface: 234 227 214;
+  --color-surface-raised: 251 248 242;
+  --color-text: 27 26 23;
+  --color-text-muted: 92 87 78;
+  --color-border: 214 205 189;
+  --color-border-strong: 120 112 100;
+  --color-primary: 188 46 22;
+  --color-primary-hover: 160 36 16;
   --color-primary-foreground: 255 255 255;
-  --color-secondary: 47 94 60;
-  --color-secondary-foreground: 255 255 255;
-  --color-accent: 240 172 48;
-  --color-accent-foreground: 38 30 26;
-  --color-success: 28 112 66;
-  --color-warning: 150 90 0;
-  --color-error: 184 36 36;
-  --color-info: 36 90 156;
-  --color-focus: 188 52 28;
-  --color-overlay: 38 30 26;
-  --shadow: 60 40 20;
+  --color-secondary: 46 74 58;
+  --color-secondary-foreground: 244 239 230;
+  --color-accent: 242 194 48;
+  --color-accent-foreground: 27 26 23;
+  --color-success: 28 104 62;
+  --color-warning: 138 86 0;
+  --color-error: 178 34 30;
+  --color-info: 34 88 152;
+  /* "ink": the same hues darkened (paper) or kept bright (chalkboard) so text on a 10% tint of itself stays at 4.5:1 or better */
+  --color-primary-ink: 160 40 20;
+  --color-success-ink: 22 90 52;
+  --color-warning-ink: 116 70 0;
+  --color-error-ink: 160 28 26;
+  --color-info-ink: 28 76 134;
+  --color-focus: 27 26 23;
+  --color-overlay: 27 26 23;
+  --shadow: 60 46 30;
+}
+
+.scheme-paper,
+[data-theme='dark'] .scheme-invert {
+  color-scheme: light;
+  --color-background: 244 239 230;
+  --color-surface: 234 227 214;
+  --color-surface-raised: 251 248 242;
+  --color-text: 27 26 23;
+  --color-text-muted: 92 87 78;
+  --color-border: 214 205 189;
+  --color-border-strong: 120 112 100;
+  --color-primary: 188 46 22;
+  --color-primary-hover: 160 36 16;
+  --color-primary-foreground: 255 255 255;
+  --color-secondary: 46 74 58;
+  --color-secondary-foreground: 244 239 230;
+  --color-accent: 242 194 48;
+  --color-accent-foreground: 27 26 23;
+  --color-success: 28 104 62;
+  --color-warning: 138 86 0;
+  --color-error: 178 34 30;
+  --color-info: 34 88 152;
+  /* "ink": the same hues darkened (paper) or kept bright (chalkboard) so text on a 10% tint of itself stays at 4.5:1 or better */
+  --color-primary-ink: 160 40 20;
+  --color-success-ink: 22 90 52;
+  --color-warning-ink: 116 70 0;
+  --color-error-ink: 160 28 26;
+  --color-info-ink: 28 76 134;
+  --color-focus: 27 26 23;
+  --color-overlay: 27 26 23;
+  --shadow: 60 46 30;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --color-background: 26 21 18;
-    --color-surface: 36 30 26;
-    --color-surface-raised: 48 41 36;
-    --color-text: 247 240 230;
-    --color-text-muted: 190 177 162;
-    --color-border: 78 68 59;
-    --color-border-strong: 150 137 122;
-    --color-primary: 243 122 95;
-    --color-primary-hover: 250 150 125;
-    --color-primary-foreground: 38 12 6;
-    --color-secondary: 126 196 142;
-    --color-secondary-foreground: 14 34 20;
-    --color-accent: 244 184 72;
-    --color-accent-foreground: 38 26 8;
-    --color-success: 104 200 140;
-    --color-warning: 240 180 80;
-    --color-error: 250 130 120;
-    --color-info: 130 180 240;
-    --color-focus: 250 150 125;
+    --color-background: 23 22 20;
+    --color-surface: 32 31 28;
+    --color-surface-raised: 43 41 37;
+    --color-text: 237 232 221;
+    --color-text-muted: 173 167 154;
+    --color-border: 62 59 53;
+    --color-border-strong: 128 122 110;
+    --color-primary: 240 104 78;
+    --color-primary-hover: 246 134 112;
+    --color-primary-foreground: 27 12 8;
+    --color-secondary: 143 196 162;
+    --color-secondary-foreground: 16 30 22;
+    --color-accent: 242 194 48;
+    --color-accent-foreground: 27 26 23;
+    --color-success: 110 200 145;
+    --color-warning: 236 178 80;
+    --color-error: 246 128 116;
+    --color-info: 128 178 236;
+    /* "ink": the same hues darkened (paper) or kept bright (chalkboard) so text on a 10% tint of itself stays at 4.5:1 or better */
+    --color-primary-ink: 248 150 128;
+    --color-success-ink: 128 210 160;
+    --color-warning-ink: 240 190 100;
+    --color-error-ink: 250 150 140;
+    --color-info-ink: 160 200 248;
+    --color-focus: 242 194 48;
     --color-overlay: 0 0 0;
     --shadow: 0 0 0;
   }
@@ -59,25 +109,127 @@
 
 [data-theme='dark'] {
   color-scheme: dark;
-  --color-background: 26 21 18;
-  --color-surface: 36 30 26;
-  --color-surface-raised: 48 41 36;
-  --color-text: 247 240 230;
-  --color-text-muted: 190 177 162;
-  --color-border: 78 68 59;
-  --color-border-strong: 150 137 122;
-  --color-primary: 243 122 95;
-  --color-primary-hover: 250 150 125;
-  --color-primary-foreground: 38 12 6;
-  --color-secondary: 126 196 142;
-  --color-secondary-foreground: 14 34 20;
-  --color-accent: 244 184 72;
-  --color-accent-foreground: 38 26 8;
-  --color-success: 104 200 140;
-  --color-warning: 240 180 80;
-  --color-error: 250 130 120;
-  --color-info: 130 180 240;
-  --color-focus: 250 150 125;
+  --color-background: 23 22 20;
+  --color-surface: 32 31 28;
+  --color-surface-raised: 43 41 37;
+  --color-text: 237 232 221;
+  --color-text-muted: 173 167 154;
+  --color-border: 62 59 53;
+  --color-border-strong: 128 122 110;
+  --color-primary: 240 104 78;
+  --color-primary-hover: 246 134 112;
+  --color-primary-foreground: 27 12 8;
+  --color-secondary: 143 196 162;
+  --color-secondary-foreground: 16 30 22;
+  --color-accent: 242 194 48;
+  --color-accent-foreground: 27 26 23;
+  --color-success: 110 200 145;
+  --color-warning: 236 178 80;
+  --color-error: 246 128 116;
+  --color-info: 128 178 236;
+  /* "ink": the same hues darkened (paper) or kept bright (chalkboard) so text on a 10% tint of itself stays at 4.5:1 or better */
+  --color-primary-ink: 248 150 128;
+  --color-success-ink: 128 210 160;
+  --color-warning-ink: 240 190 100;
+  --color-error-ink: 250 150 140;
+  --color-info-ink: 160 200 248;
+  --color-focus: 242 194 48;
   --color-overlay: 0 0 0;
   --shadow: 0 0 0;
+}
+
+.scheme-ink,
+.scheme-invert {
+  color-scheme: dark;
+  --color-background: 23 22 20;
+  --color-surface: 32 31 28;
+  --color-surface-raised: 43 41 37;
+  --color-text: 237 232 221;
+  --color-text-muted: 173 167 154;
+  --color-border: 62 59 53;
+  --color-border-strong: 128 122 110;
+  --color-primary: 240 104 78;
+  --color-primary-hover: 246 134 112;
+  --color-primary-foreground: 27 12 8;
+  --color-secondary: 143 196 162;
+  --color-secondary-foreground: 16 30 22;
+  --color-accent: 242 194 48;
+  --color-accent-foreground: 27 26 23;
+  --color-success: 110 200 145;
+  --color-warning: 236 178 80;
+  --color-error: 246 128 116;
+  --color-info: 128 178 236;
+  /* "ink": the same hues darkened (paper) or kept bright (chalkboard) so text on a 10% tint of itself stays at 4.5:1 or better */
+  --color-primary-ink: 248 150 128;
+  --color-success-ink: 128 210 160;
+  --color-warning-ink: 240 190 100;
+  --color-error-ink: 250 150 140;
+  --color-info-ink: 160 200 248;
+  --color-focus: 242 194 48;
+  --color-overlay: 0 0 0;
+  --shadow: 0 0 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .scheme-invert {
+    color-scheme: light;
+    --color-background: 244 239 230;
+    --color-surface: 234 227 214;
+    --color-surface-raised: 251 248 242;
+    --color-text: 27 26 23;
+    --color-text-muted: 92 87 78;
+    --color-border: 214 205 189;
+    --color-border-strong: 120 112 100;
+    --color-primary: 188 46 22;
+    --color-primary-hover: 160 36 16;
+    --color-primary-foreground: 255 255 255;
+    --color-secondary: 46 74 58;
+    --color-secondary-foreground: 244 239 230;
+    --color-accent: 242 194 48;
+    --color-accent-foreground: 27 26 23;
+    --color-success: 28 104 62;
+    --color-warning: 138 86 0;
+    --color-error: 178 34 30;
+    --color-info: 34 88 152;
+    /* "ink": the same hues darkened (paper) or kept bright (chalkboard) so text on a 10% tint of itself stays at 4.5:1 or better */
+    --color-primary-ink: 160 40 20;
+    --color-success-ink: 22 90 52;
+    --color-warning-ink: 116 70 0;
+    --color-error-ink: 160 28 26;
+    --color-info-ink: 28 76 134;
+    --color-focus: 27 26 23;
+    --color-overlay: 27 26 23;
+    --shadow: 60 46 30;
+  }
+}
+
+/* A scheme element paints its own ground and text: plain text inside it inherits the computed colour, not the variable. */
+.scheme-paper,
+.scheme-ink,
+.scheme-invert { background-color: rgb(var(--color-background)); color: rgb(var(--color-text)); }
+
+/* Non-colour tokens: one set for both themes. Tailwind maps these (tailwind.config.ts) and src/motion/tokens.ts mirrors the motion ones for GSAP. */
+:root {
+  /* Motion. Kitchen-ticket motion is mechanical: short, decisive, a little overshoot on a "stamp". */
+  --dur-instant: 90ms;
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 360ms;
+  --dur-print: 520ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snap: cubic-bezier(0.2, 0.9, 0.1, 1);
+  --ease-stamp: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --stagger: 45ms;
+  /* Layers */
+  --z-raised: 10;
+  --z-sticky: 20;
+  --z-header: 30;
+  --z-dropdown: 40;
+  --z-drawer: 50;
+  --z-modal: 60;
+  --z-toast: 70;
+  /* The ticket's perforation: hole size and pitch */
+  --perf-size: 6px;
+  --perf-gap: 14px;
 }

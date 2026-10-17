@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { OrderSummary, OrderTimeline, StatusBadge } from '@/components/OrderParts';
 import { PageHeader } from '@/components/PageHeader';
-import { Button, ConfirmDialog, EmptyState, ErrorState, Skeleton } from '@/components/ui';
+import { Button, buttonClasses, ConfirmDialog, EmptyState, ErrorState, Skeleton } from '@/components/ui';
 import { useToast } from '@/context/ToastContext';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useQuery } from '@/hooks/useQuery';
 import { api } from '@/lib/api';
 import { isCode, messageFor } from '@/lib/errors';
+import { cx } from '@/lib/format';
 import type { Order } from '@/lib/types';
 
 export default function Track() {
@@ -41,18 +42,18 @@ export default function Track() {
     <>
       <PageHeader title="Track your order" subtitle={orderNumber}>{order && <StatusBadge status={order.status} />}</PageHeader>
       <div className="container-page py-10">
-        {notFound ? <EmptyState title="We could not find that order" description="Check that you opened the full tracking link from your confirmation email." action={<Link to="/contact" className="font-medium">Contact us</Link>} />
+        {notFound ? <EmptyState title="We could not find that order" description="Check that you opened the full tracking link from your confirmation email." action={<Link to="/contact" className={cx(buttonClasses('secondary'), 'no-underline hover:no-underline')}>Contact us</Link>} />
           : q.error && !order ? <ErrorState message={messageFor(q.error)} onRetry={q.refetch} />
           : !order ? <div className="space-y-4" aria-busy="true"><Skeleton className="h-10 w-1/3" /><Skeleton className="h-64" /></div>
           : (
-            <div className="grid gap-10 lg:grid-cols-[22rem_1fr]">
-              <div className="space-y-5 rounded-lg border border-border bg-surface-raised p-5 lg:self-start">
-                <h2 className="text-xl">Status</h2>
-                <OrderTimeline order={order} />
+            <div className="space-y-12">
+              <section aria-labelledby="status-title" className="space-y-6">
+                <h2 id="status-title" className="label-mono font-sans text-text-muted">Status</h2>
+                <OrderTimeline order={order} layout="rail" />
                 {order.status === 'pending' && <><Button variant="danger" onClick={() => setConfirm(true)}>Cancel this order</Button><p className="text-sm text-text-muted">You can cancel until we confirm your order.</p></>}
                 {order.status !== 'pending' && order.status !== 'cancelled' && order.status !== 'completed' && <p className="text-sm text-text-muted">Need to change something? Please call us.</p>}
-              </div>
-              <OrderSummary order={order} />
+              </section>
+              <div className="max-w-2xl"><OrderSummary order={order} /></div>
             </div>
           )}
       </div>

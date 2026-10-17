@@ -57,7 +57,7 @@ export function Board({ columns, onOpen, onMove }: { columns: BoardColumn[]; onO
   };
   return (
     <DndContext sensors={sensors} onDragEnd={onDragEnd}>
-      <div className="flex gap-4 overflow-x-auto pb-3" role="group" aria-label="Catering board">
+      <div className="relative flex gap-4 overflow-x-auto pb-3" role="group" aria-label="Catering board">
         {columns.map((c) => <Column key={c.status} column={c} onOpen={onOpen} onMove={onMove} />)}
       </div>
     </DndContext>

@@ -3,7 +3,9 @@ import { ORDER_STATUSES, ORDER_TRANSITIONS, type OrderStatus } from '@gl/shared'
 import { startHarness, type Harness } from '../helpers/app.js';
 import { loginAs, openShop, orphanId, seedMenu, uniqueEmail, type Shop } from '../helpers/shop.js';
 import { orderBody, place, SLOT } from '../helpers/orders.js';
-import { MenuItem, Order, SlotUsage } from '../../src/models/index.js';
+import { and, count, eq } from 'drizzle-orm';
+import { db } from '../../src/db/client.js';
+import { menuItems, orderItems, orders, orderStatusHistory, slotUsage } from '../../src/db/schema.js';
 
 let h: Harness;
 let shop: Shop;
@@ -13,7 +15,9 @@ afterAll(() => h.stop());
 beforeEach(async () => { await h.reset(); shop = await openShop(h); m = await seedMenu(shop.admin); });
 
 const two = () => [{ dishId: m.dal.id, quantity: 2 }];
-const slotCount = async (start = SLOT.start) => (await SlotUsage.findOne({ date: SLOT.date, start }))?.count ?? 0;
+const slotCount = async (start = SLOT.start) => (await db.select().from(slotUsage).where(and(eq(slotUsage.date, SLOT.date), eq(slotUsage.start, start))))[0]?.count ?? 0;
+const orderCount = async () => (await db.select({ n: count() }).from(orders))[0]!.n;
+const slotRows = async () => (await db.select({ n: count() }).from(slotUsage))[0]!.n;
 
 describe('placing an order', () => {
   it('creates a guest pickup order with server-side prices, a tracking token and a confirmation email', async () => {
@@ -35,8 +39,9 @@ describe('placing an order', () => {
   it('snapshots name and price: later menu edits do not change a placed order', async () => {
     const id = (await place(h.client(), { items: two() })).body.data.order.id;
     await shop.admin.patch(`/api/admin/menu/${m.dal.id}`, { name: 'Renamed', priceCents: 5000 }).expect(200);
-    const o = await Order.findById(id);
-    expect(o!.items[0]).toMatchObject({ name: 'Dal Tadka', unitPriceCents: 900, lineTotalCents: 1800 });
+    const [o] = await db.select().from(orders).where(eq(orders.id, id));
+    const [line] = await db.select().from(orderItems).where(eq(orderItems.orderId, id));
+    expect(line).toMatchObject({ name: 'Dal Tadka', unitPriceCents: 900, lineTotalCents: 1800 });
     expect(o).toMatchObject({ taxRateBps: 825, taxDeliveryFee: false });
   });
 
@@ -46,16 +51,16 @@ describe('placing an order', () => {
     expect(r.status).toBe(400); // source "admin" is not a permitted public value
     const ok = await h.client().post('/api/orders', { ...body, source: 'agent' }, { 'Idempotency-Key': 'tamper-key-0002' }).expect(201);
     expect(ok.body.data.order).toMatchObject({ totalCents: 1949, status: 'pending' });
-    const saved = await Order.findById(ok.body.data.order.id);
+    const [saved] = await db.select().from(orders).where(eq(orders.id, ok.body.data.order.id));
     expect(saved!.source).toBe('agent');
-    expect(saved!.userId).toBeUndefined();
+    expect(saved!.userId).toBeNull();
   });
 
   it('creates a delivery order with the zone fee and no slot reservation', async () => {
     const r = await place(h.client(), { items: [{ dishId: m.dal.id, quantity: 3 }], fulfillment: 'delivery' }).expect(201);
     expect(r.body.data.order).toMatchObject({ fulfillment: 'delivery', deliveryFeeCents: 300, deliveryZoneName: 'Near', subtotalCents: 2700, taxCents: 223, totalCents: 3223 });
     expect(r.body.data.order.deliveryAddress).toMatchObject({ line1: '1 Main St', postalCode: '10001' });
-    expect(await SlotUsage.countDocuments()).toBe(0);
+    expect(await slotRows()).toBe(0);
   });
 
   it('sanitises free text', async () => {
@@ -101,8 +106,8 @@ describe('order errors', () => {
   });
   it('a bad order leaves no slot reserved and no order behind', async () => {
     await place(h.client(), { items: [{ dishId: m.rice.id, quantity: 1 }] }).expect(422);
-    expect(await Order.countDocuments()).toBe(0);
-    expect(await SlotUsage.countDocuments()).toBe(0);
+    expect(await orderCount()).toBe(0);
+    expect(await slotRows()).toBe(0);
   });
 });
 
@@ -147,7 +152,7 @@ describe('slot capacity', () => {
     expect(rs.filter((r) => r.status === 201)).toHaveLength(3);
     const failed = rs.filter((r) => r.status !== 201);
     expect(failed.every((r) => r.status === 422 && r.body.code === 'ORDER_SLOT_UNAVAILABLE' && r.body.details.reason === 'AT_CAPACITY')).toBe(true);
-    expect(await Order.countDocuments()).toBe(3);
+    expect(await orderCount()).toBe(3);
     expect(await slotCount()).toBe(3);
   });
   it('cancelling frees a place; cancelled orders do not count', async () => {
@@ -181,7 +186,7 @@ describe('idempotency', () => {
     expect(again.headers['idempotency-replayed']).toBe('true');
     expect(again.body.data.order.id).toBe(first.body.data.order.id);
     expect(again.body.data.guestAccessToken).toBe(first.body.data.guestAccessToken);
-    expect(await Order.countDocuments()).toBe(1);
+    expect(await orderCount()).toBe(1);
     expect(await slotCount()).toBe(1);
     expect(h.ctx.mailer.outbox.filter((x) => x.subject.includes('received'))).toHaveLength(1);
   });
@@ -190,7 +195,7 @@ describe('idempotency', () => {
     await place(h.client(), { items: two() }, 'idem-key-bbbb-0002').expect(201);
     const r = await place(h.client(), { items: [{ dishId: m.dal.id, quantity: 3 }] }, 'idem-key-bbbb-0002').expect(409);
     expect(r.body.code).toBe('IDEMPOTENCY_KEY_REUSED');
-    expect(await Order.countDocuments()).toBe(1);
+    expect(await orderCount()).toBe(1);
   });
 
   it('is scoped: the same key from a different customer is a different request', async () => {
@@ -199,13 +204,37 @@ describe('idempotency', () => {
     expect(a.body.data.order.id).not.toBe(b.body.data.order.id);
   });
 
-  it('collapses parallel duplicates (a double-click) into one order', async () => {
+  it('collapses parallel duplicates (a double-click) into one order with identical responses', async () => {
     const rs = await Promise.all(Array.from({ length: 8 }, () => place(h.client(), { items: two() }, 'double-click-0004')));
-    expect(rs.every((r) => r.status === 201 || r.status === 200)).toBe(true);
+    expect(rs.filter((r) => r.status === 201)).toHaveLength(1);
+    expect(rs.filter((r) => r.status === 200)).toHaveLength(7);
     expect(new Set(rs.map((r) => r.body.data.order.id)).size).toBe(1);
-    expect(await Order.countDocuments()).toBe(1);
+    expect(new Set(rs.map((r) => r.body.data.guestAccessToken)).size).toBe(1);
+    expect(new Set(rs.map((r) => JSON.stringify(r.body.data))).size).toBe(1);
+    expect(await orderCount()).toBe(1);
     expect(await slotCount()).toBe(1);
     expect(h.ctx.mailer.outbox.filter((x) => x.subject.includes('received'))).toHaveLength(1);
+  });
+
+  it('parallel requests with one key but different bodies: one order, the rest are IDEMPOTENCY_KEY_REUSED', async () => {
+    const rs = await Promise.all([2, 3, 4, 5, 6, 7].map((q) => place(h.client(), { items: [{ dishId: m.dal.id, quantity: q }] }, 'same-key-diff-body-6')));
+    expect(rs.filter((r) => r.status === 201)).toHaveLength(1);
+    expect(rs.filter((r) => r.status === 409).every((r) => r.body.code === 'IDEMPOTENCY_KEY_REUSED')).toBe(true);
+    expect(rs.filter((r) => r.status === 409)).toHaveLength(5);
+    expect(await orderCount()).toBe(1);
+    expect(await slotCount()).toBe(1);
+  });
+
+  it('many more duplicates than pooled connections still finish (waiters never starve the holder)', async () => {
+    const rs = await Promise.all(Array.from({ length: 24 }, () => place(h.client(), { items: two() }, 'pool-pressure-key-7')));
+    expect(rs.every((r) => r.status === 200 || r.status === 201)).toBe(true);
+    expect(new Set(rs.map((r) => r.body.data.order.id)).size).toBe(1);
+    expect(await orderCount()).toBe(1);
+  });
+
+  it('a failed order never leaves the key behind: the retry creates the order', async () => {
+    await place(h.client(), { items: [{ dishId: m.rice.id, quantity: 1 }] }, 'retry-after-fail-8').expect(422);
+    await place(h.client(), { items: two() }, 'retry-after-fail-8').expect(201);
   });
 
   it('a replay still works when the slot has since filled up', async () => {
@@ -322,8 +351,9 @@ describe('status transitions', () => {
   it('completing increments each dish orderCount once, which drives sort=popular', async () => {
     const o = (await place(h.client(), { items: [{ dishId: m.dal.id, quantity: 2 }, { dishId: m.naan.id, quantity: 1 }] })).body.data.order;
     for (const s of ['confirmed', 'ready', 'completed']) await shop.admin.patch(`/api/admin/orders/${o.id}/status`, { status: s }).expect(200);
-    expect((await MenuItem.findById(m.dal.id))!.orderCount).toBe(1);
-    expect((await MenuItem.findById(m.rice.id))!.orderCount).toBe(0);
+    const countOf = async (id: string) => (await db.select().from(menuItems).where(eq(menuItems.id, id)))[0]!.orderCount;
+    expect(await countOf(m.dal.id)).toBe(1);
+    expect(await countOf(m.rice.id)).toBe(0);
     const popular = (await h.client().get('/api/menu/items?sort=popular').expect(200)).body.data.items.map((i: { id: string }) => i.id);
     expect(popular.slice(0, 2).sort()).toEqual([m.dal.id, m.naan.id].sort());
   });
@@ -335,7 +365,7 @@ describe('status transitions', () => {
     expect(rs.filter((r) => r.status === 200)).toHaveLength(1);
     expect(rs.filter((r) => r.status === 409)).toHaveLength(4);
     expect(h.ctx.mailer.outbox).toHaveLength(1);
-    expect((await Order.findById(o.id))!.statusHistory).toHaveLength(2);
+    expect(await db.select().from(orderStatusHistory).where(eq(orderStatusHistory.orderId, o.id))).toHaveLength(2);
   });
 
   it('bulk update reports per-order outcomes', async () => {
@@ -345,5 +375,117 @@ describe('status transitions', () => {
     const r = await shop.admin.post('/api/admin/orders/bulk-status', { ids: [a, b], status: 'confirmed' }).expect(200);
     expect(r.body.data.updated).toEqual([a]);
     expect(r.body.data.failed).toEqual([{ id: b, code: 'ORDER_INVALID_TRANSITION', message: expect.any(String) }]);
+  });
+});
+
+describe('concurrency and atomicity', () => {
+  it('N racing orders for a slot of capacity c: exactly c succeed and slot_usage equals c (c = 5, N = 20)', async () => {
+    await shop.admin.patch('/api/admin/settings', { pickupSlots: { slotLengthMinutes: 30, leadTimeMinutes: 60, daysAhead: 7, capacityPerSlot: 5 } }).expect(200);
+    const rs = await Promise.all(Array.from({ length: 20 }, (_, i) => place(h.client(), { items: two(), email: `race${i}@example.test` })));
+    expect(rs.filter((r) => r.status === 201)).toHaveLength(5);
+    expect(rs.filter((r) => r.status === 422).every((r) => r.body.details.reason === 'AT_CAPACITY')).toBe(true);
+    expect(await slotCount()).toBe(5);
+    expect(await orderCount()).toBe(5);
+  });
+
+  it('racing orders across two slots fill each independently', async () => {
+    const other = { date: SLOT.date, start: '13:00' };
+    const rs = await Promise.all(Array.from({ length: 16 }, (_, i) => place(h.client(), { items: two(), email: `two${i}@example.test`, slot: i % 2 ? other : SLOT })));
+    expect(rs.filter((r) => r.status === 201)).toHaveLength(6);
+    expect(await slotCount()).toBe(3);
+    expect(await slotCount('13:00')).toBe(3);
+  });
+
+  it('order numbers are unique and gap-free when every order succeeds, however they interleave', async () => {
+    const rs = await Promise.all(Array.from({ length: 12 }, (_, i) => place(h.client(), { items: two(), email: `n${i}@example.test`, slot: { date: SLOT.date, start: `${String(8 + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}` } })));
+    expect(rs.every((r) => r.status === 201)).toBe(true);
+    const nums = (await db.select({ n: orders.orderNumber }).from(orders)).map((r) => r.n).sort();
+    expect(new Set(nums).size).toBe(12);
+    expect(nums[0]).toBe('GL-000001');
+    expect(nums[11]).toBe('GL-000012');
+  });
+
+  it('a failure after the slot was taken rolls the reservation back (unknown customer id on an admin order)', async () => {
+    const body = { ...orderBody({ items: two() }), userId: orphanId() };
+    expect((await shop.admin.post('/api/admin/orders', body).expect(404)).body.code).toBe('NOT_FOUND');
+    expect(await slotCount()).toBe(0);
+    expect(await orderCount()).toBe(0);
+  });
+
+  it('parallel cancels release the slot exactly once', async () => {
+    const a = (await place(h.client(), { items: two(), email: 'ca@example.test' }).expect(201)).body.data.order.id;
+    await place(h.client(), { items: two(), email: 'cb@example.test' }).expect(201);
+    expect(await slotCount()).toBe(2);
+    const rs = await Promise.all(Array.from({ length: 6 }, () => shop.admin.patch(`/api/admin/orders/${a}/status`, { status: 'cancelled', cancelReason: 'dup click' })));
+    expect(rs.filter((r) => r.status === 200)).toHaveLength(1);
+    expect(rs.filter((r) => r.status === 409).every((r) => r.body.code === 'ORDER_INVALID_TRANSITION')).toBe(true);
+    expect(await slotCount()).toBe(1);
+    const hist = await db.select().from(orderStatusHistory).where(eq(orderStatusHistory.orderId, a));
+    expect(hist.map((x) => x.status)).toEqual(['pending', 'cancelled']);
+  });
+
+  it('a customer and staff cancelling the same order at once: one wins, the slot is released once', async () => {
+    const o = (await place(h.client(), { items: two() }).expect(201)).body.data;
+    const [guest, staff] = await Promise.all([
+      h.client().post(`/api/orders/track/${o.order.orderNumber}/cancel`, { token: o.guestAccessToken }),
+      shop.admin.patch(`/api/admin/orders/${o.order.id}/status`, { status: 'cancelled', cancelReason: 'staff' }),
+    ]);
+    expect([guest.status, staff.status].filter((s) => s === 200)).toHaveLength(1);
+    expect(await slotCount()).toBe(0);
+  });
+
+  it('completing is applied once even when staff double-click: dish order_count rises by 1', async () => {
+    const o = (await place(h.client(), { items: two() }).expect(201)).body.data.order;
+    for (const s of ['confirmed', 'ready']) await shop.admin.patch(`/api/admin/orders/${o.id}/status`, { status: s }).expect(200);
+    const rs = await Promise.all(Array.from({ length: 4 }, () => shop.admin.patch(`/api/admin/orders/${o.id}/status`, { status: 'completed' })));
+    expect(rs.filter((r) => r.status === 200)).toHaveLength(1);
+    expect((await db.select().from(menuItems).where(eq(menuItems.id, m.dal.id)))[0]!.orderCount).toBe(1);
+  });
+
+  it('the latest history row always equals the order status', async () => {
+    const o = (await place(h.client(), { items: two() }).expect(201)).body.data.order;
+    for (const s of ['confirmed', 'ready', 'completed']) await shop.admin.patch(`/api/admin/orders/${o.id}/status`, { status: s }).expect(200);
+    const hist = await db.select().from(orderStatusHistory).where(eq(orderStatusHistory.orderId, o.id)).orderBy(orderStatusHistory.id);
+    expect(hist.map((x) => x.status)).toEqual(['pending', 'confirmed', 'ready', 'completed']);
+    expect((await db.select().from(orders).where(eq(orders.id, o.id)))[0]!.status).toBe('completed');
+  });
+});
+
+describe('data hygiene', () => {
+  it('stores lines at positions 0..n-1 and hashes the guest token (the token itself is never stored)', async () => {
+    const r = await place(h.client(), { items: [{ dishId: m.dal.id, quantity: 1 }, { dishId: m.naan.id, quantity: 2 }] }).expect(201);
+    const lines = await db.select().from(orderItems).where(eq(orderItems.orderId, r.body.data.order.id)).orderBy(orderItems.position);
+    expect(lines.map((l) => [l.position, l.dishId])).toEqual([[0, m.dal.id], [1, m.naan.id]]);
+    const [row] = await db.select().from(orders).where(eq(orders.id, r.body.data.order.id));
+    expect(row!.guestAccessTokenHash).toMatch(/^[0-9a-f]{64}$/);
+    expect(row!.guestAccessTokenHash).not.toContain(r.body.data.guestAccessToken);
+  });
+
+  it('never exposes token hashes or idempotency hashes through any order response', async () => {
+    const created = await place(h.client(), { items: two() }).expect(201);
+    const { order, guestAccessToken } = created.body.data;
+    const tracked = await h.client().get(`/api/orders/track/${order.orderNumber}?token=${guestAccessToken}`).expect(200);
+    const admin = await shop.admin.get(`/api/admin/orders/${order.id}`).expect(200);
+    for (const body of [created.body, tracked.body, admin.body]) {
+      const json = JSON.stringify(body);
+      expect(json).not.toMatch(/guestAccessTokenHash|idempotencyRequestHash|idempotencyKey/);
+    }
+  });
+
+  it('rejects an impossible calendar date for the pickup slot before touching the database', async () => {
+    expect((await place(h.client(), { items: two(), slot: { date: '2026-02-30', start: '12:00' } }).expect(400)).body.code).toBe('VALIDATION_ERROR');
+    expect(await slotRows()).toBe(0);
+  });
+
+  it('operator-like JSON in order bodies and queries is rejected or treated as a literal string', async () => {
+    const evil = { ...orderBody({ items: two() }), customer: { name: { $ne: 'x' }, email: { $gt: '' }, phone: '1' } };
+    await h.client().post('/api/orders', evil, { 'Idempotency-Key': 'inject-key-0001' }).expect(400);
+    await h.client().get(`/api/orders/track/GL-000001?token[$ne]=x`).expect(400);
+    expect(await orderCount()).toBe(0);
+  });
+
+  it('free text is stored sanitised in the delivery address too', async () => {
+    const r = await h.client().post('/api/orders', { ...orderBody({ items: [{ dishId: m.dal.id, quantity: 3 }], fulfillment: 'delivery' }), delivery: { line1: '1 <b>Main</b> St', city: 'New <i>York</i>', postalCode: ' 10001 ' } }, { 'Idempotency-Key': 'sanitise-key-0002' }).expect(201);
+    expect(r.body.data.order.deliveryAddress).toMatchObject({ line1: '1 Main St', city: 'New York', postalCode: '10001' });
   });
 });

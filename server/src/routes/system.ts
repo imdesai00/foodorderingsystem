@@ -1,12 +1,14 @@
-import mongoose from 'mongoose';
+import { and, asc, desc, eq, isNull } from 'drizzle-orm';
+import { db, pingDb } from '../db/client.js';
+import { menuItems, services as serviceRows } from '../db/schema.js';
 import { CSRF_COOKIE } from '@gl/shared';
-import { MenuItem, ServiceOffering } from '../models/index.js';
 import { ApiError } from '../lib/ApiError.js';
 import { Reply, SENT, type Handlers } from '../http/route.js';
 import { issueCsrf } from '../http/middleware/csrf.js';
 import { setSessionCookie } from '../services/auth.js';
 import { needsSetup, runSetup } from '../services/setup.js';
-import { userDto } from '../services/dto.js';
+import { userDto } from '../services/dto/index.js';
+import { getSettings } from '../services/settings.js';
 import { escapeHtml } from '../services/mail.js';
 
 const xml = (s: string) => escapeHtml(s);
@@ -16,7 +18,7 @@ export function registerSystem(h: Handlers): void {
 
   h.add('system.ready', async () => {
     try {
-      await mongoose.connection.db!.admin().ping();
+      await pingDb();
     } catch {
       throw ApiError.of('SERVICE_UNAVAILABLE', 'Database is not reachable');
     }
@@ -36,8 +38,8 @@ export function registerSystem(h: Handlers): void {
   h.add('system.sitemap', async ({ ctx, res }) => {
     const base = ctx.config.frontendUrl;
     const [dishes, services] = await Promise.all([
-      MenuItem.find({ available: true, deletedAt: null }).select('slug updatedAt').sort({ updatedAt: -1 }),
-      ServiceOffering.find({ published: true }).select('slug updatedAt').sort({ sortOrder: 1 }),
+      db.select({ slug: menuItems.slug, updatedAt: menuItems.updatedAt }).from(menuItems).where(and(eq(menuItems.available, true), isNull(menuItems.deletedAt))).orderBy(desc(menuItems.updatedAt), asc(menuItems.slug)),
+      db.select({ slug: serviceRows.slug, updatedAt: serviceRows.updatedAt }).from(serviceRows).where(eq(serviceRows.published, true)).orderBy(asc(serviceRows.sortOrder), asc(serviceRows.slug)),
     ]);
     const url = (loc: string, lastmod?: Date) => `<url><loc>${xml(base + loc)}</loc>${lastmod ? `<lastmod>${lastmod.toISOString()}</lastmod>` : ''}</url>`;
     const body = [
@@ -46,6 +48,32 @@ export function registerSystem(h: Handlers): void {
       ...services.map((s) => url(`/services/${encodeURIComponent(s.slug)}`, s.updatedAt)),
     ].join('');
     res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${body}</urlset>`);
+    return SENT;
+  });
+
+  h.add('system.robots', async ({ ctx, res }) => {
+    const lines = [
+      'User-agent: *', 'Disallow: /admin', 'Disallow: /api/', 'Disallow: /order', 'Disallow: /orders', 'Disallow: /track/', 'Disallow: /profile', 'Disallow: /login', 'Disallow: /register',
+      'Disallow: /forgot-password', 'Disallow: /reset-password', 'Disallow: /verify-email', '', `Sitemap: ${ctx.config.frontendUrl}/sitemap.xml`, '',
+    ];
+    res.type('text/plain').set('Cache-Control', 'public, max-age=3600').send(lines.join('\n'));
+    return SENT;
+  });
+
+  h.add('system.manifest', async ({ res }) => {
+    const s = await getSettings();
+    if (!s) throw ApiError.of('NOT_FOUND', 'Not set up yet');
+    const short = s.businessName.length > 12 ? s.businessName.slice(0, 12).trimEnd() : s.businessName;
+    const manifest = {
+      name: s.businessName, short_name: short, description: s.seo.defaultDescription || undefined, lang: s.locale, start_url: '/', scope: '/', display: 'standalone',
+      background_color: '#fdfaf5', theme_color: '#bc341c',
+      icons: [
+        { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+        { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+        { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      ],
+    };
+    res.type('application/manifest+json').set('Cache-Control', 'public, max-age=3600').send(JSON.stringify(manifest));
     return SENT;
   });
 

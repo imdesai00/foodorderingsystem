@@ -16,7 +16,7 @@ function api(overrides: Parameters<typeof stubApi>[0] = () => undefined) {
     const custom = overrides(url, init);
     if (custom) return custom;
     if (url.pathname === `/api/admin/orders/${order.id}` && init.method === 'GET') return { data: order };
-    if (url.pathname.startsWith('/api/admin/customers/')) return { data: { customer: {}, orders: [order, makeOrder({ id: 'c'.repeat(24), orderNumber: 'GL-0999', status: 'completed' })], savedAddresses: [] } };
+    if (url.pathname.startsWith('/api/admin/customers/')) return { data: { customer: {}, orders: [order, makeOrder({ id: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', orderNumber: 'GL-0999', status: 'completed' })], savedAddresses: [] } };
     return undefined;
   });
 }

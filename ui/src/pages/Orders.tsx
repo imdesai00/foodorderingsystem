@@ -39,7 +39,7 @@ export default function Orders() {
   const update = (patch: Record<string, string | null>) => setParams((p) => { const n = new URLSearchParams(p); for (const [k, v] of Object.entries(patch)) { if (v) n.set(k, v); else n.delete(k); } return n; }, { replace: true });
 
   const columns: Column<Order>[] = [
-    { key: 'orderNumber', header: 'Order', cell: (o) => <Link to={`/orders/${o.id}`} className="font-medium">{o.orderNumber}</Link> },
+    { key: 'orderNumber', header: 'Order', cell: (o) => <Link to={`/orders/${o.id}`} className="font-medium underline">{o.orderNumber}</Link> },
     { key: 'date', header: 'Placed', cell: (o) => formatDateTime(o.createdAt, s.locale), hideOnMobile: true },
     { key: 'items', header: 'Items', cell: (o) => o.items.map((i) => `${i.quantity}× ${i.name}`).join(', '), className: 'max-w-xs truncate' },
     { key: 'total', header: 'Total', align: 'right', cell: (o) => money(o.totalCents, o.currency, s.locale) },
@@ -55,7 +55,7 @@ export default function Orders() {
             <FormField label="Filter by status" className="max-w-xs">{(p) => <Select {...p} value={status} onChange={(e) => update({ status: e.target.value || null, page: null })} placeholder="All orders" options={ORDER_STATUSES.map((v) => ({ value: v, label: statusLabel(v) }))} />}</FormField>
             <DataTable caption="Your orders" columns={columns} rows={q.data?.items ?? []} rowKey={(o) => o.id} loading={q.loading && !q.data} error={q.error ? messageFor(q.error) : null} onRetry={q.refetch}
               onRowActivate={(o) => navigate(`/orders/${o.id}`)} page={page} pageCount={q.data?.totalPages ?? 1} onPageChange={(p) => update({ page: p > 1 ? String(p) : null })}
-              empty={<EmptyState icon={<PackageIcon size={32} />} title={status ? 'No orders with that status' : 'No orders yet'} description={status ? 'Try a different filter.' : 'When you place an order it will show up here.'} action={status ? <Button variant="secondary" onClick={() => update({ status: null })}>Clear filter</Button> : <Link to="/menu" className="font-medium">Browse the menu</Link>} />} />
+              empty={<EmptyState icon={<PackageIcon size={32} />} title={status ? 'No orders with that status' : 'No orders yet'} description={status ? 'Try a different filter.' : 'When you place an order it will show up here.'} action={status ? <Button variant="secondary" onClick={() => update({ status: null })}>Clear filter</Button> : <Link to="/menu" className="font-medium underline">Browse the menu</Link>} />} />
           </>
         )}
       </div>

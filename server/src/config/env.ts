@@ -1,13 +1,29 @@
 import { z } from 'zod';
 
+/** Obvious example values from .env.example / tutorials: these must never reach production. */
+const PLACEHOLDER = /change-?me|replace-?me|0123456789|^(secret|password|token)$/i;
+
 const bool = z.enum(['true', 'false', '1', '0']).transform((v) => v === 'true' || v === '1');
 const optional = z.string().trim().min(1).optional();
 
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
-  MONGO_URL: z.string().trim().min(1, 'MONGO_URL is required'),
-  DB_NAME: z.string().trim().min(1).default('gathered_ladle'),
+  DATABASE_URL: z.string().trim().min(1, 'DATABASE_URL is required').refine((v) => /^postgres(ql)?:\/\//.test(v), 'DATABASE_URL must be a postgres:// or postgresql:// URL'),
+  /** Optional second connection string used ONLY to apply migrations (a role that owns the schema), so the running app can use a role that cannot alter it. */
+  MIGRATION_DATABASE_URL: z.string().trim().min(1).refine((v) => /^postgres(ql)?:\/\//.test(v), 'MIGRATION_DATABASE_URL must be a postgres:// or postgresql:// URL').optional(),
+  /** Apply pending migrations at startup (default true). Turn off when your deploy pipeline runs `npm run db:migrate` itself. */
+  AUTO_MIGRATE: bool.default(true),
+  /** Serve Swagger UI and /api/docs.json. Default: on in development and test, OFF in production (the contract is committed in docs/openapi.json). */
+  API_DOCS_ENABLED: bool.optional(),
+  DB_POOL_MAX: z.coerce.number().int().min(1).max(200).default(10),
+  DB_SSL: bool.default(false),
+  /** Aborts any single statement running longer than this (0 disables). A runaway query must not hold a pooled connection forever. */
+  DB_STATEMENT_TIMEOUT_MS: z.coerce.number().int().min(0).max(600_000).default(15_000),
+  /** Where the strict rate limiters (login, register, orders...) keep their counters. `postgres` is shared by every API instance; `memory` is per process. */
+  /** Turns every rate limiter off. For load tests and end-to-end runs only; refused in production. */
+  RATE_LIMIT_DISABLED: bool.default(false),
+  RATE_LIMIT_STORE: z.enum(['memory', 'postgres']).optional(),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
   SETUP_TOKEN: z.string().min(16, 'SETUP_TOKEN must be at least 16 characters').optional(),
   FRONTEND_URL: z.url({ protocol: /^https?$/ }).default('http://localhost:5173'),
@@ -36,8 +52,15 @@ export interface Config {
   isProduction: boolean;
   isTest: boolean;
   port: number;
-  mongoUrl: string;
-  dbName: string;
+  databaseUrl: string;
+  migrationDatabaseUrl?: string;
+  autoMigrate: boolean;
+  apiDocsEnabled: boolean;
+  dbPoolMax: number;
+  dbSsl: boolean;
+  dbStatementTimeoutMs: number;
+  rateLimitStore: 'memory' | 'postgres';
+  rateLimitEnabled: boolean;
   jwtSecret: string;
   setupToken?: string;
   frontendUrl: string;
@@ -68,6 +91,15 @@ export function loadConfig(source: Record<string, string | undefined> = process.
   const prod = e.NODE_ENV === 'production';
   const problems: string[] = [];
 
+  if (prod && e.RATE_LIMIT_DISABLED) problems.push('RATE_LIMIT_DISABLED must not be set in production');
+  if (prod) {
+    const host = new URL(e.FRONTEND_URL).hostname;
+    const local = host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
+    if (!e.FRONTEND_URL.startsWith('https://') && !local) problems.push('FRONTEND_URL must be an https:// URL in production (session cookies are Secure)');
+    if (PLACEHOLDER.test(e.JWT_SECRET)) problems.push('JWT_SECRET looks like a placeholder; generate a random one (openssl rand -base64 48)');
+    if (e.SETUP_TOKEN && PLACEHOLDER.test(e.SETUP_TOKEN)) problems.push('SETUP_TOKEN looks like a placeholder; generate a random one');
+  }
+
   const smtpComplete = e.SMTP_HOST && e.SMTP_PORT && e.SMTP_FROM;
   if (prod && !(smtpComplete && e.SMTP_USER && e.SMTP_PASS)) problems.push('SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS and SMTP_FROM are required in production');
   if ((e.SMTP_USER && !e.SMTP_PASS) || (!e.SMTP_USER && e.SMTP_PASS)) problems.push('SMTP_USER and SMTP_PASS must be set together');
@@ -85,8 +117,15 @@ export function loadConfig(source: Record<string, string | undefined> = process.
     isProduction: prod,
     isTest: e.NODE_ENV === 'test',
     port: e.PORT,
-    mongoUrl: e.MONGO_URL,
-    dbName: e.DB_NAME,
+    databaseUrl: e.DATABASE_URL,
+    migrationDatabaseUrl: e.MIGRATION_DATABASE_URL,
+    autoMigrate: e.AUTO_MIGRATE,
+    apiDocsEnabled: e.API_DOCS_ENABLED ?? !prod,
+    dbPoolMax: e.DB_POOL_MAX,
+    dbSsl: e.DB_SSL,
+    dbStatementTimeoutMs: e.DB_STATEMENT_TIMEOUT_MS,
+    rateLimitEnabled: !e.RATE_LIMIT_DISABLED,
+    rateLimitStore: e.RATE_LIMIT_STORE ?? (prod ? 'postgres' : 'memory'),
     jwtSecret: e.JWT_SECRET,
     setupToken: e.SETUP_TOKEN,
     frontendUrl: e.FRONTEND_URL.replace(/\/$/, ''),

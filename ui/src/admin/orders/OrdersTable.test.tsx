@@ -46,10 +46,10 @@ describe('OrdersTable states', () => {
     expect(within(row).getByText('$18.00')).toBeInTheDocument();
     expect(within(row).getByText('Pending')).toBeInTheDocument();
     await userEvent.click(within(row).getByRole('button', { name: 'Open order GL-1001' }));
-    expect(onOpen).toHaveBeenCalledWith('507f1f77bcf86cd799439011');
+    expect(onOpen).toHaveBeenCalledWith('00000000-0000-4000-8000-000000000011');
   });
   it('marks unseen orders with an accessible "New" label', () => {
-    renderUi(<OrdersTable {...base} unseenSince="2026-10-15T09:00:00Z" data={pageOfOrders([makeOrder(), makeOrder({ id: 'b'.repeat(24), orderNumber: 'GL-1000', createdAt: '2026-10-15T08:00:00Z' })])} loading={false} error={undefined} />);
+    renderUi(<OrdersTable {...base} unseenSince="2026-10-15T09:00:00Z" data={pageOfOrders([makeOrder(), makeOrder({ id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', orderNumber: 'GL-1000', createdAt: '2026-10-15T08:00:00Z' })])} loading={false} error={undefined} />);
     const fresh = screen.getByRole('button', { name: 'Open order GL-1001' }).closest('[role="row"]') as HTMLElement;
     const old = screen.getByRole('button', { name: 'Open order GL-1000' }).closest('[role="row"]') as HTMLElement;
     expect(fresh.textContent).toContain('New');

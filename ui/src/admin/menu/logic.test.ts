@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { activeOverride, applyFlagOverrides, arrayMove, blankForm, dishToForm, formToBody, fromMinorUnits, mergeSubsetOrder, moveTarget, serverFieldErrors, slugify, toMinorUnits, type Dish } from './logic';
 
-const CAT = '507f1f77bcf86cd799439011';
+const CAT = '00000000-0000-4000-8000-000000000011';
 const dish = (over: Partial<Dish> = {}): Dish => ({
   id: 'd1', slug: 'jollof-rice', name: 'Jollof rice', description: 'Smoky', priceCents: 1250, currency: 'USD', category: { id: CAT, name: 'Mains', slug: 'mains' },
   tags: [], allergens: [], ingredients: ['rice'], images: [], available: true, featured: false, sortOrder: 0, orderCount: 0, deletedAt: null, createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z', ...over,

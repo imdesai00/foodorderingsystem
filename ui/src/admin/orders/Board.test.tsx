@@ -11,7 +11,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 const filters = { status: 'all', q: '', from: '', to: '', fulfillment: '', source: '' };
 const pending = makeOrder();
-const ready = makeOrder({ id: 'b'.repeat(24), orderNumber: 'GL-1002', status: 'ready' });
+const ready = makeOrder({ id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', orderNumber: 'GL-1002', status: 'ready' });
 
 const listFor = (url: URL) => {
   const st = url.searchParams.get('status');

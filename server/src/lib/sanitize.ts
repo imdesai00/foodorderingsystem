@@ -1,5 +1,6 @@
 import sanitizeHtml from 'sanitize-html';
 import { LIMITS } from '@gl/shared';
+import { ApiError } from './ApiError.js';
 
 /** Plain text: all tags removed, entities decoded, trimmed, capped. */
 export function sanitizeText(input: unknown, max: number = LIMITS.freeText): string {
@@ -21,3 +22,10 @@ export function sanitizeMarkdown(input: unknown, max: number = LIMITS.markdown):
 
 export const text = (max: number = LIMITS.freeText) => (v: unknown) => sanitizeText(v, max);
 export const markdown = (max: number = LIMITS.markdown) => (v: unknown) => sanitizeMarkdown(v, max);
+
+/** Required plain text: empty after cleaning is a validation error pointing at `path` (the database would otherwise reject it with a generic message). */
+export function requiredText(input: unknown, max: number, path: string): string {
+  const v = sanitizeText(input, max);
+  if (!v) throw ApiError.of('VALIDATION_ERROR', 'Validation failed', [{ path: path.split('.'), message: 'must not be empty' }]);
+  return v;
+}

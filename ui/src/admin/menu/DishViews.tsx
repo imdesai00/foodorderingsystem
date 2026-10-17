@@ -73,7 +73,7 @@ function TableRow({ dish, index, p }: { dish: Dish; index: number; p: DishViewPr
 
 export function DishTable(p: DishViewProps) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-border bg-surface-raised">
+    <div className="relative overflow-x-auto rounded-lg border border-border bg-surface-raised">
       <SortableShell ids={p.items.map((d) => d.id)} onReorder={p.onReorder}>
         <table className="w-full min-w-96 border-collapse text-left">
           <caption className="sr-only">Dishes</caption>

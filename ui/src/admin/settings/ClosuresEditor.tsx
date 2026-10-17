@@ -24,7 +24,7 @@ export function ClosuresEditor({ closures, onChange, locale, error }: { closures
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_2fr_auto] lg:items-end">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_2fr_auto] xl:items-end">
         <FormField label="From">{({ required: _r, ...p }) => <Input {...p} type="date" value={from} onChange={(e) => setFrom(e.target.value)} />}</FormField>
         <FormField label="To (optional)">{({ required: _r, ...p }) => <Input {...p} type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} />}</FormField>
         <FormField label="Reason (optional)">{({ required: _r, ...p }) => <Input {...p} value={reason} maxLength={LIMITS.shortText} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Public holiday" />}</FormField>

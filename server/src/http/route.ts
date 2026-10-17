@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- validated inputs are typed by the endpoint's Zod schema at the call site */
 import type { Request, RequestHandler, Response, Router } from 'express';
 import { ENDPOINTS, csrfRequired, type Endpoint } from '@gl/shared';
-import type { UserDoc } from '../models/index.js';
+import type { AuthUser } from '../db/types.js';
 import { logger } from '../lib/logger.js';
 import type { AppContext } from '../context.js';
 import { recordAudit, type AuditEntry } from '../services/audit.js';
@@ -22,7 +22,7 @@ export interface HandlerArgs {
   req: Request;
   res: Response;
   ctx: AppContext;
-  user: UserDoc | undefined;
+  user: AuthUser | undefined;
   params: any;
   query: any;
   body: any;

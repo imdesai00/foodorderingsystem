@@ -21,8 +21,12 @@ test('a fresh install shows the setup wizard, and finishing it opens the storefr
   await page.getByLabel('Setup token').fill(SETUP_TOKEN);
   await page.getByRole('button', { name: 'Create my shop' }).click();
   await expect(page).not.toHaveURL(/\/setup$/);
-  await expect(page.getByRole('banner').getByText('Gathered Ladle Kitchen').first()).toBeVisible();
+  // the new owner lands in the admin panel, signed in
+  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible();
 
   await page.goto('/setup');
-  await expect(page).not.toHaveURL(/\/setup$/);
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.goto('/');
+  await expect(page.getByRole('banner').getByText('Gathered Ladle Kitchen').first()).toBeVisible();
 });

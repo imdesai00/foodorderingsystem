@@ -55,14 +55,25 @@ export default function Catering() {
   return (
     <>
       <PageHeader title="Catering and events" subtitle="Tell us about your event and we will get back to you with ideas and a quote." />
-      <div className="container-page max-w-3xl py-12">
-        {state === 'sent' ? (
-          <div role="status" className="flex flex-col items-start gap-3 rounded-lg border border-success/40 bg-success/5 p-8">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-success text-background"><CheckIcon /></span>
-            <h2>Request received</h2><p className="text-text-muted">Thank you. We will contact you at {v.email.trim()} to talk through your event.</p>
+      <div className="container-page grid gap-12 py-12 lg:grid-cols-12">
+        <aside className="space-y-6 lg:col-span-4" aria-label="Talk to us">
+          <div className="lg:sticky lg:top-28 lg:space-y-6">
+            <p className="label-mono text-text-muted">Prefer to talk it through?</p>
+            {s.phone && <a href={`tel:${s.phone.replace(/[^+\d]/g, '')}`} className="block whitespace-nowrap font-display text-4xl text-text no-underline hover:underline xl:text-5xl">{s.phone}</a>}
+            {s.email && <a href={`mailto:${s.email}`} className="mt-2 inline-flex min-h-touch items-center break-all font-mono text-sm uppercase tracking-[0.08em] text-text">{s.email}</a>}
           </div>
+        </aside>
+        <div className="lg:col-span-8">
+        {state === 'sent' ? (
+          <div role="status" className="ticket-lift"><div className="ticket ticket-edge-y scheme-paper flex flex-col items-start gap-4 px-8">
+            <span className="stamp text-xl text-success-ink motion-safe:animate-stamp-in"><CheckIcon size={18} />Received</span>
+            <h2>Request received</h2><p className="text-text-muted">Thank you. We will contact you at {v.email.trim()} to talk through your event.</p>
+          </div></div>
         ) : (
-          <form onSubmit={(e) => void submit(e)} noValidate className="relative space-y-5" aria-label="Catering request">
+          // The request is a catering order slip: a paper ticket with a mono header, the fields written onto it
+          <div className="ticket-lift"><form onSubmit={(e) => void submit(e)} noValidate className="ticket ticket-edge-y scheme-paper relative space-y-5 px-5 sm:px-10" aria-label="Catering request">
+            <div className="label-mono flex flex-wrap justify-between gap-2 text-text-muted"><span>Catering request</span><span>{s.businessName}</span></div>
+            <hr className="perforation" />
             <Honeypot value={v.website} onChange={(x) => setV((y) => ({ ...y, website: x }))} />
             <div className="grid gap-5 sm:grid-cols-2">
               <FormField label="Name" required error={errors.name}>{(p) => <Input {...p} autoComplete="name" value={v.name} onChange={set('name')} />}</FormField>
@@ -77,10 +88,12 @@ export default function Catering() {
             </div>
             <FormField label="Dietary needs and preferences" hint="Optional" error={errors.preferences}>{(p) => <Textarea {...p} rows={3} value={v.preferences} onChange={set('preferences')} />}</FormField>
             <FormField label="Tell us about your event" required error={errors.message}>{(p) => <Textarea {...p} rows={5} value={v.message} onChange={set('message')} />}</FormField>
-            {failure && <p role="alert" className="rounded border border-error/40 bg-error/5 p-3 text-error">{failure}</p>}
+            {failure && <p role="alert" className="rounded-sm border-2 border-error/50 bg-error/5 p-3 text-error-ink">{failure}</p>}
+            <hr className="perforation" />
             <Button type="submit" size="lg" loading={state === 'sending'} loadingLabel="Sending">Send request</Button>
-          </form>
+          </form></div>
         )}
+        </div>
       </div>
     </>
   );

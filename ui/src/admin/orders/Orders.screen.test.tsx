@@ -10,7 +10,7 @@ vi.mock('@/admin/AdminContext', () => ({ useAdmin: () => ({ unseenSince: null, r
 afterEach(() => vi.unstubAllGlobals());
 
 const a = makeOrder();
-const b = makeOrder({ id: 'b'.repeat(24), orderNumber: 'GL-1002', customerName: 'Grace Hopper' });
+const b = makeOrder({ id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', orderNumber: 'GL-1002', customerName: 'Grace Hopper' });
 const totals: Record<string, number> = { pending: 2, confirmed: 1, ready: 0, completed: 4, cancelled: 3 };
 
 const listApi = (extra: Parameters<typeof stubApi>[0] = () => undefined) => stubApi((url, init) => {
@@ -18,8 +18,8 @@ const listApi = (extra: Parameters<typeof stubApi>[0] = () => undefined) => stub
   if (r) return r;
   if (url.pathname === '/api/admin/orders' && init.method === 'GET') {
     const limit = url.searchParams.get('limit');
-    if (limit === '1') return { data: { ...pageOfOrders([a]), total: totals[url.searchParams.get('status') ?? 'pending'] ?? 0 } };
-    return { data: pageOfOrders([a, b], 2) };
+    if (limit === '1') return { data: { ...pageOfOrders([a]), statusCounts: totals } };
+    return { data: { ...pageOfOrders([a, b], 2), statusCounts: totals } };
   }
   return undefined;
 });

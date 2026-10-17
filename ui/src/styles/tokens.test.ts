@@ -18,6 +18,9 @@ function block(selector: string): Palette {
 const light = block(":root,\n[data-theme='light'] {");
 const darkOs = block(":root:not([data-theme='light']) {");
 const darkAttr = block("[data-theme='dark'] {");
+const paper = block(".scheme-paper,\n[data-theme='dark'] .scheme-invert {");
+const paperOs = block(":root:not([data-theme='light']) .scheme-invert {");
+const ink = block('.scheme-ink,\n.scheme-invert {');
 
 const lum = ([r, g, b]: [number, number, number]) => {
   const f = (c: number) => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; };
@@ -33,7 +36,7 @@ const TEXT_PAIRS: [string, string][] = [
   ['success', 'background'], ['success', 'surface'], ['warning', 'background'], ['warning', 'surface'],
   ['error', 'background'], ['error', 'surface'], ['info', 'background'], ['info', 'surface'],
 ];
-const NON_TEXT_PAIRS: [string, string][] = [['border-strong', 'background'], ['border-strong', 'surface'], ['border-strong', 'surface-raised'], ['focus', 'background'], ['focus', 'surface']];
+const NON_TEXT_PAIRS: [string, string][] = [['border-strong', 'background'], ['border-strong', 'surface'], ['border-strong', 'surface-raised'], ['focus', 'background'], ['focus', 'surface'], ['focus', 'surface-raised']];
 
 describe.each([['light', light], ['dark', darkAttr]] as const)('%s theme meets WCAG AA', (_name, p) => {
   it.each(TEXT_PAIRS)('text %s on %s >= 4.5:1', (fg, bg) => expect(contrast(p[fg]!, p[bg]!)).toBeGreaterThanOrEqual(4.5));
@@ -48,9 +51,26 @@ describe('token structure', () => {
   it('dark is its own palette, not an inversion or copy of light', () => {
     for (const k of ['background', 'surface', 'text', 'primary']) expect(darkAttr[k]).not.toEqual(light[k]);
     expect(lum(darkAttr.background!)).toBeLessThan(0.05);
-    expect(lum(light.background!)).toBeGreaterThan(0.9);
+    expect(lum(light.background!)).toBeGreaterThan(0.8); // paper, deliberately off-white
   });
   it('the OS-preference dark block and the explicit data-theme block are identical', () => {
     expect(darkOs).toEqual(darkAttr);
+  });
+  it('.scheme-ink repeats the chalkboard and .scheme-paper repeats the paper palette exactly', () => {
+    expect(ink).toEqual(darkAttr);
+    expect(paper).toEqual(light);
+    expect(paperOs).toEqual(light);
+  });
+});
+
+describe('index.css structure', () => {
+  it('every @import comes before any other rule (browsers silently ignore a late @import, which drops all design tokens)', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { resolve } = await import('node:path');
+    const css = readFileSync(resolve(import.meta.dirname, 'index.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const statements = css.split('\n').map((l) => l.trim()).filter(Boolean);
+    const firstRule = statements.findIndex((l) => !l.startsWith('@import') && !l.startsWith('@charset') && !l.startsWith('@layer') );
+    const lastImport = statements.map((l, i) => (l.startsWith('@import') ? i : -1)).reduce((a, b) => Math.max(a, b), -1);
+    expect(lastImport).toBeLessThan(firstRule);
   });
 });

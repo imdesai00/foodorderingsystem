@@ -15,7 +15,7 @@ describe('Button / IconButton', () => {
     const b = screen.getByRole('button', { name: 'Delete' });
     expect(b).toHaveAttribute('type', 'button');
     expect(b.className).toContain('bg-error');
-    expect(b.className).toContain('min-h-[52px]');
+    expect(b.className).toContain('min-h-[56px]');
   });
   it('loading disables the button, sets aria-busy and announces a status', async () => {
     const onClick = vi.fn();
@@ -232,7 +232,7 @@ describe('feedback & display', () => {
   it('Badge, Card and Avatar render', () => {
     renderUi(<><Badge tone="success">Ready</Badge><Card interactive data-testid="card">x</Card><Avatar name="Ada Lovelace" /></>);
     expect(screen.getByText('Ready').className).toContain('text-success');
-    expect(screen.getByTestId('card').className).toContain('hover:shadow-2');
+    expect(screen.getByTestId('card').className).toContain('hover:shadow-stamp');
     expect(screen.getByText('AL')).toBeInTheDocument();
   });
   it('Avatar falls back to initials when the image fails', () => {

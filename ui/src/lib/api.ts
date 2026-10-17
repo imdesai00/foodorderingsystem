@@ -33,7 +33,8 @@ export interface RequestOptions {
 }
 
 function toUrl(path: string, query?: Query): string {
-  const u = new URL(path.startsWith('http') ? path : `${API_URL}${path}`);
+  // An empty VITE_API_URL means "same origin" (UI and API behind one host, e.g. the nginx setup in docker-compose.yml).
+  const u = new URL(path.startsWith('http') ? path : `${API_URL}${path}`, typeof window === 'undefined' ? 'http://localhost' : window.location.origin);
   for (const [k, v] of Object.entries(query ?? {})) if (v !== undefined && v !== null && v !== '') u.searchParams.set(k, String(v));
   return u.toString();
 }

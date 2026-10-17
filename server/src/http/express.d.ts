@@ -1,9 +1,9 @@
-import type { UserDoc } from '../models/index.js';
+import type { AuthUser } from '../db/types.js';
 
 declare global {
   namespace Express {
     interface Request {
-      user?: UserDoc;
+      user?: AuthUser;
       requestId: string;
       /** Zod-parsed inputs. Controllers read these, never raw req.query / req.body. */
       validated: { params: Record<string, unknown>; query: Record<string, unknown>; body: Record<string, unknown>; headers: Record<string, unknown> };

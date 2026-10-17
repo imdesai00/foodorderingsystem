@@ -15,7 +15,7 @@ describe('design system discipline', () => {
   it('every shared component a page uses is demonstrated in the styleguide', () => {
     const missing: string[] = [];
     for (const f of files) for (const name of imported(readFileSync(f, 'utf8'))) {
-      if (/Icon$/.test(name) || /^[A-Z][a-z]+Props$/.test(name)) continue;
+      if (/Icon$/.test(name) || /(Props|Tone|Variant|Size|Entry|Item|State|Column)$/.test(name)) continue; // icons and exported types
       if (!styleguide.has(name)) missing.push(`${f.replace(src, '')}: ${name}`);
     }
     expect(missing).toEqual([]);

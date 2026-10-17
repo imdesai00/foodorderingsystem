@@ -17,7 +17,7 @@ export function DiffView({ before, after }: { before: unknown; after: unknown })
     <div className="space-y-2">
       {sameCount > 0 && <Checkbox checked={showSame} onChange={(e) => setShowSame(e.target.checked)} label={`Show ${sameCount} unchanged ${sameCount === 1 ? 'field' : 'fields'}`} />}
       {shown.length === 0 ? <p className="text-text-muted">Nothing changed.</p> : (
-        <div className="overflow-x-auto rounded-md border border-border">
+        <div className="relative overflow-x-auto rounded-md border border-border">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Changes</caption>
             <thead className="bg-surface text-text-muted"><tr><th scope="col" className="px-3 py-2">Field</th><th scope="col" className="px-3 py-2">Before</th><th scope="col" className="px-3 py-2">After</th><th scope="col" className="px-3 py-2">Change</th></tr></thead>

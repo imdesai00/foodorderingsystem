@@ -1,0 +1,45 @@
+# Production-like stack on one machine:  cp .env.example .env  (set the secrets)  &&  docker compose up -d --build
+# Open http://localhost:8080 (first run: /setup with your SETUP_TOKEN). Put a TLS-terminating proxy in front for a real deployment.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: gathered_ladle
+      POSTGRES_USER: gl
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gl -d gathered_ladle"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: { context: ., dockerfile: server/Dockerfile }
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://gl:${POSTGRES_PASSWORD}@db:5432/gathered_ladle
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      SETUP_TOKEN: ${SETUP_TOKEN:-}
+      FRONTEND_URL: ${PUBLIC_URL:-http://localhost:8080}
+      SMTP_HOST: ${SMTP_HOST:?set SMTP_* in .env}
+      SMTP_PORT: ${SMTP_PORT:?}
+      SMTP_USER: ${SMTP_USER:?}
+      SMTP_PASS: ${SMTP_PASS:?}
+      SMTP_FROM: ${SMTP_FROM:?}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    volumes: [uploads:/data/uploads]
+
+  web:
+    build: { context: ., dockerfile: ui/Dockerfile }
+    restart: unless-stopped
+    depends_on: { api: { condition: service_healthy } }
+    environment: { API_UPSTREAM: "http://api:4000" }
+    ports: ["8080:80"]
+
+volumes:
+  pgdata:
+  uploads:

@@ -1,0 +1,347 @@
+erDiagram
+    users ||--o{ user_addresses : "has saved"
+    users ||--o{ orders : "places (optional)"
+    users ||--o{ order_status_history : "changed by"
+    users ||--o{ media : "uploaded"
+    users ||--o{ audit_logs : "acted"
+    users ||--o{ catering_replies : "wrote"
+    users ||--o{ contact_replies : "wrote"
+
+    categories ||--o{ menu_items : "contains"
+    menu_items ||--o{ menu_item_tags : "tagged"
+    tags ||--o{ menu_item_tags : "applies to"
+    menu_items ||--o{ menu_item_images : "shows"
+    media ||--o{ menu_item_images : "used by"
+    media ||--o{ media_variants : "has"
+
+    orders ||--|{ order_items : "contains"
+    menu_items ||--o{ order_items : "snapshotted from"
+    orders ||--|{ order_status_history : "progress"
+    orders }o..o| slot_usage : "counts toward (date,start)"
+
+    catering_requests ||--o{ catering_replies : "answered by"
+    contact_messages ||--o{ contact_replies : "answered by"
+
+    settings ||--|{ business_hours : "weekly"
+    settings ||--o{ closures : "closed on"
+    settings ||--o{ delivery_zones : "delivers to"
+    delivery_zones ||--|{ delivery_zone_postal_codes : "covers"
+    settings ||--o{ settings_social_links : "links"
+    media |o--o{ settings : "logo / og image"
+
+    home_content ||--o{ home_trust_items : "trust row"
+    home_content ||--o{ home_blocks : "how it works / why us"
+    media |o--o{ home_content : "hero / catering image"
+    media |o--o{ testimonials : "avatar"
+    media |o--o{ services : "image"
+
+    users {
+        uuid id PK
+        text email UK
+        text name
+        text phone
+        text password_hash
+        user_role role
+        boolean is_active
+        boolean is_vip
+        boolean email_verified
+        text email_verification_token_hash
+        timestamptz email_verification_expires_at
+        text password_reset_token_hash
+        timestamptz password_reset_expires_at
+        integer token_version
+        timestamptz notifications_seen_at
+        timestamptz last_login_at
+    }
+    user_addresses {
+        uuid id PK
+        uuid user_id FK
+        text label
+        text line1
+        text line2
+        text city
+        text postal_code
+        text notes
+    }
+    categories {
+        uuid id PK
+        text name
+        text slug "unique where not deleted"
+        text description
+        integer sort_order
+        boolean is_active
+        timestamptz deleted_at
+    }
+    tags {
+        uuid id PK
+        text name
+        text slug
+        tag_kind kind "unique (kind, slug)"
+    }
+    media {
+        uuid id PK
+        text storage_key UK
+        text url
+        text mime_type
+        integer size_bytes
+        integer width
+        integer height
+        text blur_data_url
+        text alt
+        uuid uploaded_by FK
+    }
+    media_variants {
+        uuid media_id PK,FK
+        image_format format PK
+        integer width PK
+        text url
+    }
+    menu_items {
+        uuid id PK
+        text slug "unique where not deleted"
+        text name
+        text description
+        bigint price_cents
+        bigint compare_at_price_cents
+        uuid category_id FK
+        text_array ingredients
+        text badge
+        integer serves_min
+        integer serves_max
+        boolean available
+        boolean featured
+        integer sort_order
+        integer order_count
+        tsvector search "generated, GIN"
+        timestamptz deleted_at
+    }
+    menu_item_tags {
+        uuid menu_item_id PK,FK
+        uuid tag_id PK,FK
+    }
+    menu_item_images {
+        uuid menu_item_id PK,FK
+        integer position PK
+        uuid media_id FK
+    }
+    orders {
+        uuid id PK
+        text order_number UK
+        uuid user_id FK
+        text guest_access_token_hash
+        text customer_name
+        text customer_email
+        text customer_phone
+        fulfillment_type fulfillment
+        date pickup_date
+        text pickup_start
+        text pickup_end
+        text delivery_line1
+        text delivery_line2
+        text delivery_city
+        text delivery_postal_code
+        text delivery_zone_name
+        text address_notes
+        bigint subtotal_cents
+        bigint delivery_fee_cents
+        bigint tax_cents
+        bigint total_cents
+        integer tax_rate_bps
+        boolean tax_delivery_fee
+        char currency
+        order_status status
+        text cancel_reason
+        text internal_notes
+        order_source source
+        text idempotency_key UK
+        text idempotency_request_hash
+    }
+    order_items {
+        uuid order_id PK,FK
+        integer position PK
+        uuid dish_id FK
+        text name
+        integer quantity
+        bigint unit_price_cents
+        bigint line_total_cents
+    }
+    order_status_history {
+        bigint id PK
+        uuid order_id FK
+        order_status status
+        timestamptz at
+        uuid by_user_id FK
+        text note
+    }
+    slot_usage {
+        date date PK
+        text start PK
+        integer count
+    }
+    catering_requests {
+        uuid id PK
+        text name
+        text phone
+        text email
+        date event_date
+        text event_type
+        integer guests
+        bigint budget_cents
+        text preferences
+        text message
+        catering_status status
+        bigint quoted_amount_cents
+        text admin_notes
+    }
+    catering_replies {
+        uuid id PK
+        uuid request_id FK
+        text body
+        timestamptz sent_at
+        uuid by_user_id FK
+    }
+    contact_messages {
+        uuid id PK
+        text name
+        text email
+        text phone
+        text message
+        contact_status status
+        timestamptz read_at
+    }
+    contact_replies {
+        uuid id PK
+        uuid message_id FK
+        text body
+        timestamptz sent_at
+        uuid by_user_id FK
+    }
+    settings {
+        smallint id PK "always 1"
+        text business_name
+        uuid logo_media_id FK
+        char currency
+        text locale
+        text timezone
+        text phone
+        text email
+        text address
+        bigint pickup_min_order_cents
+        integer tax_rate_bps
+        boolean tax_delivery_fee
+        integer slot_length_minutes
+        integer lead_time_minutes
+        integer days_ahead
+        integer capacity_per_slot
+        boolean orders_open
+        text closed_message
+        text banner_text
+        boolean banner_active
+        banner_tone banner_tone
+        text seo_default_title
+        text seo_default_description
+        uuid seo_og_image_media_id FK
+    }
+    business_hours {
+        smallint settings_id PK,FK
+        smallint day PK "0-6"
+        text open_time
+        text close_time
+        boolean closed
+    }
+    closures {
+        smallint settings_id PK,FK
+        date date PK
+        text reason
+    }
+    delivery_zones {
+        uuid id PK
+        smallint settings_id FK
+        text name "unique lower(name)"
+        bigint fee_cents
+        bigint min_order_cents
+        integer position
+    }
+    delivery_zone_postal_codes {
+        text postal_code PK "one zone per code"
+        uuid zone_id FK
+    }
+    settings_social_links {
+        uuid id PK
+        smallint settings_id FK
+        text platform
+        text url
+        integer position
+    }
+    home_content {
+        smallint id PK "always 1"
+        text hero_eyebrow
+        text hero_headline
+        text hero_subheadline
+        uuid hero_image_media_id FK
+        text hero_primary_cta_label
+        text hero_primary_cta_href
+        text hero_secondary_cta_label
+        text hero_secondary_cta_href
+        boolean catering_active
+        text catering_title
+        text catering_body
+        uuid catering_image_media_id FK
+        text final_cta_title
+        text final_cta_body
+    }
+    home_trust_items {
+        uuid id PK
+        integer position
+        text icon
+        text label
+    }
+    home_blocks {
+        uuid id PK
+        block_kind kind "how_it_works | why_us"
+        integer position
+        text icon
+        text title
+        text body
+    }
+    testimonials {
+        uuid id PK
+        text quote
+        text author_name
+        text author_detail
+        integer rating
+        uuid avatar_media_id FK
+        boolean published
+        integer sort_order
+    }
+    faqs {
+        uuid id PK
+        text question
+        text answer
+        boolean published
+        integer sort_order
+    }
+    services {
+        uuid id PK
+        text title
+        text slug UK
+        text summary
+        text body
+        uuid image_media_id FK
+        boolean published
+        integer sort_order
+    }
+    audit_logs {
+        uuid id PK
+        uuid actor_id FK
+        text actor_email
+        text action
+        text entity_type
+        text entity_id
+        text summary
+        jsonb changes_before
+        jsonb changes_after
+        text ip
+        text request_id
+        timestamptz created_at
+    }

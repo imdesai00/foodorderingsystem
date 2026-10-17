@@ -79,7 +79,7 @@ function DrawerBody({ order, onUpdated, onOpenOrder }: { order: AdminOrder; onUp
       </section>
 
       <section aria-labelledby="od-items" className="space-y-2">
-        <h3 id="od-items" className="text-lg">Items</h3>
+        <h3 id="od-items" className="label-mono font-sans text-text-muted">Items</h3>
         <ul className="divide-y divide-border rounded-lg border border-border">
           {order.items.map((l) => <li key={l.dishId} className="flex justify-between gap-4 px-4 py-2"><span>{l.quantity} × {l.name}</span><span className="tabular-nums">{m(l.lineTotalCents)}</span></li>)}
         </ul>
@@ -92,7 +92,7 @@ function DrawerBody({ order, onUpdated, onOpenOrder }: { order: AdminOrder; onUp
       </section>
 
       <section aria-labelledby="od-contact" className="space-y-2">
-        <h3 id="od-contact" className="text-lg">Contact and fulfillment</h3>
+        <h3 id="od-contact" className="label-mono font-sans text-text-muted">Contact and fulfillment</h3>
         <dl className="grid gap-4 rounded-lg bg-surface p-4 sm:grid-cols-2">
           <Detail label="Customer">{order.customerName}</Detail>
           <Detail label="Phone"><a className="inline-flex min-h-touch items-center gap-1.5 text-primary underline" href={`tel:${order.customerPhone.replace(/[^+\d]/g, '')}`}><PhoneIcon size={16} />{order.customerPhone}</a></Detail>
@@ -106,7 +106,7 @@ function DrawerBody({ order, onUpdated, onOpenOrder }: { order: AdminOrder; onUp
       </section>
 
       <section aria-labelledby="od-timeline" className="space-y-2">
-        <h3 id="od-timeline" className="text-lg">Status timeline</h3>
+        <h3 id="od-timeline" className="label-mono font-sans text-text-muted">Status timeline</h3>
         <OrderTimeline order={order} />
       </section>
 
@@ -135,7 +135,7 @@ function NotesEditor({ order, onUpdated }: { order: AdminOrder; onUpdated: (o: A
   };
   return (
     <section aria-labelledby="od-notes" className="space-y-2">
-      <h3 id="od-notes" className="text-lg">Internal notes</h3>
+      <h3 id="od-notes" className="label-mono font-sans text-text-muted">Internal notes</h3>
       <FormField label="Internal notes" hideLabel hint="Only staff see these.">
         {(p) => <Textarea {...p} value={value} maxLength={2000} rows={3} onChange={(e) => setDraft(e.target.value)} />}
       </FormField>
@@ -151,7 +151,7 @@ function OtherOrders({ order, onOpenOrder }: { order: AdminOrder; onOpenOrder: (
   const others = (q.data?.orders ?? []).filter((o) => o.id !== order.id);
   return (
     <section aria-labelledby="od-others" className="space-y-2">
-      <h3 id="od-others" className="text-lg">Customer’s other orders</h3>
+      <h3 id="od-others" className="label-mono font-sans text-text-muted">Customer’s other orders</h3>
       {q.error ? <p className="text-sm text-text-muted">Could not load the customer’s other orders. <button type="button" className="text-primary underline" onClick={q.refetch}>Retry</button></p>
         : !q.data ? <Skeleton className="h-12 w-full" />
         : others.length === 0 ? <p className="text-sm text-text-muted">This is their only order.</p>

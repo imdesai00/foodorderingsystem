@@ -1,6 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ENDPOINTS, type Endpoint } from '@gl/shared';
 import { startHarness, type Client, type Harness } from '../helpers/app.js';
+import { eq } from 'drizzle-orm';
+import { db } from '../../src/db/client.js';
+import { users } from '../../src/db/schema.js';
 import { loginAs, openShop } from '../helpers/shop.js';
 
 let h: Harness;
@@ -19,7 +22,7 @@ beforeAll(async () => {
 });
 afterAll(() => h.stop());
 
-const OID = '0123456789abcdef01234567';
+const OID = '01234567-89ab-4def-8123-456789abcdef';
 const PARAMS: Record<string, string> = { slug: 'x', orderNumber: 'GL-000001', key: 'guest:nobody@example.test', key_: 'k' };
 const concretePath = (p: string) => p.replace(/:([A-Za-z0-9_]+)/g, (_m, name: string) => PARAMS[name] ?? (name === 'key' && p.includes('uploads') ? 'a'.repeat(32) + '.webp' : OID));
 
@@ -82,10 +85,18 @@ describe('guard ordering', () => {
   it('role comes from the database on every request, not from the token', async () => {
     const who = await loginAs(h, 'staff');
     await who.client.get('/api/admin/stats').expect(200);
-    const { User } = await import('../../src/models/index.js');
-    await User.updateOne({ _id: who.id }, { role: 'customer' }); // no tokenVersion bump on purpose
+    await db.update(users).set({ role: 'customer' }).where(eq(users.id, who.id)); // no tokenVersion bump on purpose
     await who.client.get('/api/admin/stats').expect(403);
-    await User.updateOne({ _id: who.id }, { role: 'admin' });
+    await db.update(users).set({ role: 'admin' }).where(eq(users.id, who.id));
     await who.client.get('/api/admin/users').expect(200);
+  });
+  it('a session whose user row was deleted is refused, and malformed ids are a 400 (never a database error)', async () => {
+    const who = await loginAs(h, 'customer');
+    await who.client.get('/api/auth/me').expect(200);
+    await db.delete(users).where(eq(users.id, who.id));
+    await who.client.get('/api/auth/me').expect(401);
+    const admin = await loginAs(h, 'admin');
+    expect((await admin.client.patch('/api/admin/users/not-a-uuid', { isVip: true })).status).toBe(400);
+    expect((await admin.client.patch("/api/admin/users/1' OR '1'='1", { isVip: true })).status).toBe(400);
   });
 });

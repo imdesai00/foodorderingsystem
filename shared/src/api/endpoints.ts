@@ -7,7 +7,7 @@ import { named } from './registry.js';
 
 export type Method = 'get' | 'post' | 'put' | 'patch' | 'delete';
 export type AuthLevel = 'public' | 'optional' | 'user' | 'verified' | 'staff' | 'admin' | 'setup';
-export type ResponseKind = 'json' | 'csv' | 'xml' | 'text' | 'image';
+export type ResponseKind = 'json' | 'csv' | 'xml' | 'text' | 'image' | 'manifest';
 
 export interface Endpoint {
   id: string;
@@ -36,7 +36,7 @@ export interface Endpoint {
 }
 
 export const RL = {
-  global: 'Global: 300 / 15 min per IP',
+  global: 'Global: 1200 / 15 min per IP',
   login: '10 / 15 min per IP + email',
   register: '10 / hour per IP',
   forgot: '5 / 15 min per IP + email',
@@ -55,7 +55,10 @@ const list = <T extends z.ZodType>(name: string, item: T) => named(name, pageOf(
 const arr = <T extends z.ZodType>(name: string, item: T) => named(name, z.array(item));
 
 const OrdersPage = list('OrdersPage', D.OrderDto);
-const AdminOrdersPage = list('AdminOrdersPage', D.OrderAdminDto);
+const AdminOrdersPage = named('AdminOrdersPage', pageOf(D.OrderAdminDto).extend({
+  statusCounts: z.object({ pending: z.number().int(), confirmed: z.number().int(), ready: z.number().int(), completed: z.number().int(), cancelled: z.number().int() })
+    .meta({ description: 'Orders per status under every filter EXCEPT status, so tabs can show counts from one request.' }),
+}));
 const MenuPage = list('MenuPage', D.MenuItemDto);
 const AdminMenuPage = list('AdminMenuPage', D.MenuItemAdminDto);
 const CustomersPage = list('CustomersPage', D.CustomerDto);
@@ -91,6 +94,8 @@ export const ENDPOINTS: Endpoint[] = [
   ep({ id: 'system.setupStatus', method: 'get', path: '/api/setup/status', tag: T.system, summary: 'Is first-run setup still needed?', description: '`needsSetup` is true while zero admin users exist.', auth: 'public', response: D.SetupStatusDto, rateLimit: RL.global }),
   ep({ id: 'system.setup', method: 'post', path: '/api/setup', tag: T.system, summary: 'First-run setup: create first admin and Settings', description: 'Requires `setupToken` equal to SETUP_TOKEN. Works only while zero admins exist (atomic check); afterwards always 409.', auth: 'setup', body: R.SetupBody, response: D.AuthSessionDto, status: 201, errors: ['SETUP_TOKEN_INVALID', 'SETUP_ALREADY_DONE'], rateLimit: RL.setup }),
   ep({ id: 'system.sitemap', method: 'get', path: '/sitemap.xml', tag: T.system, summary: 'Sitemap from live menu and services', description: 'ADDED (spec Phase 6 requires a generated sitemap).', auth: 'public', responseKind: 'xml', rateLimit: RL.global }),
+  ep({ id: 'system.robots', method: 'get', path: '/robots.txt', tag: T.system, summary: 'robots.txt', description: 'ADDED (spec Phase 6). Disallows /admin, /api/ and the private customer pages; points crawlers at the sitemap on FRONTEND_URL. Serve it from the site root (proxy it from the UI host to the API).', auth: 'public', responseKind: 'text', rateLimit: RL.global }),
+  ep({ id: 'system.manifest', method: 'get', path: '/manifest.webmanifest', tag: T.system, summary: 'Web app manifest from Settings', description: 'ADDED (spec Phase 6). Name, short name, description, language and icons come from the live Settings so nothing about the business is hard-coded in the UI. 404 until the shop has been set up.', auth: 'public', responseKind: 'manifest', errors: ['NOT_FOUND'], rateLimit: RL.global }),
   ep({ id: 'system.uploads', method: 'get', path: '/uploads/:key', tag: T.system, summary: 'Serve an uploaded image (local storage driver only)', description: 'ADDED. Not mounted when STORAGE_DRIVER=s3. Immutable cache headers; keys are random.', auth: 'public', params: named('UploadKeyParams', z.object({ key: z.string().min(1).max(300) })), responseKind: 'image', errors: ['NOT_FOUND'], rateLimit: RL.global }),
 
   // ---------------- Auth ----------------

@@ -104,8 +104,9 @@ function usePopover() {
 const TRIGGER = 'flex min-h-touch w-full items-center justify-between gap-3 rounded border border-border-strong bg-surface-raised px-3 py-2.5 text-left text-base text-text aria-[invalid=true]:border-error disabled:opacity-60';
 const fmt = (s: string, locale?: string) => new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(`${s}T00:00:00Z`));
 
-export interface DatePickerProps { value: string; onChange: (date: string) => void; min?: string; max?: string; isDisabled?: (d: string) => boolean; placeholder?: string; id?: string; disabled?: boolean; locale?: string; 'aria-describedby'?: string; 'aria-invalid'?: boolean | 'true' }
-export function DatePicker({ value, onChange, min, max, isDisabled, placeholder = 'Choose a date', id, disabled, locale, ...aria }: DatePickerProps) {
+export interface DatePickerProps { value: string; onChange: (date: string) => void; min?: string; max?: string; isDisabled?: (d: string) => boolean; placeholder?: string; id?: string; disabled?: boolean; locale?: string; 'aria-describedby'?: string; 'aria-invalid'?: boolean | 'true'; /** Accepted so FormField can spread its props, but not applied: aria-required is not allowed on a button. */ 'aria-required'?: boolean; required?: boolean }
+export function DatePicker({ value, onChange, min, max, isDisabled, placeholder = 'Choose a date', id, disabled, locale, 'aria-required': _ar, required: _req, ...aria }: DatePickerProps) {
+  void _ar; void _req;
   const { open, setOpen, wrap, trigger } = usePopover();
   const dlg = useId();
   return (
@@ -115,7 +116,7 @@ export function DatePicker({ value, onChange, min, max, isDisabled, placeholder 
         <CalendarIcon className="text-text-muted" />
       </button>
       {open && (
-        <div id={dlg} role="dialog" aria-label="Choose date" className="absolute z-40 mt-2 rounded-lg border border-border bg-surface-raised p-3 shadow-3">
+        <div id={dlg} role="dialog" aria-label="Choose date" className="absolute z-40 mt-2 rounded-md border border-text bg-surface-raised p-3 shadow-stamp">
           <Calendar month={value || min || new Date().toISOString().slice(0, 10)} selected={value} min={min} max={max} isDisabled={isDisabled} locale={locale} autoFocus onSelect={(d) => { onChange(d); setOpen(false); trigger.current?.focus(); }} />
         </div>
       )}
@@ -146,7 +147,7 @@ export function DateRangePicker({ value, onChange, min, max, id, locale, placeho
         <CalendarIcon className="text-text-muted" />
       </button>
       {open && (
-        <div id={dlg} role="dialog" aria-label="Choose date range" className="absolute z-40 mt-2 rounded-lg border border-border bg-surface-raised p-3 shadow-3">
+        <div id={dlg} role="dialog" aria-label="Choose date range" className="absolute z-40 mt-2 rounded-md border border-text bg-surface-raised p-3 shadow-stamp">
           <p className="mb-2 text-sm text-text-muted" aria-live="polite">{pending ? 'Now choose the end date' : 'Choose the start date'}</p>
           <Calendar month={value.start || min || new Date().toISOString().slice(0, 10)} rangeStart={pending ?? value.start} rangeEnd={pending ? undefined : value.end} min={min} max={max} locale={locale} autoFocus onSelect={pick} />
         </div>

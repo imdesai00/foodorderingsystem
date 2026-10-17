@@ -1,7 +1,8 @@
 import { Link } from 'react-router';
 import { useSettings } from '@/context/SettingsContext';
 import { MailIcon, MapPinIcon, PhoneIcon } from '@/components/ui';
-import { dayName, formatTime } from '@/lib/format';
+import { cx, dayName, formatTime } from '@/lib/format';
+import { KitchenStatusLine } from './Brand';
 
 /** Groups consecutive days that share the same hours: "Mon-Fri 9:00 AM - 5:00 PM". */
 export function groupHours(hours: { day: number; open: string; close: string; closed: boolean }[], locale?: string): { days: string; text: string }[] {
@@ -18,44 +19,57 @@ export function groupHours(hours: { day: number; open: string; close: string; cl
   }));
 }
 
-/** Everything here comes from Settings; each block hides itself when its data is empty. */
+/** Everything here comes from Settings; each block hides itself when its data is empty. The footer is the chalkboard at the end of the paper. */
 export function Footer() {
   const s = useSettings();
   const hours = groupHours(s.weeklyHours, s.locale);
   const anyOpen = s.weeklyHours.some((h) => !h.closed);
   const hasContact = !!(s.phone || s.email || s.address);
+  const heading = 'label-mono mb-4 text-text-muted';
+  const linkCls = 'inline-flex min-h-touch items-center gap-2 text-text no-underline hover:underline';
   return (
-    <footer className="mt-auto border-t border-border bg-surface">
-      <div className="container-page grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-4">
-        <div className="space-y-3 lg:col-span-1">
-          <p className="font-display text-2xl font-semibold">{s.businessName}</p>
-          {s.seo.defaultDescription && <p className="max-w-xs text-text-muted">{s.seo.defaultDescription}</p>}
+    <footer className="scheme-invert mt-auto overflow-hidden">
+      <div className="container-page grid gap-x-10 gap-y-12 pb-10 pt-16 md:grid-cols-2 lg:grid-cols-12">
+        <div className="space-y-5 lg:col-span-4">
+          <KitchenStatusLine />
+          {s.seo.defaultDescription && <p className="max-w-sm text-lg text-text-muted">{s.seo.defaultDescription}</p>}
         </div>
         {anyOpen && (
-          <section aria-labelledby="footer-hours">
-            <h2 id="footer-hours" className="mb-3 font-sans text-base font-semibold">Opening hours</h2>
-            <dl className="space-y-1 text-sm">{hours.map((h) => <div key={h.days} className="flex justify-between gap-4"><dt className="text-text-muted">{h.days}</dt><dd>{h.text}</dd></div>)}</dl>
+          <section aria-labelledby="footer-hours" className="lg:col-span-4">
+            <h2 id="footer-hours" className={heading}>Opening hours</h2>
+            <dl className="space-y-2 font-mono text-sm">
+              {hours.map((h) => <div key={h.days} className="flex gap-2"><dt>{h.days}</dt><span aria-hidden="true" className="leader" /><dd className="tabular">{h.text}</dd></div>)}
+            </dl>
           </section>
         )}
         {hasContact && (
-          <section aria-labelledby="footer-contact">
-            <h2 id="footer-contact" className="mb-3 font-sans text-base font-semibold">Get in touch</h2>
-            <ul className="space-y-2 text-sm">
-              {s.phone && <li><a href={`tel:${s.phone.replace(/[^+\d]/g, '')}`} className="inline-flex min-h-touch items-center gap-2 text-text"><PhoneIcon size={16} />{s.phone}</a></li>}
-              {s.email && <li><a href={`mailto:${s.email}`} className="inline-flex min-h-touch items-center gap-2 text-text"><MailIcon size={16} />{s.email}</a></li>}
+          <section aria-labelledby="footer-contact" className="lg:col-span-2">
+            <h2 id="footer-contact" className={heading}>Get in touch</h2>
+            <ul className="space-y-1 text-sm">
+              {s.phone && <li><a href={`tel:${s.phone.replace(/[^+\d]/g, '')}`} className={linkCls}><PhoneIcon size={16} />{s.phone}</a></li>}
+              {s.email && <li><a href={`mailto:${s.email}`} className={cx(linkCls, 'break-all')}><MailIcon size={16} className="shrink-0" />{s.email}</a></li>}
               {s.address && <li className="flex items-start gap-2 py-2 text-text"><MapPinIcon size={16} className="mt-0.5 shrink-0" />{s.address}</li>}
             </ul>
           </section>
         )}
-        <section aria-labelledby="footer-links">
-          <h2 id="footer-links" className="mb-3 font-sans text-base font-semibold">Explore</h2>
-          <ul className="space-y-1 text-sm">
-            {[['/menu', 'Menu'], ['/catering', 'Catering'], ['/contact', 'Contact']].map(([to, label]) => <li key={to}><Link to={to!} className="inline-flex min-h-touch items-center text-text">{label}</Link></li>)}
-            {s.socialLinks.map((l) => <li key={l.url}><a href={l.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-touch items-center text-text">{l.platform}<span className="sr-only"> (opens in a new tab)</span></a></li>)}
+        <section aria-labelledby="footer-links" className="lg:col-span-2">
+          <h2 id="footer-links" className={heading}>Explore</h2>
+          <ul className="space-y-1 font-mono text-sm uppercase tracking-[0.08em]">
+            {[['/menu', 'Menu'], ['/catering', 'Catering'], ['/contact', 'Contact']].map(([to, label]) => <li key={to}><Link to={to!} className={linkCls}>{label}</Link></li>)}
+            {s.socialLinks.map((l) => <li key={l.url}><a href={l.url} target="_blank" rel="noopener noreferrer" className={linkCls}>{l.platform}<span className="sr-only"> (opens in a new tab)</span></a></li>)}
           </ul>
         </section>
       </div>
-      <div className="border-t border-border py-4 text-center text-sm text-text-muted">© {new Date().getFullYear()} {s.businessName}</div>
+      {/* The name set as large as the page allows, sized to its own length with container units so it never overflows */}
+      <div className="container-page [container-type:inline-size]">
+        <p aria-hidden="true" className="-mb-[0.18em] select-none whitespace-nowrap font-display leading-none text-text"
+          style={{ fontSize: `min(16rem, calc(100cqw / ${Math.max(4, s.businessName.length * 0.43).toFixed(2)}))` }}>{s.businessName}</p>
+      </div>
+      <div className="border-t border-border">
+        <div className="container-page flex flex-wrap items-center justify-between gap-2 py-4 font-mono text-xs uppercase tracking-[0.1em] text-text-muted">
+          <span>© {new Date().getFullYear()} {s.businessName}</span>
+        </div>
+      </div>
     </footer>
   );
 }

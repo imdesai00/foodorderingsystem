@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
-import { Types } from 'mongoose';
-import { User } from '../../src/models/index.js';
+import { randomUUID } from 'node:crypto';
+import { db } from '../../src/db/client.js';
+import { users } from '../../src/db/schema.js';
 import { Client, SETUP_TOKEN, type Harness } from './app.js';
 
 export const PASSWORD = 'correct-horse-battery';
@@ -33,11 +34,11 @@ export async function openShop(h: Harness, over: Record<string, unknown> = {}): 
 /** Creates a user directly in the database (bypassing the API) and returns a client logged in as them. */
 export async function loginAs(h: Harness, role: 'customer' | 'staff' | 'admin', over: Record<string, unknown> = {}): Promise<{ client: Client; email: string; id: string }> {
   const email = uniqueEmail(role);
-  const u = await User.create({ name: `${role} person`, email, role, emailVerified: true, passwordHash: await bcrypt.hash(PASSWORD, 4), ...over });
+  const [u] = await db.insert(users).values({ name: `${role} person`, email, role, emailVerified: true, passwordHash: await bcrypt.hash(PASSWORD, 4), ...over }).returning();
   const client = h.client();
   const r = await client.post('/api/auth/login', { email, password: PASSWORD });
   if (r.status !== 200) throw new Error(`login failed: ${r.status} ${JSON.stringify(r.body)}`);
-  return { client, email, id: String(u._id) };
+  return { client, email, id: u!.id };
 }
 
 export interface Dish { id: string; slug: string; priceCents: number; name: string }
@@ -53,4 +54,5 @@ export async function seedMenu(admin: Client): Promise<{ categoryId: string; dal
   return { categoryId, dal: await mk('Dal Tadka', 900), rice: await mk('Jeera Rice', 333), naan: await mk('Garlic Naan', 450) };
 }
 
-export const orphanId = () => String(new Types.ObjectId());
+/** A well-formed id that matches no row. */
+export const orphanId = () => randomUUID();

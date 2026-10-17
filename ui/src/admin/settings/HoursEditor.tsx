@@ -26,7 +26,7 @@ export function HoursEditor({ hours, onChange, locale, errors }: { hours: Weekly
                 <Input type="time" aria-label={`${name} closing time`} value={h.close} disabled={h.closed} onChange={(e) => set(day, { close: e.target.value })}
                   aria-invalid={closeErr ? true : undefined} className="w-36" />
               </div>
-              <Button variant="ghost" size="sm" onClick={() => onChange(copyHoursToAll(hours, day))} aria-label={`Copy ${name} hours to all days`}>Copy to all</Button>
+              <Button variant="ghost" size="sm" onClick={() => onChange(copyHoursToAll(hours, day))} aria-label={`Copy to all days: ${name} hours`}>Copy to all</Button>
               {(openErr || closeErr) && <p role="alert" className="text-sm font-medium text-error sm:col-span-4">{openErr ?? closeErr}</p>}
             </li>
           );

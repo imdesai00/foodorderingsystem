@@ -48,7 +48,7 @@ export default function Register() {
         <FormField label="Email" required error={errors.email}>{(p) => <Input {...p} type="email" autoComplete="email" value={v.email} onChange={set('email')} />}</FormField>
         <FormField label="Phone" hint="Optional. Helps us reach you about an order." error={errors.phone}>{(p) => <Input {...p} type="tel" autoComplete="tel" value={v.phone} onChange={set('phone')} />}</FormField>
         <PasswordField label="Password" value={v.password} onChange={(x) => setV((y) => ({ ...y, password: x }))} error={errors.password} autoComplete="new-password" meter hint="8 to 72 characters. Longer is stronger." />
-        {failure && <p role="alert" className="rounded border border-error/40 bg-error/5 p-3 text-error">{failure}</p>}
+        {failure && <p role="alert" className="rounded border border-error/40 bg-error/5 p-3 text-error-ink">{failure}</p>}
         <p className="text-sm text-text-muted">You will get an email to verify your address. Verifying lets you see your order history; you can order as soon as you sign up.</p>
         <Button type="submit" size="lg" fullWidth loading={busy} loadingLabel="Creating account">Create account</Button>
         <p className="text-sm">Already have an account? <Link to="/login" state={location.state}>Log in</Link></p>

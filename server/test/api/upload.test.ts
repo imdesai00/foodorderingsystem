@@ -3,8 +3,11 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { startHarness, type Harness } from '../helpers/app.js';
-import { loginAs, openShop, seedMenu, type Shop } from '../helpers/shop.js';
-import { Media } from '../../src/models/index.js';
+import { loginAs, openShop, orphanId, seedMenu, type Shop } from '../helpers/shop.js';
+import { count, eq } from 'drizzle-orm';
+import { db } from '../../src/db/client.js';
+import * as t from '../../src/db/schema.js';
+import { createMedia } from '../factories.js';
 import { LocalDiskStorage, S3CompatibleStorage, SAFE_KEY } from '../../src/services/storage.js';
 import { PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
 
@@ -16,6 +19,7 @@ beforeEach(async () => { await h.reset(); shop = await openShop(h); });
 
 const image = (format: 'png' | 'jpeg' | 'webp', w = 1200, h2 = 800) =>
   sharp({ create: { width: w, height: h2, channels: 3, background: { r: 200, g: 80, b: 40 } } })[format]().toBuffer();
+const mediaRows = async () => (await db.select({ n: count() }).from(t.media))[0]!.n;
 const uploadDir = () => (h.config.storage as { uploadDir: string }).uploadDir;
 const upload = (buf: Buffer, name = 'pic.png', type = 'image/png', fields: Record<string, string> = {}, c = shop.admin) => c.upload('/api/admin/media', buf, name, type, fields);
 
@@ -79,7 +83,7 @@ describe('rejected uploads', () => {
     await upload(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'), 'x.png', 'image/png').expect(400);
     await upload(Buffer.from('GIF89a......'), 'x.png', 'image/png').expect(400);
     expect(readdirSync(uploadDir())).toHaveLength(filesBefore);
-    expect(await Media.countDocuments()).toBe(0);
+    expect(await mediaRows()).toBe(0);
   });
   it('400 for a correct signature with a corrupt body', async () => {
     const png = await image('png');
@@ -144,6 +148,71 @@ describe('media library', () => {
     expect((await shop.admin.delete(`/api/admin/media/${img.id}`).expect(409)).body.details.usedBy).toEqual(['home content']);
     await shop.admin.put('/api/admin/content/home', { ...home, hero: { ...home.hero, imageMediaId: null } }).expect(200);
     await shop.admin.delete(`/api/admin/media/${img.id}`).expect(200);
+  });
+});
+
+describe('media persistence and references', () => {
+  it('stores the row and one variant row per rendition, and the library returns them', async () => {
+    const m = (await upload(await image('png'), 'a.png', 'image/png', { alt: '<b>Dal</b> bowl' }).expect(201)).body.data;
+    expect(m.alt).toBe('Dal bowl');
+    const stored = await db.select().from(t.mediaVariants).where(eq(t.mediaVariants.mediaId, m.id));
+    expect(stored).toHaveLength(m.variants.length);
+    const listed = (await shop.admin.get('/api/admin/media').expect(200)).body.data.items[0];
+    expect(listed.variants).toEqual(m.variants);
+    expect(listed.uploadedBy).toEqual(expect.any(String));
+    await shop.admin.delete(`/api/admin/media/${m.id}`).expect(200);
+    expect(await db.select().from(t.mediaVariants)).toHaveLength(0); // variants go with the row
+  });
+  it('the library search treats LIKE wildcards literally, and alt edits are sanitised', async () => {
+    const a = (await upload(await image('png', 200, 100), 'a.png', 'image/png', { alt: '100% pure' }).expect(201)).body.data;
+    await upload(await image('png', 200, 100), 'b.png', 'image/png', { alt: 'other' }).expect(201);
+    expect((await shop.admin.get(`/api/admin/media?q=${encodeURIComponent('%')}`)).body.data.total).toBe(1);
+    expect((await shop.admin.get('/api/admin/media?q=_')).body.data.total).toBe(0);
+    expect((await shop.admin.patch(`/api/admin/media/${a.id}`, { alt: '<i>x</i>y' }).expect(200)).body.data.alt).toBe('xy');
+    await shop.admin.patch(`/api/admin/media/${orphanId()}`, { alt: 'x' }).expect(404);
+    await shop.admin.delete(`/api/admin/media/${orphanId()}`).expect(404);
+  });
+  it('409 MEDIA_IN_USE also covers testimonials, services, the OG image and the catering banner, and names every user', async () => {
+    const m = await createMedia();
+    const tt = (await shop.admin.post('/api/admin/testimonials', { quote: 'q', authorName: 'a', avatarMediaId: m.id }).expect(201)).body.data;
+    const svc = (await shop.admin.post('/api/admin/services', { title: 'S', summary: 's', imageMediaId: m.id }).expect(201)).body.data;
+    await shop.admin.patch('/api/admin/settings', { seo: { defaultTitle: 'T', defaultDescription: 'D', ogImageMediaId: m.id } }).expect(200);
+    const r = await shop.admin.delete(`/api/admin/media/${m.id}`).expect(409);
+    expect(r.body).toMatchObject({ code: 'MEDIA_IN_USE', message: 'Media is in use by: settings, testimonial, service', details: { usedBy: ['settings', 'testimonial', 'service'] } });
+    await shop.admin.patch(`/api/admin/testimonials/${tt.id}`, { avatarMediaId: null }).expect(200);
+    await shop.admin.patch(`/api/admin/services/${svc.id}`, { imageMediaId: null }).expect(200);
+    await shop.admin.patch('/api/admin/settings', { seo: { defaultTitle: 'T', defaultDescription: 'D', ogImageMediaId: null } }).expect(200);
+    const home = { hero: { eyebrow: '', headline: '', subheadline: '', imageMediaId: null, primaryCta: null, secondaryCta: null }, trustItems: [], howItWorks: [], whyUs: [], cateringBanner: { active: true, title: 'x', body: 'y', imageMediaId: m.id }, finalCta: { title: '', body: '' } };
+    await shop.admin.put('/api/admin/content/home', home).expect(200);
+    expect((await shop.admin.delete(`/api/admin/media/${m.id}`).expect(409)).body.details.usedBy).toEqual(['home content']);
+    await shop.admin.put('/api/admin/content/home', { ...home, cateringBanner: { ...home.cateringBanner, imageMediaId: null } }).expect(200);
+    await shop.admin.delete(`/api/admin/media/${m.id}`).expect(200);
+  });
+  it('a failed delete leaves the files and the row alone', async () => {
+    const m = (await upload(await image('png')).expect(201)).body.data;
+    const d = (await shop.admin.post('/api/admin/categories', { name: 'C' })).body.data.id;
+    const dish = (await shop.admin.post('/api/admin/menu', { name: 'D', priceCents: 100, categoryId: d, imageIds: [m.id] }).expect(201)).body.data;
+    const files = readdirSync(uploadDir()).length;
+    await shop.admin.delete(`/api/admin/media/${m.id}`).expect(409);
+    expect(readdirSync(uploadDir())).toHaveLength(files);
+    expect(await mediaRows()).toBe(1);
+    expect((await shop.admin.get(`/api/admin/menu/${dish.id}`)).body.data.images).toHaveLength(1);
+  });
+  it('a delete racing with attaching the media to a dish never leaves a dangling reference', async () => {
+    const cat = (await shop.admin.post('/api/admin/categories', { name: 'C' })).body.data.id;
+    for (let i = 0; i < 8; i++) {
+      const m = await createMedia();
+      const dish = (await shop.admin.post('/api/admin/menu', { name: `D${i}`, priceCents: 100, categoryId: cat }).expect(201)).body.data.id;
+      const [del, attach] = await Promise.all([shop.admin.delete(`/api/admin/media/${m.id}`), shop.admin.patch(`/api/admin/menu/${dish}`, { imageIds: [m.id] })]);
+      expect([200, 409], `delete ${i}`).toContain(del.status);
+      expect([200, 400], `attach ${i}`).toContain(attach.status);
+      // exactly one side won
+      expect(del.status === 200, `winner ${i}`).toBe(attach.status === 400);
+      const refs = await db.select().from(t.menuItemImages).where(eq(t.menuItemImages.mediaId, m.id));
+      const exists = (await db.select().from(t.media).where(eq(t.media.id, m.id))).length;
+      expect(refs.length > 0 ? exists : 1).toBe(1);
+      expect(exists === 0 ? refs.length : 0).toBe(0);
+    }
   });
 });
 

@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router';
 import { useAuth } from '@/auth/AuthContext';
 import { useCart } from '@/cart/CartContext';
-import { Avatar, Button, CartIcon, Drawer, DropdownMenu, IconButton, ImageWithPlaceholder, LogoutIcon, MenuIcon, MoonIcon, PackageIcon, SettingsIcon, SunIcon, UserIcon } from '@/components/ui';
+import { Avatar, Button, buttonClasses, CartIcon, Drawer, DropdownMenu, IconButton, LogoutIcon, MenuIcon, MoonIcon, PackageIcon, SettingsIcon, SunIcon, UserIcon } from '@/components/ui';
 import { useSettings } from '@/context/SettingsContext';
 import { useTheme } from '@/context/ThemeContext';
 import { cx } from '@/lib/format';
 import { isStaff } from '@/lib/roles';
 import { useToast } from '@/context/ToastContext';
+import { Brand, KitchenStatusLine } from './Brand';
 
 interface NavItem { to: string; label: string }
 
@@ -26,15 +27,14 @@ function AccountMenu() {
   if (!user) {
     return (
       <div className="hidden items-center gap-1 lg:flex">
-        <Link to="/login" className="inline-flex min-h-touch items-center rounded-full px-4 font-medium text-text no-underline hover:bg-surface hover:no-underline">Log in</Link>
-        <Link to="/register" className="inline-flex min-h-touch items-center rounded-full px-4 font-medium text-text no-underline hover:bg-surface hover:no-underline">Register</Link>
+        <Link to="/login" className="inline-flex min-h-touch items-center px-3 font-mono text-[0.8125rem] font-medium uppercase tracking-[0.1em] text-text no-underline hover:underline">Log in</Link>
       </div>
     );
   }
   return (
     <DropdownMenu
       label="Account"
-      trigger={(p) => <button {...p} className="flex min-h-touch items-center gap-2 rounded-full px-1 pr-3 hover:bg-surface"><Avatar name={user.name} size={32} /><span className="hidden max-w-32 truncate text-sm font-medium sm:inline">{user.name.split(' ')[0]}</span><span className="sr-only">Account menu</span></button>}
+      trigger={(p) => <button {...p} className="flex min-h-touch items-center gap-2 rounded px-1 pr-3 hover:bg-text/[0.07]"><Avatar name={user.name} size={32} /><span className="hidden max-w-32 truncate text-sm font-medium sm:inline">{user.name.split(' ')[0]}</span><span className="sr-only">Account menu</span></button>}
       items={[
         { label: 'My orders', to: '/orders', icon: <PackageIcon size={18} /> },
         { label: 'Profile', to: '/profile', icon: <UserIcon size={18} /> },
@@ -60,49 +60,66 @@ export function Header({ showServices }: { showServices: boolean }) {
   }, []);
 
   const nav: NavItem[] = [{ to: '/menu', label: 'Menu' }, ...(showServices ? [{ to: '/services', label: 'Services' }] : []), { to: '/catering', label: 'Catering' }, { to: '/contact', label: 'Contact' }];
-  const link = ({ isActive }: { isActive: boolean }) => cx('inline-flex min-h-touch items-center rounded-full px-4 font-medium no-underline hover:bg-surface hover:no-underline', isActive ? 'text-primary' : 'text-text');
+  // Desktop nav: numbered like the lines of a ticket; the active page gets the tomato rule under it.
+  const link = ({ isActive }: { isActive: boolean }) => cx(
+    'group relative inline-flex min-h-touch items-center gap-1.5 px-3 font-mono text-[0.8125rem] font-medium uppercase tracking-[0.1em] text-text no-underline hover:no-underline',
+    'after:absolute after:inset-x-3 after:bottom-1.5 after:h-0.5 after:origin-left after:bg-primary after:transition-transform after:duration-base after:ease-snap',
+    isActive ? 'after:scale-x-100' : 'after:scale-x-0 hover:after:scale-x-100',
+  );
 
   return (
-    <header className={cx('sticky top-0 z-40 border-b transition-colors duration-200', scrolled ? 'border-border bg-background/85 backdrop-blur-md' : 'border-transparent bg-background')}>
-      <div className="container-page flex h-16 items-center gap-2 sm:gap-4">
-        <div className="lg:hidden"><IconButton label="Open menu" aria-haspopup="dialog" onClick={() => setMenu(true)}><MenuIcon /></IconButton></div>
-        <Link to="/" className="flex min-h-touch items-center gap-2 text-text no-underline hover:no-underline" aria-label={`${s.businessName} home`}>
-          {s.logo ? <ImageWithPlaceholder media={s.logo} alt="" priority sizes="40px" className="h-9 w-9 rounded-full" /> : null}
-          <span className="font-display text-xl font-semibold tracking-tight">{s.businessName}</span>
+    <header className={cx('sticky top-0 z-header bg-background transition-shadow duration-base', scrolled && 'shadow-[0_1px_0_rgb(var(--color-text)),0_8px_24px_-12px_rgb(var(--shadow)/0.35)]')}>
+      <div className="container-page flex h-16 items-center gap-2 lg:h-[4.5rem] lg:gap-6">
+        <Link to="/" className="flex min-h-touch min-w-0 items-center text-text no-underline hover:no-underline" aria-label={`${s.businessName} home`}>
+          <Brand />
         </Link>
-        <nav aria-label="Main" className="ml-4 hidden items-center gap-1 lg:flex">
-          {nav.map((n) => <NavLink key={n.to} to={n.to} className={link}>{n.label}</NavLink>)}
+        <nav aria-label="Main" className="hidden items-center lg:flex">
+          {nav.map((n, i) => <NavLink key={n.to} to={n.to} className={link}><span aria-hidden="true" className="text-text-muted">{String(i + 1).padStart(2, '0')}</span>{n.label}</NavLink>)}
         </nav>
-        <div className="ml-auto flex items-center gap-1">
-          <ThemeToggle />
+        <div className="ml-auto flex shrink-0 items-center gap-1">
+          {/* On phones the theme switch lives in the menu drawer, so the bar fits 360px */}
+          <div className="max-sm:hidden"><ThemeToggle /></div>
           <AccountMenu />
-          <button type="button" onClick={() => setOpen(true)} aria-label={`Open cart, ${count} ${count === 1 ? 'item' : 'items'}`} className="relative inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-surface">
-            <CartIcon />
-            {count > 0 && <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold text-primary-foreground" data-testid="cart-count">{count > 99 ? '99+' : count}</span>}
+          {/* The cart is an order ticket: a stub with the line count, not an anonymous bag icon */}
+          <button type="button" onClick={() => setOpen(true)} aria-label={`Open cart, ${count} ${count === 1 ? 'item' : 'items'}`}
+            className="ml-1 inline-flex min-h-touch items-stretch overflow-hidden rounded border-2 border-text font-mono text-xs font-semibold uppercase tracking-[0.1em] transition-transform duration-fast ease-snap hover:-translate-y-px">
+            <span className="flex items-center gap-2 px-2.5 sm:px-3"><CartIcon size={18} /><span className="hidden sm:inline">Order</span></span>
+            <span aria-hidden="true" data-testid="cart-count" className={cx('flex min-w-9 items-center justify-center border-l-2 border-dashed border-text px-2 tabular-nums', count > 0 ? 'bg-accent text-accent-foreground' : '')}>{count > 99 ? '99+' : count}</span>
           </button>
-          <Link to="/menu" className="ml-1 hidden min-h-touch items-center rounded-full bg-primary px-5 font-medium text-primary-foreground no-underline hover:bg-primary-hover hover:no-underline sm:inline-flex">Order now</Link>
+          <div className="lg:hidden"><IconButton label="Open menu" aria-haspopup="dialog" onClick={() => setMenu(true)}><MenuIcon /></IconButton></div>
         </div>
       </div>
-      <Drawer side="left" open={menu} onClose={() => setMenu(false)} title="Menu">
-        <nav aria-label="Mobile" className="flex flex-col gap-1">
-          {[{ to: '/', label: 'Home' }, ...nav].map((n) => <NavLink key={n.to} to={n.to} end={n.to === '/'} onClick={() => setMenu(false)} className={(a) => cx(link(a), 'justify-start')}>{n.label}</NavLink>)}
-          <Link to="/menu" onClick={() => setMenu(false)} className="mt-2 inline-flex min-h-touch items-center justify-center rounded-full bg-primary px-5 font-medium text-primary-foreground no-underline hover:bg-primary-hover hover:no-underline">Order now</Link>
-          <hr className="my-3 border-border" />
-          {user ? (
-            <>
-              <NavLink to="/orders" onClick={() => setMenu(false)} className={link}>My orders</NavLink>
-              <NavLink to="/profile" onClick={() => setMenu(false)} className={link}>Profile</NavLink>
-              {isStaff(user.role) && <NavLink to="/admin" onClick={() => setMenu(false)} className={link}>Admin panel</NavLink>}
-              <Button variant="ghost" className="justify-start" onClick={() => { setMenu(false); void logout(); }}>Log out</Button>
-            </>
-          ) : (
-            <>
-              <NavLink to="/login" onClick={() => setMenu(false)} className={link}>Log in</NavLink>
-              <NavLink to="/register" onClick={() => setMenu(false)} className={link}>Register</NavLink>
-            </>
-          )}
+      {/* Ledger double rule under the header */}
+      <div aria-hidden="true" className={cx('rule-double transition-opacity duration-base', scrolled ? 'opacity-0' : 'opacity-100')} />
+      <Drawer side="right" open={menu} onClose={() => setMenu(false)} title="Menu" className="scheme-ink">
+        <nav aria-label="Mobile" className="flex flex-col">
+          {[{ to: '/', label: 'Home' }, ...nav].map((n, i) => (
+            <NavLink key={n.to} to={n.to} end={n.to === '/'} onClick={() => setMenu(false)}
+              className={({ isActive }) => cx('flex min-h-touch items-baseline gap-4 border-b border-border py-3 font-display text-5xl text-text no-underline hover:no-underline', isActive && 'text-primary-ink')}>
+              <span aria-hidden="true" className="label-mono text-text-muted">{String(i).padStart(2, '0')}</span>{n.label}
+            </NavLink>
+          ))}
+          <Link to="/menu" onClick={() => setMenu(false)} className={cx(buttonClasses('primary', 'lg', true), 'mt-6 no-underline hover:no-underline')}>Order now</Link>
+          <div className="mt-4 flex items-center justify-between gap-3"><KitchenStatusLine className="text-text-muted" /><ThemeToggle /></div>
+          <div className="mt-6 flex flex-col">
+            {user ? (
+              <>
+                <NavLink to="/orders" onClick={() => setMenu(false)} className={mobileSub}>My orders</NavLink>
+                <NavLink to="/profile" onClick={() => setMenu(false)} className={mobileSub}>Profile</NavLink>
+                {isStaff(user.role) && <NavLink to="/admin" onClick={() => setMenu(false)} className={mobileSub}>Admin panel</NavLink>}
+                <Button variant="ghost" className="justify-start px-0" onClick={() => { setMenu(false); void logout(); }}>Log out</Button>
+              </>
+            ) : (
+              <>
+                <NavLink to="/login" onClick={() => setMenu(false)} className={mobileSub}>Log in</NavLink>
+                <NavLink to="/register" onClick={() => setMenu(false)} className={mobileSub}>Register</NavLink>
+              </>
+            )}
+          </div>
         </nav>
       </Drawer>
     </header>
   );
 }
+
+const mobileSub = 'inline-flex min-h-touch items-center font-mono text-sm font-medium uppercase tracking-[0.1em] text-text no-underline hover:underline';

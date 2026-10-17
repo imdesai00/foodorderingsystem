@@ -6,13 +6,15 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import type { AppContext } from './context.js';
 import { docsRouter } from './docs/router.js';
-import { sanitizeInput, requestId } from './http/middleware/basics.js';
+import { requestId } from './http/middleware/basics.js';
 import { errorHandler, notFoundHandler } from './http/middleware/errors.js';
 import { createLimiters, type LimiterOptions } from './http/middleware/rateLimit.js';
 import { Handlers } from './http/route.js';
 import { registerAdminCatalog } from './routes/adminCatalog.js';
 import { registerAdminContent } from './routes/adminContent.js';
+import { registerAdminInquiries } from './routes/adminInquiries.js';
 import { registerAdminOps } from './routes/adminOps.js';
+import { registerAdminPeople } from './routes/adminPeople.js';
 import { registerAuth } from './routes/auth.js';
 import { registerOrders } from './routes/orders.js';
 import { registerPublic } from './routes/public.js';
@@ -51,12 +53,11 @@ export function createApp(ctx: AppContext, options: AppOptions = {}): Express {
   app.use(cookieParser());
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: false, limit: '1mb' }));
-  app.use(sanitizeInput);
 
-  const limiters = createLimiters({ enabled: options.enabled ?? true, slowDownDelayMs: options.slowDownDelayMs });
+  const limiters = createLimiters({ enabled: options.enabled ?? config.rateLimitEnabled, slowDownDelayMs: options.slowDownDelayMs, store: options.store ?? config.rateLimitStore });
   app.use(limiters.global);
 
-  app.use(docsRouter());
+  if (config.apiDocsEnabled) app.use(docsRouter());
 
   const handlers = new Handlers();
   registerSystem(handlers);
@@ -64,6 +65,8 @@ export function createApp(ctx: AppContext, options: AppOptions = {}): Express {
   registerPublic(handlers);
   registerOrders(handlers);
   registerAdminOps(handlers);
+  registerAdminPeople(handlers);
+  registerAdminInquiries(handlers);
   registerAdminCatalog(handlers);
   registerAdminContent(handlers);
   const router = express.Router();
