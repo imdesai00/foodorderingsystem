@@ -5,7 +5,7 @@ A web app for a small family kitchen that sells home-cooked meals for pickup and
 - **Storefront (Part A):** browse the menu, cart, checkout (pickup slots or delivery zones), guest order tracking, customer accounts, catering and contact forms, and an AI ordering assistant that drafts a cart but can never place an order.
 - **Admin panel (Part B, `/admin`):** role-protected (staff and admin). Orders board and table, menu, categories and tags, media library, homepage and content, catering and contact inbox, customers, users, settings and an audit log.
 
-All business data and storefront content comes from PostgreSQL and is edited in the admin panel. There is no seed script and no static content in the UI: a fresh install starts at a first-run Setup Wizard.
+All business data and storefront content comes from PostgreSQL and is edited in the admin panel. There is no static content in the UI: a fresh install starts at a first-run Setup Wizard (seed data exists but is opt-in, see below).
 
 **Demo data (optional, development only).** The Setup Wizard is the real first-run path. For a populated shop run `npm run db:seed -w server` (add `-- --with-users --with-orders=60` for demo accounts and 30 days of order history). It refuses a database that already has users and never runs automatically. See [`server/seeds/README.md`](server/seeds/README.md).
 
