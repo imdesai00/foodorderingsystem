@@ -12,7 +12,7 @@
     "test": "npm --prefix ../shared run build && vitest run",
     "docs:api": "npm --prefix ../shared run build && tsx scripts/gen-api-docs.ts",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx scripts/migrate.ts",
+    "db:migrate": "tsx --env-file-if-exists=.env scripts/migrate.ts",
     "db:pg:start": "node scripts/pg-cluster.mjs start",
     "db:pg:stop": "node scripts/pg-cluster.mjs stop",
     "db:seed": "tsx scripts/seed.ts",

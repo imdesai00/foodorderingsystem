@@ -19,7 +19,7 @@ export const pgErr = (e: unknown): { code?: string; constraint?: string } => {
   return (c && typeof c === 'object' ? c : (e ?? {})) as { code?: string; constraint?: string };
 };
 export const isUnique = (e: unknown, constraint: string): boolean => { const p = pgErr(e); return p.code === '23505' && p.constraint === constraint; };
-export const isFkViolation = (e: unknown): boolean => pgErr(e).code === '23503';
+export const isFkViolation = (e: unknown): boolean => ['23503', '23001'].includes(pgErr(e).code ?? '');
 
 /** Plain-JSON copy for audit snapshots (dates become ISO strings). */
 export const plain = (v: unknown): unknown => JSON.parse(JSON.stringify(v));

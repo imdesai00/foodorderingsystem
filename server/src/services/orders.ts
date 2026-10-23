@@ -115,7 +115,7 @@ export async function createOrder(ctx: AppContext, body: CreateBody | AdminBody,
       return { order: (await withRelations(tx, [row!]))[0]!, guestAccessToken: userId ? undefined : guestTokenFor(ctx, id), replay: false };
     });
   } catch (e) {
-    if (pgErr(e).code === '23503' && pgErr(e).constraint?.includes('user_id')) throw notFound('Customer');
+    if (['23503', '23001'].includes(pgErr(e).code ?? '') && pgErr(e).constraint?.includes('user_id')) throw notFound('Customer');
     throw e;
   }
 

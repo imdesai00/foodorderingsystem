@@ -22,7 +22,7 @@ const pgCode = (err: unknown): string | undefined => {
 function fromPostgres(code: string, err: { constraint?: string }): ApiError {
   switch (code) {
     case '23505': return ApiError.of('CONFLICT', 'That value is already in use');
-    case '23503': return ApiError.of('CONFLICT', 'This item is still in use or refers to something that does not exist');
+    case '23001': case '23503': return ApiError.of('CONFLICT', 'This item is still in use or refers to something that does not exist');
     case '23502': case '23514': case '22001': case '22003': case '22007': case '22008': case '22P02': case '23P01':
       return ApiError.of('VALIDATION_ERROR', 'Validation failed', err.constraint ? [{ path: [], message: `Rejected by the database (${err.constraint})` }] : undefined);
     case '40001': case '40P01': return ApiError.of('SERVICE_UNAVAILABLE', 'The server was busy, please try again');

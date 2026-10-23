@@ -52,7 +52,7 @@ describe('categories and menu items', () => {
   });
   it('a category cannot be removed while dishes reference it', async () => {
     const dish = await createMenuItem();
-    expect(await codeOf(db.delete(t.categories).where(eq(t.categories.id, dish.categoryId)))).toBe(FK);
+    expect(await codeOf(db.delete(t.categories).where(eq(t.categories.id, dish.categoryId)))).toMatch(/^23503|^23001/);
   });
   it('enforces price, compare-at and serves rules', async () => {
     expect(await codeOf(createMenuItem({ priceCents: -1 }))).toBe(CHECK);
@@ -86,10 +86,10 @@ describe('media', () => {
     const m = await createMedia();
     const dish = await createMenuItem();
     await db.insert(t.menuItemImages).values({ menuItemId: dish.id, position: 0, mediaId: m.id });
-    expect(await codeOf(db.delete(t.media).where(eq(t.media.id, m.id)))).toBe(FK);
+    expect(await codeOf(db.delete(t.media).where(eq(t.media.id, m.id)))).toMatch(/^23503|^23001/);
     await db.delete(t.menuItemImages);
     await createSettings({ logoMediaId: m.id });
-    expect(await codeOf(db.delete(t.media).where(eq(t.media.id, m.id)))).toBe(FK);
+    expect(await codeOf(db.delete(t.media).where(eq(t.media.id, m.id)))).toMatch(/^23503|^23001/);
     await db.update(t.settings).set({ logoMediaId: null });
     await expect(db.delete(t.media).where(eq(t.media.id, m.id))).resolves.toBeTruthy();
   });
@@ -136,7 +136,7 @@ describe('orders', () => {
     const o = await createOrder();
     expect(await codeOf(db.insert(t.orderItems).values({ orderId: o.id, position: 5, dishId: (await createMenuItem()).id, name: 'X', quantity: 2, unitPriceCents: 100, lineTotalCents: 199 }))).toBe(CHECK);
     const [line] = await db.select().from(t.orderItems).where(eq(t.orderItems.orderId, o.id));
-    expect(await codeOf(db.delete(t.menuItems).where(eq(t.menuItems.id, line!.dishId)))).toBe(FK);
+    expect(await codeOf(db.delete(t.menuItems).where(eq(t.menuItems.id, line!.dishId)))).toMatch(/^23503|^23001/);
   });
   it('deleting an order cascades to its lines and history; deleting the user only detaches it', async () => {
     const u = await createUser();
